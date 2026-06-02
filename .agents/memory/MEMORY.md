@@ -1,0 +1,1 @@
+- [Vite host binding for workflow health check](vite-host-binding.md) — react-vite artifacts must use `host: true` (not `"0.0.0.0"`) and `vite dev` (no `--host` CLI arg) or the workflow health checker never detects the port.

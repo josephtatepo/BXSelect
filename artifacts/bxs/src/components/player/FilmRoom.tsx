@@ -1,0 +1,128 @@
+import { useState } from "react";
+import { useGetPlayerMedia, getGetPlayerMediaQueryKey, PlayerMedia } from "@workspace/api-client-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Play, Clock, CalendarDays } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
+export default function FilmRoom({ playerId }: { playerId: number }) {
+  const { data: mediaItems, isLoading } = useGetPlayerMedia(playerId, { query: { enabled: !!playerId, queryKey: getGetPlayerMediaQueryKey(playerId) } });
+  const [activeVideo, setActiveVideo] = useState<PlayerMedia | null>(null);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="w-full aspect-video rounded-xl" />
+        <Skeleton className="h-10 w-full rounded-md" />
+      </div>
+    );
+  }
+
+  if (!mediaItems || mediaItems.length === 0) {
+    return (
+      <div className="h-full flex items-center justify-center flex-col text-muted-foreground py-20">
+        <Play className="h-12 w-12 opacity-20 mb-4" />
+        <p className="font-display uppercase tracking-wider text-sm">No film available</p>
+      </div>
+    );
+  }
+
+  const highlights = mediaItems.filter(m => m.category === 'highlights');
+  const fullGames = mediaItems.filter(m => m.category === 'full_game');
+  const drills = mediaItems.filter(m => m.category === 'drills');
+
+  const currentVideo = activeVideo || mediaItems[0];
+
+  const formatDuration = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  const renderPlaylist = (items: PlayerMedia[]) => {
+    if (items.length === 0) {
+      return <div className="text-sm text-muted-foreground p-4">No content in this category.</div>;
+    }
+    
+    return (
+      <ScrollArea className="h-[300px] pr-4">
+        <div className="space-y-2">
+          {items.map(item => (
+            <button
+              key={item.id}
+              onClick={() => setActiveVideo(item)}
+              className={`w-full text-left flex gap-4 p-3 rounded-lg transition-all duration-200 ${
+                currentVideo?.id === item.id 
+                  ? 'bg-primary/10 border-primary/30 border' 
+                  : 'bg-background/50 hover:bg-muted border border-transparent'
+              }`}
+            >
+              <div className="relative shrink-0 w-24 aspect-video rounded bg-black overflow-hidden group">
+                <img src={item.thumbnailUrl} alt="" className="object-cover w-full h-full opacity-70" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Play className={`h-6 w-6 ${currentVideo?.id === item.id ? 'text-primary' : 'text-white/70 group-hover:text-white'}`} fill={currentVideo?.id === item.id ? "currentColor" : "none"} />
+                </div>
+              </div>
+              <div className="flex-1 py-1">
+                <h4 className="font-display font-medium text-sm text-foreground line-clamp-2 leading-tight">{item.title}</h4>
+                <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground uppercase tracking-wider font-mono">
+                  <span className="flex items-center"><Clock className="w-3 h-3 mr-1" /> {formatDuration(item.durationSeconds)}</span>
+                  <span className="flex items-center"><CalendarDays className="w-3 h-3 mr-1" /> {new Date(item.recordedAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </ScrollArea>
+    );
+  };
+
+  return (
+    <div className="flex flex-col h-full space-y-6">
+      <div className="flex items-center justify-between border-b border-border pb-4">
+        <h2 className="font-display text-lg font-bold uppercase tracking-wider text-foreground flex items-center">
+          <Play className="h-5 w-5 mr-2 text-primary" fill="currentColor" />
+          Film Room
+        </h2>
+      </div>
+      
+      {/* Video Player */}
+      <div className="rounded-xl overflow-hidden bg-black aspect-video border border-border relative shadow-2xl shadow-primary/5">
+        <video 
+          key={currentVideo.id}
+          src={currentVideo.url} 
+          controls 
+          poster={currentVideo.thumbnailUrl}
+          className="w-full h-full object-contain"
+        >
+          Your browser does not support the video tag.
+        </video>
+      </div>
+
+      <div className="mt-4 mb-6">
+        <h3 className="font-display text-xl font-bold text-foreground">{currentVideo.title}</h3>
+        <p className="text-sm text-muted-foreground font-mono mt-1">
+          {formatDuration(currentVideo.durationSeconds)} • Recorded {new Date(currentVideo.recordedAt).toLocaleDateString()}
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <Tabs defaultValue="highlights" className="w-full">
+        <TabsList className="w-full bg-muted/50 p-1 rounded-lg grid grid-cols-3 mb-4">
+          <TabsTrigger value="highlights" className="font-display uppercase tracking-wider text-xs rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Highlights</TabsTrigger>
+          <TabsTrigger value="full_game" className="font-display uppercase tracking-wider text-xs rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Full Game</TabsTrigger>
+          <TabsTrigger value="drills" className="font-display uppercase tracking-wider text-xs rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Drills</TabsTrigger>
+        </TabsList>
+        <TabsContent value="highlights" className="mt-0">
+          {renderPlaylist(highlights)}
+        </TabsContent>
+        <TabsContent value="full_game" className="mt-0">
+          {renderPlaylist(fullGames)}
+        </TabsContent>
+        <TabsContent value="drills" className="mt-0">
+          {renderPlaylist(drills)}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

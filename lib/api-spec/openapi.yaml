@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: BXSelect API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: players
+    description: Player profile operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,99 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /players:
+    get:
+      operationId: listPlayers
+      tags: [players]
+      summary: List all player profiles (anonymized for scouts)
+      responses:
+        "200":
+          description: List of player summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlayerSummary"
+
+  /players/{id}:
+    get:
+      operationId: getPlayer
+      tags: [players]
+      summary: Get a full player profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Player profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /players/{id}/metrics:
+    get:
+      operationId: getPlayerMetrics
+      tags: [players]
+      summary: Get athletic metrics / skill matrix for a player
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Athletic metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AthleticMetrics"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /players/{id}/media:
+    get:
+      operationId: getPlayerMedia
+      tags: [players]
+      summary: Get media library for a player (film room)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Player media items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlayerMedia"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +129,126 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    PlayerSummary:
+      type: object
+      required: [id, alias, position, ageGroup, heightCm, weightKg, graduationYear, overallRating, avatarUrl]
+      properties:
+        id:
+          type: integer
+        alias:
+          type: string
+          description: Public alias (no real name exposed to scouts)
+        position:
+          type: string
+        ageGroup:
+          type: string
+        heightCm:
+          type: integer
+        weightKg:
+          type: integer
+        graduationYear:
+          type: integer
+        overallRating:
+          type: number
+        avatarUrl:
+          type: string
+
+    PlayerProfile:
+      type: object
+      required: [id, alias, position, ageGroup, heightCm, weightKg, wingspanCm, verticalLeapCm, graduationYear, overallRating, avatarUrl, bio, status]
+      properties:
+        id:
+          type: integer
+        alias:
+          type: string
+        position:
+          type: string
+        ageGroup:
+          type: string
+        heightCm:
+          type: integer
+        weightKg:
+          type: integer
+        wingspanCm:
+          type: integer
+        verticalLeapCm:
+          type: integer
+        graduationYear:
+          type: integer
+        overallRating:
+          type: number
+        avatarUrl:
+          type: string
+        bio:
+          type: string
+        status:
+          type: string
+          description: "active | pending | inactive"
+        location:
+          type: ["string", "null"]
+          description: City/State only, no street address
+
+    AthleticMetrics:
+      type: object
+      required: [playerId, weakHandFinishing, ballHandlingPressure, assistToTurnoverRatio, catchAndShootEfficiency, helpSideRotation, offBallSpacing, basketballIQ, structuralGrit, updatedAt]
+      properties:
+        playerId:
+          type: integer
+        weakHandFinishing:
+          type: number
+          description: Score 0-100
+        ballHandlingPressure:
+          type: number
+          description: Score 0-100
+        assistToTurnoverRatio:
+          type: number
+          description: Score 0-100
+        catchAndShootEfficiency:
+          type: number
+          description: Score 0-100
+        helpSideRotation:
+          type: number
+          description: Score 0-100
+        offBallSpacing:
+          type: number
+          description: Score 0-100
+        basketballIQ:
+          type: number
+          description: Score 0-100
+        structuralGrit:
+          type: number
+          description: Score 0-100
+        updatedAt:
+          type: string
+          format: date-time
+
+    PlayerMedia:
+      type: object
+      required: [id, playerId, category, title, url, thumbnailUrl, durationSeconds, recordedAt]
+      properties:
+        id:
+          type: integer
+        playerId:
+          type: integer
+        category:
+          type: string
+          description: "highlights | full_game | drills"
+        title:
+          type: string
+        url:
+          type: string
+        thumbnailUrl:
+          type: string
+        durationSeconds:
+          type: integer
+        recordedAt:
+          type: string
+          format: date-time
