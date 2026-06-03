@@ -1,5 +1,6 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { randomBytes, createHash } from "node:crypto";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { db, usersTable, loginTokensTable } from "@workspace/db";
 import { eq, and, isNull, gt } from "drizzle-orm";
 import { RequestLoginLinkBody } from "@workspace/api-zod";
@@ -9,6 +10,44 @@ import { deriveRoles } from "../lib/auth";
 const router = Router();
 
 const TOKEN_TTL_MS = 15 * 60 * 1000;
+
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+
+// Neutral response shared by success and rate-limit paths so excess requests
+// cannot be used to probe whether an email exists.
+const TOO_MANY_MESSAGE =
+  "Too many login link requests. Please wait a minute and try again.";
+
+function emailKey(req: Request): string | null {
+  const raw = (req.body as { email?: unknown } | undefined)?.email;
+  if (typeof raw !== "string") return null;
+  const email = raw.trim().toLowerCase();
+  return email.length > 0 ? email : null;
+}
+
+function tooManyHandler(_req: Request, res: Response): void {
+  res.status(429).json({ message: TOO_MANY_MESSAGE });
+}
+
+// Per-IP limiter: blunts blanket hammering of the endpoint.
+const ipRateLimiter = rateLimit({
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: tooManyHandler,
+});
+
+// Per-email limiter: stops email bombing a single address from many IPs.
+// Falls back to the IP key when no email is present so the limiter stays valid.
+const emailRateLimiter = rateLimit({
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  limit: 3,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => emailKey(req) ?? ipKeyGenerator(req.ip ?? ""),
+  handler: tooManyHandler,
+});
 
 function hashToken(raw: string): string {
   return createHash("sha256").update(raw).digest("hex");
@@ -25,7 +64,7 @@ function publicOrigin(): string {
 const NEUTRAL_MESSAGE =
   "If that email is valid, a login link is on its way. Check your inbox.";
 
-router.post("/auth/request-link", async (req, res) => {
+router.post("/auth/request-link", ipRateLimiter, emailRateLimiter, async (req, res) => {
   const parsed = RequestLoginLinkBody.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "A valid email is required" });

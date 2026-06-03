@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { ensureSessionTable } from "./lib/session";
+import { startLoginTokenCleanup } from "./lib/token-cleanup";
 
 const rawPort = process.env["PORT"];
 
@@ -25,6 +26,7 @@ ensureSessionTable()
       }
 
       logger.info({ port }, "Server listening");
+      startLoginTokenCleanup();
     });
   })
   .catch((err) => {
