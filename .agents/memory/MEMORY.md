@@ -1,2 +1,3 @@
 - [Gating a role means gating all its endpoints](admin-gating-scope.md) — when admin becomes a gated role, audit every admin-operational route, not just `/admin/*`.
 - [Object visibility & authz](object-visibility-authz.md) — list-filtering ≠ detail-filtering; nested writes must bind parent+child id (IDOR) and non-active records 404 to non-owners.
+- [Role-tiered content gating](role-tiered-content-gating.md) — gating scouting content behind member roles changes the public/anonymous experience; decide locked-CTA vs teaser vs 404 explicitly.

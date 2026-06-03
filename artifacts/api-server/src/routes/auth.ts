@@ -3,7 +3,7 @@ import { randomBytes, createHash } from "node:crypto";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { db, usersTable, loginTokensTable } from "@workspace/db";
 import { eq, and, isNull, gt } from "drizzle-orm";
-import { RequestLoginLinkBody } from "@workspace/api-zod";
+import { RequestLoginLinkBody, UpdateMyRoleBody } from "@workspace/api-zod";
 import { sendMagicLink } from "../lib/mailer";
 import { deriveRoles } from "../lib/auth";
 
@@ -163,8 +163,49 @@ router.get("/auth/me", async (req, res) => {
     );
   }
 
-  const { isAdmin, isSuperAdmin } = deriveRoles(user);
-  return res.json({ id: user.id, email: user.email, isAdmin, isSuperAdmin });
+  const { isAdmin, isSuperAdmin, role, isScout } = deriveRoles(user);
+  return res.json({
+    id: user.id,
+    email: user.email,
+    isAdmin,
+    isSuperAdmin,
+    role,
+    isScout,
+  });
+});
+
+// Self-service member tier selection. Lets a signed-in user pick their own
+// role (parent/coach/trainer/agent); admin status is never changed here.
+router.patch("/auth/me", async (req, res) => {
+  const userId = req.session.userId;
+  if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+  const parsed = UpdateMyRoleBody.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "A valid role is required" });
+  }
+
+  const [updated] = await db
+    .update(usersTable)
+    .set({ role: parsed.data.role })
+    .where(eq(usersTable.id, userId))
+    .returning();
+
+  if (!updated) {
+    return req.session.destroy(() =>
+      res.status(401).json({ error: "Not authenticated" }),
+    );
+  }
+
+  const { isAdmin, isSuperAdmin, role, isScout } = deriveRoles(updated);
+  return res.json({
+    id: updated.id,
+    email: updated.email,
+    isAdmin,
+    isSuperAdmin,
+    role,
+    isScout,
+  });
 });
 
 router.post("/auth/logout", (req, res) => {

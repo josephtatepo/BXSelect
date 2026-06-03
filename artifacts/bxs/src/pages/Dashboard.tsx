@@ -4,15 +4,32 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetCurrentUser,
   useLogout,
+  useUpdateMyRole,
   getGetCurrentUserQueryKey,
   useListMyPlayers,
   getListMyPlayersQueryKey,
+  MemberRole,
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LogOut, LayoutDashboard, UserPlus, ArrowRight } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { LogOut, LayoutDashboard, UserPlus, ArrowRight, BadgeCheck } from "lucide-react";
+
+const ROLE_OPTIONS: { value: MemberRole; label: string; blurb: string }[] = [
+  { value: "parent", label: "Player / Parent", blurb: "Submit and manage your own athlete's profile." },
+  { value: "coach", label: "Coach", blurb: "Scout the full prospect pool — skill matrix and film room." },
+  { value: "trainer", label: "Trainer", blurb: "Scout the full prospect pool — skill matrix and film room." },
+  { value: "agent", label: "Agent / Scout", blurb: "Scout the full prospect pool — skill matrix and film room." },
+];
 
 function statusStyles(status: string) {
   switch (status) {
@@ -34,13 +51,31 @@ export default function Dashboard() {
     query: { retry: false, enabled: !!user, queryKey: getListMyPlayersQueryKey() },
   });
   const logout = useLogout();
+  const updateRole = useUpdateMyRole();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (isError) {
       setLocation("/login");
     }
   }, [isError, setLocation]);
+
+  const handleRoleChange = (role: MemberRole) => {
+    if (!user || role === user.role) return;
+    updateRole.mutate(
+      { data: { role } },
+      {
+        onSuccess: () => {
+          toast({ title: "Membership tier updated" });
+          queryClient.invalidateQueries({ queryKey: getGetCurrentUserQueryKey() });
+        },
+        onError: () => {
+          toast({ title: "Failed to update membership", variant: "destructive" });
+        },
+      },
+    );
+  };
 
   const handleLogout = () => {
     logout.mutate(undefined, {
@@ -102,6 +137,47 @@ export default function Dashboard() {
               Submit a prospect profile for your athlete. Our staff reviews each submission before it
               appears on the public discovery roster.
             </p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-card-border">
+          <CardHeader className="pb-3">
+            <CardTitle className="font-display uppercase tracking-tight text-lg flex items-center gap-2">
+              <BadgeCheck className="h-5 w-5 text-primary" />
+              Membership Tier
+              {user.isScout && (
+                <Badge variant="outline" className="uppercase text-[10px] text-primary border-primary/30 ml-1">
+                  Scout Access
+                </Badge>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Choose how you use BXSelect. Coaches, trainers, and agents unlock the full
+              skill matrix and film room for every prospect in the discovery pool.
+            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <Select
+                value={user.role}
+                onValueChange={(v) => handleRoleChange(v as MemberRole)}
+                disabled={updateRole.isPending}
+              >
+                <SelectTrigger className="w-full sm:w-64">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ROLE_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                {ROLE_OPTIONS.find((o) => o.value === user.role)?.blurb}
+              </p>
+            </div>
           </CardContent>
         </Card>
 

@@ -5,6 +5,7 @@
  * BXSelect API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MemberRole } from './memberRole';
 
 export interface AuthUser {
   id: number;
@@ -13,4 +14,8 @@ export interface AuthUser {
   isAdmin: boolean;
   /** True only for the fixed super admin account */
   isSuperAdmin: boolean;
+  role: MemberRole;
+  /** True when the member may browse full prospect scouting intel (coach/trainer/agent tiers, or any admin)
+   */
+  isScout: boolean;
 }

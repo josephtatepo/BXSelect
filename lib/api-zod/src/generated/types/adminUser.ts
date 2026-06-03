@@ -5,12 +5,14 @@
  * BXSelect API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MemberRole } from './memberRole';
 
 export interface AdminUser {
   id: number;
   email: string;
   isAdmin: boolean;
   isSuperAdmin: boolean;
+  role: MemberRole;
   createdAt: string;
   /** @nullable */
   lastLoginAt: string | null;

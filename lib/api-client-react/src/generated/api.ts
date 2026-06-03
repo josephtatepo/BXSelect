@@ -46,6 +46,7 @@ import type {
   Tournament,
   TournamentInput,
   UpdateAdminInput,
+  UpdateMyRoleInput,
   UpdatePlayerStatusInput
 } from './api.schemas';
 
@@ -210,6 +211,77 @@ export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUs
 
 
 
+
+export const getUpdateMyRoleUrl = () => {
+
+
+
+
+  return `/api/auth/me`
+}
+
+/**
+ * @summary Update the current user's member tier (self-service)
+ */
+export const updateMyRole = async (updateMyRoleInput: UpdateMyRoleInput, options?: RequestInit): Promise<AuthUser> => {
+
+  return customFetch<AuthUser>(getUpdateMyRoleUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      updateMyRoleInput,)
+  }
+);}
+
+
+
+
+export const getUpdateMyRoleMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyRole>>, TError,{data: BodyType<UpdateMyRoleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMyRole>>, TError,{data: BodyType<UpdateMyRoleInput>}, TContext> => {
+
+const mutationKey = ['updateMyRole'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMyRole>>, {data: BodyType<UpdateMyRoleInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateMyRole(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMyRoleMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyRole>>>
+    export type UpdateMyRoleMutationBody = BodyType<UpdateMyRoleInput>
+    export type UpdateMyRoleMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update the current user's member tier (self-service)
+ */
+export const useUpdateMyRole = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyRole>>, TError,{data: BodyType<UpdateMyRoleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMyRole>>,
+        TError,
+        {data: BodyType<UpdateMyRoleInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateMyRoleMutationOptions(options));
+    }
 
 export const getLogoutUrl = () => {
 
@@ -814,6 +886,8 @@ export const getGetPlayerMetricsUrl = (id: number,) => {
 }
 
 /**
+ * Scouting intel reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive 403.
+
  * @summary Get athletic metrics / skill matrix for a player
  */
 export const getPlayerMetrics = async (id: number, options?: RequestInit): Promise<AthleticMetrics> => {
@@ -965,6 +1039,8 @@ export const getGetPlayerMediaUrl = (id: number,) => {
 }
 
 /**
+ * Film room reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive 403.
+
  * @summary Get media library for a player (film room)
  */
 export const getPlayerMedia = async (id: number, options?: RequestInit): Promise<PlayerMedia[]> => {

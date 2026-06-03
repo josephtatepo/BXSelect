@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useGetPlayerMedia, getGetPlayerMediaQueryKey, PlayerMedia } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Play, Clock, CalendarDays } from "lucide-react";
+import { Play, Clock, CalendarDays, Lock } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Link } from "wouter";
 
 function getYouTubeId(url: string): string | null {
   const patterns = [
@@ -40,7 +41,9 @@ function resolveThumbnail(item: PlayerMedia): string | null {
 }
 
 export default function FilmRoom({ playerId }: { playerId: number }) {
-  const { data: mediaItems, isLoading } = useGetPlayerMedia(playerId, { query: { enabled: !!playerId, queryKey: getGetPlayerMediaQueryKey(playerId) } });
+  const { data: mediaItems, isLoading, error } = useGetPlayerMedia(playerId, {
+    query: { enabled: !!playerId, queryKey: getGetPlayerMediaQueryKey(playerId), retry: false },
+  });
   const [activeVideo, setActiveVideo] = useState<PlayerMedia | null>(null);
 
   if (isLoading) {
@@ -48,6 +51,21 @@ export default function FilmRoom({ playerId }: { playerId: number }) {
       <div className="space-y-4">
         <Skeleton className="w-full aspect-video rounded-xl" />
         <Skeleton className="h-10 w-full rounded-md" />
+      </div>
+    );
+  }
+
+  if (error?.status === 403) {
+    return (
+      <div className="h-full flex items-center justify-center flex-col text-muted-foreground py-20 gap-4 text-center">
+        <Lock className="h-12 w-12 opacity-20" />
+        <p className="font-display uppercase tracking-wider text-sm">Film room locked</p>
+        <p className="text-sm max-w-sm">
+          Full game tape and highlights are reserved for verified coaches, trainers, and agents.
+        </p>
+        <Link href="/dashboard" className="text-xs font-bold uppercase tracking-wider text-primary">
+          Upgrade your membership
+        </Link>
       </div>
     );
   }

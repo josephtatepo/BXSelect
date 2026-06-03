@@ -1,12 +1,30 @@
 import { useGetPlayerMetrics, getGetPlayerMetricsQueryKey } from "@workspace/api-client-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer, Tooltip } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Lock } from "lucide-react";
+import { Link } from "wouter";
 
 export default function SkillMatrix({ playerId }: { playerId: number }) {
-  const { data: metrics, isLoading } = useGetPlayerMetrics(playerId, { query: { enabled: !!playerId, queryKey: getGetPlayerMetricsQueryKey(playerId) } });
+  const { data: metrics, isLoading, error } = useGetPlayerMetrics(playerId, {
+    query: { enabled: !!playerId, queryKey: getGetPlayerMetricsQueryKey(playerId), retry: false },
+  });
 
   if (isLoading) {
     return <Skeleton className="w-full aspect-square rounded-full opacity-20" />;
+  }
+
+  if (error?.status === 403) {
+    return (
+      <div className="flex flex-col items-center justify-center text-center py-10 gap-3">
+        <Lock className="h-8 w-8 text-muted-foreground/40" />
+        <p className="text-muted-foreground text-sm max-w-[16rem]">
+          Skill matrix is reserved for verified coaches, trainers, and agents.
+        </p>
+        <Link href="/dashboard" className="text-xs font-bold uppercase tracking-wider text-primary">
+          Upgrade your membership
+        </Link>
+      </div>
+    );
   }
 
   if (!metrics) {

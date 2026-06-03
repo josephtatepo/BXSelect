@@ -67,6 +67,35 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateMyRole
+      tags: [auth]
+      summary: Update the current user's member tier (self-service)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMyRoleInput"
+      responses:
+        "200":
+          description: The updated authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /auth/logout:
     post:
@@ -268,6 +297,9 @@ paths:
       operationId: getPlayerMetrics
       tags: [players]
       summary: Get athletic metrics / skill matrix for a player
+      description: >
+        Scouting intel reserved for verified scouts (coach/trainer/agent),
+        admins, or the player's own owner. Other viewers receive 403.
       parameters:
         - name: id
           in: path
@@ -281,6 +313,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AthleticMetrics"
+        "403":
+          description: Insufficient role to view scouting intel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Not found
           content:
@@ -343,6 +381,9 @@ paths:
       operationId: getPlayerMedia
       tags: [players]
       summary: Get media library for a player (film room)
+      description: >
+        Film room reserved for verified scouts (coach/trainer/agent), admins,
+        or the player's own owner. Other viewers receive 403.
       parameters:
         - name: id
           in: path
@@ -358,6 +399,12 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/PlayerMedia"
+        "403":
+          description: Insufficient role to view film room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Not found
           content:
@@ -1102,9 +1149,14 @@ components:
           format: email
           minLength: 3
 
+    MemberRole:
+      type: string
+      enum: [parent, coach, trainer, agent]
+      description: Member tier controlling non-admin access
+
     AuthUser:
       type: object
-      required: [id, email, isAdmin, isSuperAdmin]
+      required: [id, email, isAdmin, isSuperAdmin, role, isScout]
       properties:
         id:
           type: integer
@@ -1116,10 +1168,17 @@ components:
         isSuperAdmin:
           type: boolean
           description: True only for the fixed super admin account
+        role:
+          $ref: "#/components/schemas/MemberRole"
+        isScout:
+          type: boolean
+          description: >
+            True when the member may browse full prospect scouting intel
+            (coach/trainer/agent tiers, or any admin)
 
     AdminUser:
       type: object
-      required: [id, email, isAdmin, isSuperAdmin, createdAt, lastLoginAt]
+      required: [id, email, isAdmin, isSuperAdmin, role, createdAt, lastLoginAt]
       properties:
         id:
           type: integer
@@ -1129,6 +1188,8 @@ components:
           type: boolean
         isSuperAdmin:
           type: boolean
+        role:
+          $ref: "#/components/schemas/MemberRole"
         createdAt:
           type: string
         lastLoginAt:
@@ -1136,10 +1197,19 @@ components:
 
     UpdateAdminInput:
       type: object
-      required: [isAdmin]
+      description: At least one of isAdmin or role must be provided
       properties:
         isAdmin:
           type: boolean
+        role:
+          $ref: "#/components/schemas/MemberRole"
+
+    UpdateMyRoleInput:
+      type: object
+      required: [role]
+      properties:
+        role:
+          $ref: "#/components/schemas/MemberRole"
 
     PlayerSummary:
       type: object

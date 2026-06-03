@@ -33,7 +33,26 @@ export const GetCurrentUserResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "isAdmin": zod.boolean().describe('True if the user has admin access (stored flag or super admin)'),
-  "isSuperAdmin": zod.boolean().describe('True only for the fixed super admin account')
+  "isSuperAdmin": zod.boolean().describe('True only for the fixed super admin account'),
+  "role": zod.enum(['parent', 'coach', 'trainer', 'agent']).describe('Member tier controlling non-admin access'),
+  "isScout": zod.boolean().describe('True when the member may browse full prospect scouting intel (coach\/trainer\/agent tiers, or any admin)\n')
+})
+
+
+/**
+ * @summary Update the current user's member tier (self-service)
+ */
+export const UpdateMyRoleBody = zod.object({
+  "role": zod.enum(['parent', 'coach', 'trainer', 'agent']).describe('Member tier controlling non-admin access')
+})
+
+export const UpdateMyRoleResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "isAdmin": zod.boolean().describe('True if the user has admin access (stored flag or super admin)'),
+  "isSuperAdmin": zod.boolean().describe('True only for the fixed super admin account'),
+  "role": zod.enum(['parent', 'coach', 'trainer', 'agent']).describe('Member tier controlling non-admin access'),
+  "isScout": zod.boolean().describe('True when the member may browse full prospect scouting intel (coach\/trainer\/agent tiers, or any admin)\n')
 })
 
 
@@ -202,6 +221,8 @@ export const DeletePlayerParams = zod.object({
 
 
 /**
+ * Scouting intel reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive 403.
+
  * @summary Get athletic metrics / skill matrix for a player
  */
 export const GetPlayerMetricsParams = zod.object({
@@ -283,6 +304,8 @@ export const SetPlayerMetricsResponse = zod.object({
 
 
 /**
+ * Film room reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive 403.
+
  * @summary Get media library for a player (film room)
  */
 export const GetPlayerMediaParams = zod.object({
@@ -574,6 +597,7 @@ export const ListAdminUsersResponseItem = zod.object({
   "email": zod.string(),
   "isAdmin": zod.boolean(),
   "isSuperAdmin": zod.boolean(),
+  "role": zod.enum(['parent', 'coach', 'trainer', 'agent']).describe('Member tier controlling non-admin access'),
   "createdAt": zod.string(),
   "lastLoginAt": zod.string().nullable()
 })
@@ -588,14 +612,16 @@ export const UpdateAdminUserParams = zod.object({
 })
 
 export const UpdateAdminUserBody = zod.object({
-  "isAdmin": zod.boolean()
-})
+  "isAdmin": zod.boolean().optional(),
+  "role": zod.enum(['parent', 'coach', 'trainer', 'agent']).optional().describe('Member tier controlling non-admin access')
+}).describe('At least one of isAdmin or role must be provided')
 
 export const UpdateAdminUserResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "isAdmin": zod.boolean(),
   "isSuperAdmin": zod.boolean(),
+  "role": zod.enum(['parent', 'coach', 'trainer', 'agent']).describe('Member tier controlling non-admin access'),
   "createdAt": zod.string(),
   "lastLoginAt": zod.string().nullable()
 })

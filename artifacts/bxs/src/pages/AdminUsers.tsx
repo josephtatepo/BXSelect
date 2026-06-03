@@ -2,15 +2,30 @@ import {
   useListAdminUsers,
   useUpdateAdminUser,
   getListAdminUsersQueryKey,
+  MemberRole,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ShieldCheck, ShieldPlus, ShieldMinus, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+
+const ROLE_LABELS: Record<MemberRole, string> = {
+  parent: "Player / Parent",
+  coach: "Coach",
+  trainer: "Trainer",
+  agent: "Agent / Scout",
+};
 
 export default function AdminUsers() {
   const { data: users, isLoading, error } = useListAdminUsers();
@@ -30,6 +45,21 @@ export default function AdminUsers() {
         },
         onError: () => {
           toast({ title: "Failed to update user", variant: "destructive" });
+        },
+      },
+    );
+  };
+
+  const handleRoleChange = (id: number, role: MemberRole) => {
+    updateUser.mutate(
+      { id, data: { role } },
+      {
+        onSuccess: () => {
+          toast({ title: "Member tier updated" });
+          queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
+        },
+        onError: () => {
+          toast({ title: "Failed to update tier", variant: "destructive" });
         },
       },
     );
@@ -65,7 +95,8 @@ export default function AdminUsers() {
               <TableHeader className="bg-muted/50">
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="font-display uppercase tracking-widest text-xs">Email</TableHead>
-                  <TableHead className="w-[160px] font-display uppercase tracking-widest text-xs">Role</TableHead>
+                  <TableHead className="w-[160px] font-display uppercase tracking-widest text-xs">Access</TableHead>
+                  <TableHead className="w-[180px] font-display uppercase tracking-widest text-xs">Member Tier</TableHead>
                   <TableHead className="w-[180px] text-right font-display uppercase tracking-widest text-xs">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -84,6 +115,28 @@ export default function AdminUsers() {
                         </Badge>
                       ) : (
                         <Badge variant="secondary" className="uppercase text-[10px]">Member</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {user.isAdmin ? (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      ) : (
+                        <Select
+                          value={user.role}
+                          onValueChange={(v) => handleRoleChange(user.id, v as MemberRole)}
+                          disabled={updateUser.isPending}
+                        >
+                          <SelectTrigger className="h-8 w-[150px] text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(Object.keys(ROLE_LABELS) as MemberRole[]).map((r) => (
+                              <SelectItem key={r} value={r}>
+                                {ROLE_LABELS[r]}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       )}
                     </TableCell>
                     <TableCell className="text-right">

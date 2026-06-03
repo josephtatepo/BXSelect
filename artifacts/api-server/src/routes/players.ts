@@ -95,6 +95,23 @@ function canViewNonActive(
   return player.createdBy != null && player.createdBy === user.id;
 }
 
+/**
+ * Whether the requester may see a player's deep scouting intel (skill matrix +
+ * film room). The anonymized roster summary stays public, but the valuable
+ * scouting data is reserved for verified scouts (coach/trainer/agent), admins,
+ * and a player's own owner (a parent viewing their own athlete).
+ */
+function canViewScoutingIntel(
+  req: Parameters<typeof requireAuth>[0],
+  player: typeof playersTable.$inferSelect,
+): boolean {
+  const user = req.currentUser;
+  if (!user) return false;
+  const derived = deriveRoles(user);
+  if (derived.isScout) return true;
+  return player.createdBy != null && player.createdBy === user.id;
+}
+
 router.get("/players", async (_req, res) => {
   const players = await db
     .select({
@@ -239,6 +256,11 @@ router.get("/players/:id/metrics", attachUser, async (req, res) => {
   if (player.status !== "active" && !canViewNonActive(req, player)) {
     return res.status(404).json({ error: "Player not found" });
   }
+  if (!canViewScoutingIntel(req, player)) {
+    return res
+      .status(403)
+      .json({ error: "Scout, trainer, or agent access required" });
+  }
 
   const [metrics] = await db
     .select({
@@ -348,6 +370,11 @@ router.get("/players/:id/media", attachUser, async (req, res) => {
   }
   if (playerCheck.status !== "active" && !canViewNonActive(req, playerCheck)) {
     return res.status(404).json({ error: "Player not found" });
+  }
+  if (!canViewScoutingIntel(req, playerCheck)) {
+    return res
+      .status(403)
+      .json({ error: "Scout, trainer, or agent access required" });
   }
 
   const media = await db

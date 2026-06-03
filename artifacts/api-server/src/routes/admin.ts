@@ -21,12 +21,13 @@ import {
 const router = Router();
 
 function toAdminUser(user: User) {
-  const { isAdmin, isSuperAdmin } = deriveRoles(user);
+  const { isAdmin, isSuperAdmin, role } = deriveRoles(user);
   return {
     id: user.id,
     email: user.email,
     isAdmin,
     isSuperAdmin,
+    role,
     createdAt: user.createdAt.toISOString(),
     lastLoginAt: user.lastLoginAt ? user.lastLoginAt.toISOString() : null,
   };
@@ -92,7 +93,12 @@ router.patch("/admin/users/:id", requireSuperAdmin, async (req, res) => {
 
   const parsed = UpdateAdminUserBody.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: "isAdmin (boolean) is required" });
+    return res.status(400).json({ error: "isAdmin and/or role are required" });
+  }
+
+  const { isAdmin, role } = parsed.data;
+  if (isAdmin === undefined && role === undefined) {
+    return res.status(400).json({ error: "Nothing to update" });
   }
 
   const [user] = await db
@@ -112,9 +118,13 @@ router.patch("/admin/users/:id", requireSuperAdmin, async (req, res) => {
       .json({ error: "The super admin cannot be modified" });
   }
 
+  const updates: Partial<typeof usersTable.$inferInsert> = {};
+  if (isAdmin !== undefined) updates.isAdmin = isAdmin;
+  if (role !== undefined) updates.role = role;
+
   const [updated] = await db
     .update(usersTable)
-    .set({ isAdmin: parsed.data.isAdmin })
+    .set(updates)
     .where(eq(usersTable.id, id))
     .returning();
 

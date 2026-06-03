@@ -5,7 +5,12 @@
  * BXSelect API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MemberRole } from './memberRole';
 
+/**
+ * At least one of isAdmin or role must be provided
+ */
 export interface UpdateAdminInput {
-  isAdmin: boolean;
+  isAdmin?: boolean;
+  role?: MemberRole;
 }

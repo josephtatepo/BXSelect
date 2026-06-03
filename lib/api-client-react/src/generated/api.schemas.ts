@@ -22,6 +22,19 @@ export interface RequestLinkInput {
   email: string;
 }
 
+/**
+ * Member tier controlling non-admin access
+ */
+export type MemberRole = typeof MemberRole[keyof typeof MemberRole];
+
+
+export const MemberRole = {
+  parent: 'parent',
+  coach: 'coach',
+  trainer: 'trainer',
+  agent: 'agent',
+} as const;
+
 export interface AuthUser {
   id: number;
   email: string;
@@ -29,6 +42,10 @@ export interface AuthUser {
   isAdmin: boolean;
   /** True only for the fixed super admin account */
   isSuperAdmin: boolean;
+  role: MemberRole;
+  /** True when the member may browse full prospect scouting intel (coach/trainer/agent tiers, or any admin)
+   */
+  isScout: boolean;
 }
 
 export interface AdminUser {
@@ -36,13 +53,22 @@ export interface AdminUser {
   email: string;
   isAdmin: boolean;
   isSuperAdmin: boolean;
+  role: MemberRole;
   createdAt: string;
   /** @nullable */
   lastLoginAt: string | null;
 }
 
+/**
+ * At least one of isAdmin or role must be provided
+ */
 export interface UpdateAdminInput {
-  isAdmin: boolean;
+  isAdmin?: boolean;
+  role?: MemberRole;
+}
+
+export interface UpdateMyRoleInput {
+  role: MemberRole;
 }
 
 export interface PlayerSummary {
