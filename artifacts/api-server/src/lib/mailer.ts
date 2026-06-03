@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { logger } from "./logger";
 
 const DEFAULT_FROM = "BXSelect <onboarding@resend.dev>";
@@ -62,9 +64,16 @@ export async function sendMagicLink(to: string, url: string): Promise<void> {
 
   if (!creds) {
     if (process.env.NODE_ENV !== "production") {
+      // Dev-only mailbox: write the email to a local file instead of sending.
+      // The raw token must never touch server logs, so we log only the file
+      // path (not the URL) and keep the link in the file for manual testing.
+      const dir = path.resolve(process.cwd(), ".local/outbox");
+      await mkdir(dir, { recursive: true });
+      const file = path.join(dir, `magic-link-${Date.now()}.html`);
+      await writeFile(file, `<!-- ${url} -->\n${renderHtml(url)}`, "utf8");
       logger.warn(
-        { to, url },
-        "Email provider not configured — logging magic link (development only)",
+        { to, file },
+        "Email provider not configured — wrote magic link to dev outbox (development only)",
       );
       return;
     }

@@ -47,7 +47,8 @@ export const sessionMiddleware = session({
   secret,
   resave: false,
   saveUninitialized: false,
-  rolling: true,
+  // Fixed 7-day session: do NOT refresh expiry on each request.
+  rolling: false,
   cookie: {
     httpOnly: true,
     sameSite: "lax",
