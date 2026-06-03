@@ -4,6 +4,7 @@ import { db, usersTable, loginTokensTable } from "@workspace/db";
 import { eq, and, isNull, gt } from "drizzle-orm";
 import { RequestLoginLinkBody } from "@workspace/api-zod";
 import { sendMagicLink } from "../lib/mailer";
+import { deriveRoles } from "../lib/auth";
 
 const router = Router();
 
@@ -123,7 +124,8 @@ router.get("/auth/me", async (req, res) => {
     );
   }
 
-  return res.json({ id: user.id, email: user.email });
+  const { isAdmin, isSuperAdmin } = deriveRoles(user);
+  return res.json({ id: user.id, email: user.email, isAdmin, isSuperAdmin });
 });
 
 router.post("/auth/logout", (req, res) => {

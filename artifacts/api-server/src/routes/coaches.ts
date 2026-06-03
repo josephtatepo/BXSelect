@@ -14,15 +14,16 @@ import {
   AcceptCoachInvitationBody,
   AcceptCoachInvitationParams,
 } from "@workspace/api-zod";
+import { requireAdmin } from "../lib/auth";
 
 const router = Router();
 
-router.get("/coaches", async (_req, res) => {
+router.get("/coaches", requireAdmin, async (_req, res) => {
   const coaches = await db.select().from(coachesTable).orderBy(coachesTable.createdAt);
   return res.json(coaches);
 });
 
-router.post("/coaches", async (req, res) => {
+router.post("/coaches", requireAdmin, async (req, res) => {
   const parsed = CreateCoachBody.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "Invalid coach input" });
@@ -39,7 +40,7 @@ router.post("/coaches", async (req, res) => {
   }
 });
 
-router.get("/coaches/:id", async (req, res) => {
+router.get("/coaches/:id", requireAdmin, async (req, res) => {
   const parsed = GetCoachParams.safeParse({ id: Number(req.params.id) });
   if (!parsed.success) {
     return res.status(400).json({ error: "Invalid coach id" });
@@ -58,7 +59,7 @@ router.get("/coaches/:id", async (req, res) => {
   return res.json(coach);
 });
 
-router.get("/coach-invitations", async (_req, res) => {
+router.get("/coach-invitations", requireAdmin, async (_req, res) => {
   const invitations = await db
     .select()
     .from(coachInvitationsTable)
@@ -66,7 +67,7 @@ router.get("/coach-invitations", async (_req, res) => {
   return res.json(invitations);
 });
 
-router.post("/coach-invitations", async (req, res) => {
+router.post("/coach-invitations", requireAdmin, async (req, res) => {
   const parsed = CreateCoachInvitationBody.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "Invalid invitation input" });

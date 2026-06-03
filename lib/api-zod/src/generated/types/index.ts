@@ -7,6 +7,7 @@
  */
 
 export * from './adminSummary';
+export * from './adminUser';
 export * from './athleticMetrics';
 export * from './authUser';
 export * from './coach';
@@ -25,3 +26,4 @@ export * from './rosterEntry';
 export * from './rosterEntryInput';
 export * from './tournament';
 export * from './tournamentInput';
+export * from './updateAdminInput';

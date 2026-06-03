@@ -1,11 +1,18 @@
-import { useGetAdminSummary } from "@workspace/api-client-react";
+import {
+  useGetAdminSummary,
+  useGetCurrentUser,
+  getGetCurrentUserQueryKey,
+} from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "wouter";
-import { Users, Trophy, Mail, UserCheck, ShieldCheck, ArrowRight } from "lucide-react";
+import { Users, Trophy, Mail, UserCheck, ShieldCheck, ArrowRight, ShieldPlus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminDashboard() {
   const { data: summary, isLoading, error } = useGetAdminSummary();
+  const { data: currentUser } = useGetCurrentUser({
+    query: { retry: false, queryKey: getGetCurrentUserQueryKey() },
+  });
 
   if (isLoading) {
     return (
@@ -83,6 +90,25 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
         </Link>
+
+        {currentUser?.isSuperAdmin && (
+          <Link href="/admin/users" className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl">
+            <Card className="h-full bg-card border-card-border transition-all duration-300 hover:border-primary/50 hover:shadow-[0_0_20px_-5px_hsl(var(--primary)_/_0.3)]">
+              <CardHeader>
+                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                  <ShieldPlus className="h-6 w-6 text-primary" />
+                </div>
+                <CardTitle className="font-display uppercase tracking-tight text-2xl group-hover:text-primary transition-colors">Admin Access</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground mb-6">Promote trusted members to admin or revoke access. Super admin only.</p>
+                <div className="flex items-center text-sm font-bold text-primary uppercase tracking-wider">
+                  Manage Admins <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+        )}
       </div>
     </div>
   );

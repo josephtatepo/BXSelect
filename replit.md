@@ -46,6 +46,7 @@ Elite youth basketball discovery platform — privacy-first prospect profiles wi
 - **Film Room tabs**: highlights / full_game / drills categories, public CDN mp4 URLs for mock data.
 - **Contract-first API**: OpenAPI spec → Orval codegen → typed React Query hooks. Never hand-write types duplicating the spec.
 - **host: true in Vite config**: Required for the workflow health checker to detect the port via IPv6 (see Gotchas).
+- **Admin is a gated role**: `users.is_admin` boolean flag. The super admin is *derived* from a fixed email constant (`SUPER_ADMIN_EMAIL` in `api-server/src/lib/auth.ts` — always admin, never demotable), NOT stored. `deriveRoles()` + `requireAuth`/`requireAdmin`/`requireSuperAdmin` middleware enforce 401 (unauth) / 403 (non-admin). All admin-operational backend routes (`/admin/*`, all of `/coaches` + `/coach-invitations` list/create/get, all of `/tournaments` + roster) require admin; only the public invite-accept endpoints (`GET /coach-invitations/:token`, `POST /coach-invitations/:token/accept`) and public player reads stay open.
 
 ## Product
 
@@ -53,22 +54,24 @@ Elite youth basketball discovery platform — privacy-first prospect profiles wi
 - **Roster page** (`/roster`): grid of anonymized prospect cards with position badge, overall rating, measurables
 - **Player Profile** (`/players/:id`): bio, anthropometrics, 8-metric skill radar chart, tabbed film room
 - **Film Room**: video player with category tabs (highlights, full game, drills)
-- **Admin section**:
-  - `/admin` — control center with live counts (players, coaches, tournaments, roster entries, pending invites)
+- **Admin section** (gated — admins only; `/admin/*` routes wrapped in `RequireAdmin`, redirect non-admins to `/login` or `/`):
+  - `/admin` — control center with live counts (players, coaches, tournaments, roster entries, pending invites); shows a super-admin-only "Manage Admins" card
   - `/admin/coaches` — manage active coaches; two onboarding paths: send invite (token link) or create directly
   - `/admin/tournaments` — create/list tournaments
   - `/admin/tournaments/:id` — manage a tournament's roster (add/remove players, jersey/short sizes, status)
+  - `/admin/users` — **super admin only**; promote/demote other users to/from admin (super admin cannot be demoted)
 - **Coach invite accept** (`/invite/:token`): public page where an invited coach completes their profile
 - **Auth** (passwordless magic link):
   - `/login` — single email field, neutral anti-enumeration message; requests a magic link
   - magic-link email — 15-min single-use token (sha256-hashed at rest), JIT user creation on first login
   - `/dashboard` — protected page (redirects to `/login` if unauthenticated), greets by email, logout
+  - `/auth/me` returns `{ id, email, isAdmin, isSuperAdmin }`; Navbar is auth-aware (shows "Sign In" when logged out / non-admin, "Admin" link only for admins, "Dashboard" + "Sign Out" when logged in); logout clears the cached current-user query so role UI updates immediately
   - Session: HTTP-only, SameSite=Lax, 7-day cookie; `secure` in production; stored in Postgres `session` table
 - 2 seeded mock prospects: "Flash" (SG, class 2027) and "Apex" (PG, class 2028)
 
 ### Deferred (Master Vision follow-ups)
 
-Not yet built — full role-based auth/RBAC (Parent/Coach/Agent/Public gating), branded gear e-commerce, smart opportunity matching, and PWA install. Admin pages are currently unauthenticated.
+Not yet built — full role-based auth/RBAC (Parent/Coach/Agent/Public gating beyond admin), branded gear e-commerce, smart opportunity matching, and PWA install. Admin access is now gated (admin role + derived super admin); broader non-admin role tiers remain future work.
 
 ## User preferences
 

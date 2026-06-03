@@ -13,15 +13,16 @@ import {
   AddRosterEntryBody,
   RemoveRosterEntryParams,
 } from "@workspace/api-zod";
+import { requireAdmin } from "../lib/auth";
 
 const router = Router();
 
-router.get("/tournaments", async (_req, res) => {
+router.get("/tournaments", requireAdmin, async (_req, res) => {
   const tournaments = await db.select().from(tournamentsTable).orderBy(tournamentsTable.createdAt);
   return res.json(tournaments);
 });
 
-router.post("/tournaments", async (req, res) => {
+router.post("/tournaments", requireAdmin, async (req, res) => {
   const parsed = CreateTournamentBody.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: "Invalid tournament input" });
@@ -43,7 +44,7 @@ router.post("/tournaments", async (req, res) => {
   return res.status(201).json(tournament);
 });
 
-router.get("/tournaments/:id", async (req, res) => {
+router.get("/tournaments/:id", requireAdmin, async (req, res) => {
   const parsed = GetTournamentParams.safeParse({ id: Number(req.params.id) });
   if (!parsed.success) {
     return res.status(400).json({ error: "Invalid tournament id" });
@@ -62,7 +63,7 @@ router.get("/tournaments/:id", async (req, res) => {
   return res.json(tournament);
 });
 
-router.get("/tournaments/:id/roster", async (req, res) => {
+router.get("/tournaments/:id/roster", requireAdmin, async (req, res) => {
   const parsed = GetTournamentRosterParams.safeParse({ id: Number(req.params.id) });
   if (!parsed.success) {
     return res.status(400).json({ error: "Invalid tournament id" });
@@ -100,7 +101,7 @@ router.get("/tournaments/:id/roster", async (req, res) => {
   return res.json(roster);
 });
 
-router.post("/tournaments/:id/roster", async (req, res) => {
+router.post("/tournaments/:id/roster", requireAdmin, async (req, res) => {
   const paramsParsed = GetTournamentRosterParams.safeParse({ id: Number(req.params.id) });
   if (!paramsParsed.success) {
     return res.status(400).json({ error: "Invalid tournament id" });
@@ -173,7 +174,7 @@ router.post("/tournaments/:id/roster", async (req, res) => {
   });
 });
 
-router.delete("/tournaments/:id/roster/:entryId", async (req, res) => {
+router.delete("/tournaments/:id/roster/:entryId", requireAdmin, async (req, res) => {
   const parsed = RemoveRosterEntryParams.safeParse({
     id: Number(req.params.id),
     entryId: Number(req.params.entryId),

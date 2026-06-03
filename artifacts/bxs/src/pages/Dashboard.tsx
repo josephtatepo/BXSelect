@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
 import { useGetCurrentUser, useLogout, getGetCurrentUserQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ export default function Dashboard() {
     query: { retry: false, queryKey: getGetCurrentUserQueryKey() },
   });
   const logout = useLogout();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (isError) {
@@ -21,7 +23,10 @@ export default function Dashboard() {
 
   const handleLogout = () => {
     logout.mutate(undefined, {
-      onSettled: () => setLocation("/login"),
+      onSettled: () => {
+        queryClient.removeQueries({ queryKey: getGetCurrentUserQueryKey() });
+        setLocation("/login");
+      },
     });
   };
 

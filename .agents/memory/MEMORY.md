@@ -1,1 +1,1 @@
-- [connect-pg-simple under esbuild](connect-pg-simple-esbuild.md) — `createTableIfMissing` silently fails in bundled server; create the session table with explicit idempotent DDL at startup.
+- [Gating a role means gating all its endpoints](admin-gating-scope.md) — when admin becomes a gated role, audit every admin-operational route, not just `/admin/*`.

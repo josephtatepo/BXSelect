@@ -31,7 +31,9 @@ export const RequestLoginLinkResponse = zod.object({
  */
 export const GetCurrentUserResponse = zod.object({
   "id": zod.number(),
-  "email": zod.string()
+  "email": zod.string(),
+  "isAdmin": zod.boolean().describe('True if the user has admin access (stored flag or super admin)'),
+  "isSuperAdmin": zod.boolean().describe('True only for the fixed super admin account')
 })
 
 
@@ -358,6 +360,41 @@ export const GetAdminSummaryResponse = zod.object({
   "playerCount": zod.number(),
   "pendingInvitationCount": zod.number(),
   "rosterEntryCount": zod.number()
+})
+
+
+/**
+ * @summary List all users (admin only)
+ */
+export const ListAdminUsersResponseItem = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "isAdmin": zod.boolean(),
+  "isSuperAdmin": zod.boolean(),
+  "createdAt": zod.string(),
+  "lastLoginAt": zod.string().nullable()
+})
+export const ListAdminUsersResponse = zod.array(ListAdminUsersResponseItem)
+
+
+/**
+ * @summary Promote or demote a user's admin access (super admin only)
+ */
+export const UpdateAdminUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAdminUserBody = zod.object({
+  "isAdmin": zod.boolean()
+})
+
+export const UpdateAdminUserResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "isAdmin": zod.boolean(),
+  "isSuperAdmin": zod.boolean(),
+  "createdAt": zod.string(),
+  "lastLoginAt": zod.string().nullable()
 })
 
 

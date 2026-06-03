@@ -1,7 +1,16 @@
 import { Link } from "wouter";
 import { ArrowRight, Activity, Zap, Shield, Users, Target, Database } from "lucide-react";
+import {
+  useGetCurrentUser,
+  getGetCurrentUserQueryKey,
+} from "@workspace/api-client-react";
 
 export default function Landing() {
+  const { data: user } = useGetCurrentUser({
+    query: { retry: false, queryKey: getGetCurrentUserQueryKey() },
+  });
+  const isAdmin = !!user?.isAdmin;
+
   return (
     <div className="min-h-screen bg-background -mt-8 flex flex-col">
       {/* Hero Section */}
@@ -22,9 +31,15 @@ export default function Landing() {
             <Link href="/roster" className="inline-flex h-12 items-center justify-center rounded-md bg-primary px-8 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 uppercase tracking-widest">
               View Discovery Roster <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
-            <Link href="/admin" className="inline-flex h-12 items-center justify-center rounded-md border border-input bg-background px-8 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 uppercase tracking-widest">
-              Access Admin Center
-            </Link>
+            {isAdmin ? (
+              <Link href="/admin" className="inline-flex h-12 items-center justify-center rounded-md border border-input bg-background px-8 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 uppercase tracking-widest">
+                Access Admin Center
+              </Link>
+            ) : (
+              <Link href="/login" className="inline-flex h-12 items-center justify-center rounded-md border border-input bg-background px-8 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 uppercase tracking-widest">
+                Sign In
+              </Link>
+            )}
           </div>
         </div>
       </section>
@@ -89,8 +104,8 @@ export default function Landing() {
       {/* Footer CTA */}
       <section className="py-32 bg-primary/5 text-center px-4 border-t border-primary/10">
         <h2 className="text-4xl font-display font-black uppercase tracking-tight mb-6">Ready to enter the ecosystem?</h2>
-        <Link href="/admin" className="inline-flex h-14 items-center justify-center rounded-md bg-primary px-10 text-sm font-bold text-primary-foreground shadow transition-colors hover:bg-primary/90 uppercase tracking-widest">
-          Enter Admin Center
+        <Link href={isAdmin ? "/admin" : "/login"} className="inline-flex h-14 items-center justify-center rounded-md bg-primary px-10 text-sm font-bold text-primary-foreground shadow transition-colors hover:bg-primary/90 uppercase tracking-widest">
+          {isAdmin ? "Enter Admin Center" : "Sign In"}
         </Link>
       </section>
     </div>

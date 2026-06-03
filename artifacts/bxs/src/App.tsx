@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { RequireAdmin } from "@/components/layout/RequireAdmin";
 import Landing from "@/pages/Landing";
 import Roster from "@/pages/Roster";
 import PlayerProfile from "@/pages/PlayerProfile";
@@ -10,6 +11,7 @@ import AdminDashboard from "@/pages/AdminDashboard";
 import AdminCoaches from "@/pages/AdminCoaches";
 import AdminTournaments from "@/pages/AdminTournaments";
 import AdminTournamentDetail from "@/pages/AdminTournamentDetail";
+import AdminUsers from "@/pages/AdminUsers";
 import CoachInviteAccept from "@/pages/CoachInviteAccept";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
@@ -24,10 +26,25 @@ function Router() {
         <Route path="/" component={Landing} />
         <Route path="/roster" component={Roster} />
         <Route path="/players/:id" component={PlayerProfile} />
-        <Route path="/admin" component={AdminDashboard} />
-        <Route path="/admin/coaches" component={AdminCoaches} />
-        <Route path="/admin/tournaments" component={AdminTournaments} />
-        <Route path="/admin/tournaments/:id" component={AdminTournamentDetail} />
+        <Route path="/admin">
+          <RequireAdmin><AdminDashboard /></RequireAdmin>
+        </Route>
+        <Route path="/admin/users">
+          <RequireAdmin superAdminOnly><AdminUsers /></RequireAdmin>
+        </Route>
+        <Route path="/admin/coaches">
+          <RequireAdmin><AdminCoaches /></RequireAdmin>
+        </Route>
+        <Route path="/admin/tournaments">
+          <RequireAdmin><AdminTournaments /></RequireAdmin>
+        </Route>
+        <Route path="/admin/tournaments/:id">
+          {(params) => (
+            <RequireAdmin>
+              <AdminTournamentDetail key={params.id} />
+            </RequireAdmin>
+          )}
+        </Route>
         <Route path="/invite/:token" component={CoachInviteAccept} />
         <Route path="/login" component={Login} />
         <Route path="/dashboard" component={Dashboard} />

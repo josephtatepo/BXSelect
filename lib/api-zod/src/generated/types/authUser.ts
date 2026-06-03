@@ -9,4 +9,8 @@
 export interface AuthUser {
   id: number;
   email: string;
+  /** True if the user has admin access (stored flag or super admin) */
+  isAdmin: boolean;
+  /** True only for the fixed super admin account */
+  isSuperAdmin: boolean;
 }

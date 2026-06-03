@@ -1,0 +1,123 @@
+import {
+  useListAdminUsers,
+  useUpdateAdminUser,
+  getListAdminUsersQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ShieldCheck, ShieldPlus, ShieldMinus, Crown } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function AdminUsers() {
+  const { data: users, isLoading, error } = useListAdminUsers();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const updateUser = useUpdateAdminUser();
+
+  const handleToggle = (id: number, nextIsAdmin: boolean) => {
+    updateUser.mutate(
+      { id, data: { isAdmin: nextIsAdmin } },
+      {
+        onSuccess: () => {
+          toast({
+            title: nextIsAdmin ? "Admin access granted" : "Admin access revoked",
+          });
+          queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
+        },
+        onError: () => {
+          toast({ title: "Failed to update user", variant: "destructive" });
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="space-y-2">
+        <div className="flex items-center gap-3">
+          <ShieldCheck className="h-8 w-8 text-primary" />
+          <h1 className="text-4xl font-display font-bold uppercase tracking-tight text-foreground">Manage Admins</h1>
+        </div>
+        <p className="text-muted-foreground text-sm font-medium uppercase tracking-wider">Promote or revoke admin access</p>
+      </div>
+
+      <Card className="bg-card border-card-border overflow-hidden">
+        <CardHeader className="border-b border-border bg-muted/20">
+          <CardTitle className="font-display uppercase tracking-tight text-xl">All Users</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {isLoading ? (
+            <div className="p-8 space-y-4">
+              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+            </div>
+          ) : error || !users ? (
+            <div className="text-center py-16 text-destructive font-display">
+              Failed to load users.
+            </div>
+          ) : users.length === 0 ? (
+            <div className="text-center py-16 text-muted-foreground">No users found.</div>
+          ) : (
+            <Table>
+              <TableHeader className="bg-muted/50">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="font-display uppercase tracking-widest text-xs">Email</TableHead>
+                  <TableHead className="w-[160px] font-display uppercase tracking-widest text-xs">Role</TableHead>
+                  <TableHead className="w-[180px] text-right font-display uppercase tracking-widest text-xs">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {users.map((user) => (
+                  <TableRow key={user.id} className="hover:bg-muted/50 transition-colors">
+                    <TableCell className="font-medium">{user.email}</TableCell>
+                    <TableCell>
+                      {user.isSuperAdmin ? (
+                        <Badge variant="outline" className="uppercase text-[10px] text-primary border-primary/30 gap-1">
+                          <Crown className="h-3 w-3" /> Super Admin
+                        </Badge>
+                      ) : user.isAdmin ? (
+                        <Badge variant="outline" className="uppercase text-[10px] text-green-500 border-green-500/30">
+                          Admin
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary" className="uppercase text-[10px]">Member</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {user.isSuperAdmin ? (
+                        <span className="text-xs text-muted-foreground uppercase tracking-widest">Locked</span>
+                      ) : user.isAdmin ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={updateUser.isPending}
+                          onClick={() => handleToggle(user.id, false)}
+                          className="font-display uppercase tracking-widest text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <ShieldMinus className="mr-2 h-4 w-4" /> Revoke
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={updateUser.isPending}
+                          onClick={() => handleToggle(user.id, true)}
+                          className="font-display uppercase tracking-widest text-xs"
+                        >
+                          <ShieldPlus className="mr-2 h-4 w-4" /> Make Admin
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

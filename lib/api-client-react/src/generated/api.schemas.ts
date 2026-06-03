@@ -25,6 +25,24 @@ export interface RequestLinkInput {
 export interface AuthUser {
   id: number;
   email: string;
+  /** True if the user has admin access (stored flag or super admin) */
+  isAdmin: boolean;
+  /** True only for the fixed super admin account */
+  isSuperAdmin: boolean;
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  isAdmin: boolean;
+  isSuperAdmin: boolean;
+  createdAt: string;
+  /** @nullable */
+  lastLoginAt: string | null;
+}
+
+export interface UpdateAdminInput {
+  isAdmin: boolean;
 }
 
 export interface PlayerSummary {
