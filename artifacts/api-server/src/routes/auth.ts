@@ -1,0 +1,136 @@
+import { Router } from "express";
+import { randomBytes, createHash } from "node:crypto";
+import { db, usersTable, loginTokensTable } from "@workspace/db";
+import { eq, and, isNull, gt } from "drizzle-orm";
+import { RequestLoginLinkBody } from "@workspace/api-zod";
+import { sendMagicLink } from "../lib/mailer";
+
+const router = Router();
+
+const TOKEN_TTL_MS = 15 * 60 * 1000;
+
+function hashToken(raw: string): string {
+  return createHash("sha256").update(raw).digest("hex");
+}
+
+function publicOrigin(): string {
+  const domains = process.env.REPLIT_DOMAINS?.split(",")
+    .map((d) => d.trim())
+    .filter(Boolean);
+  const domain = domains?.[0] ?? process.env.REPLIT_DEV_DOMAIN;
+  return domain ? `https://${domain}` : "http://localhost:5000";
+}
+
+const NEUTRAL_MESSAGE =
+  "If that email is valid, a login link is on its way. Check your inbox.";
+
+router.post("/auth/request-link", async (req, res) => {
+  const parsed = RequestLoginLinkBody.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "A valid email is required" });
+  }
+
+  const email = parsed.data.email.trim().toLowerCase();
+
+  try {
+    let [user] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.email, email))
+      .limit(1);
+
+    if (!user) {
+      [user] = await db.insert(usersTable).values({ email }).returning();
+    }
+
+    const rawToken = randomBytes(32).toString("hex");
+    const tokenHash = hashToken(rawToken);
+    const expiresAt = new Date(Date.now() + TOKEN_TTL_MS);
+
+    await db
+      .insert(loginTokensTable)
+      .values({ userId: user.id, tokenHash, expiresAt });
+
+    const url = `${publicOrigin()}/api/auth/callback?token=${rawToken}`;
+    await sendMagicLink(email, url);
+  } catch (err) {
+    req.log.error({ err }, "Failed to process login link request");
+  }
+
+  return res.json({ message: NEUTRAL_MESSAGE });
+});
+
+router.get("/auth/callback", async (req, res) => {
+  const raw = typeof req.query["token"] === "string" ? req.query["token"] : "";
+  if (!raw) return res.redirect("/login?error=invalid");
+
+  const tokenHash = hashToken(raw);
+  const now = new Date();
+
+  const [token] = await db
+    .select()
+    .from(loginTokensTable)
+    .where(
+      and(
+        eq(loginTokensTable.tokenHash, tokenHash),
+        isNull(loginTokensTable.usedAt),
+        gt(loginTokensTable.expiresAt, now),
+      ),
+    )
+    .limit(1);
+
+  if (!token) return res.redirect("/login?error=invalid");
+
+  // Single-use: only succeed if we are the one to flip usedAt from NULL.
+  const [claimed] = await db
+    .update(loginTokensTable)
+    .set({ usedAt: now })
+    .where(
+      and(eq(loginTokensTable.id, token.id), isNull(loginTokensTable.usedAt)),
+    )
+    .returning();
+
+  if (!claimed) return res.redirect("/login?error=invalid");
+
+  await db
+    .update(usersTable)
+    .set({ lastLoginAt: now })
+    .where(eq(usersTable.id, token.userId));
+
+  req.session.userId = token.userId;
+  return req.session.save((err) => {
+    if (err) {
+      req.log.error({ err }, "Failed to persist session after login");
+      return res.redirect("/login?error=invalid");
+    }
+    return res.redirect("/dashboard");
+  });
+});
+
+router.get("/auth/me", async (req, res) => {
+  const userId = req.session.userId;
+  if (!userId) return res.status(401).json({ error: "Not authenticated" });
+
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.id, userId))
+    .limit(1);
+
+  if (!user) {
+    return req.session.destroy(() =>
+      res.status(401).json({ error: "Not authenticated" }),
+    );
+  }
+
+  return res.json({ id: user.id, email: user.email });
+});
+
+router.post("/auth/logout", (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie("connect.sid");
+    return res.status(204).end();
+  });
+});
+
+export default router;

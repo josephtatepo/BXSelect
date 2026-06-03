@@ -18,7 +18,65 @@ tags:
     description: Tournaments and rosters
   - name: admin
     description: Admin dashboard operations
+  - name: auth
+    description: Passwordless magic-link authentication
 paths:
+  /auth/request-link:
+    post:
+      operationId: requestLoginLink
+      tags: [auth]
+      summary: Request a passwordless magic-link login email
+      description: >
+        Always returns a neutral success message regardless of whether the
+        email maps to an existing account, to prevent account enumeration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestLinkInput"
+      responses:
+        "200":
+          description: Neutral acknowledgement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get the currently authenticated user
+      responses:
+        "200":
+          description: The authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out the current session
+      responses:
+        "204":
+          description: Logged out
+
   /healthz:
     get:
       operationId: healthCheck
@@ -463,6 +521,32 @@ components:
           type: string
       required:
         - error
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    RequestLinkInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 3
+
+    AuthUser:
+      type: object
+      required: [id, email]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
 
     PlayerSummary:
       type: object

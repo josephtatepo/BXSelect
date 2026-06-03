@@ -1,0 +1,58 @@
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
+import { pool } from "@workspace/db";
+
+declare module "express-session" {
+  interface SessionData {
+    userId?: number;
+  }
+}
+
+const secret = process.env.SESSION_SECRET;
+if (!secret) {
+  throw new Error("SESSION_SECRET environment variable is required.");
+}
+
+const isProd = process.env.NODE_ENV === "production";
+const PgStore = connectPgSimple(session);
+
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Create the connect-pg-simple session table explicitly.
+ *
+ * The API server is bundled with esbuild, which breaks connect-pg-simple's
+ * `createTableIfMissing` (it reads a bundled `table.sql` via __dirname that no
+ * longer resolves in the bundle). We run the canonical DDL ourselves at
+ * startup instead — idempotent, so it is safe in both dev and production.
+ */
+export async function ensureSessionTable(): Promise<void> {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS "session" (
+      "sid" varchar NOT NULL,
+      "sess" json NOT NULL,
+      "expire" timestamp(6) NOT NULL,
+      CONSTRAINT "session_pkey" PRIMARY KEY ("sid")
+    );
+  `);
+  await pool.query(
+    `CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON "session" ("expire");`,
+  );
+}
+
+export const sessionMiddleware = session({
+  store: new PgStore({
+    pool,
+  }),
+  secret,
+  resave: false,
+  saveUninitialized: false,
+  rolling: true,
+  cookie: {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: isProd,
+    maxAge: SEVEN_DAYS_MS,
+    path: "/",
+  },
+});

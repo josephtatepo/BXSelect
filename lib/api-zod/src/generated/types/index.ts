@@ -8,6 +8,7 @@
 
 export * from './adminSummary';
 export * from './athleticMetrics';
+export * from './authUser';
 export * from './coach';
 export * from './coachInput';
 export * from './coachInvitation';
@@ -15,9 +16,11 @@ export * from './coachInvitationAccept';
 export * from './coachInvitationInput';
 export * from './errorResponse';
 export * from './healthStatus';
+export * from './messageResponse';
 export * from './playerMedia';
 export * from './playerProfile';
 export * from './playerSummary';
+export * from './requestLinkInput';
 export * from './rosterEntry';
 export * from './rosterEntryInput';
 export * from './tournament';

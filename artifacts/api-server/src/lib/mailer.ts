@@ -1,0 +1,93 @@
+import { logger } from "./logger";
+
+const DEFAULT_FROM = "BXSelect <onboarding@resend.dev>";
+
+type ResendCreds = { apiKey: string; from: string };
+
+async function getResendCreds(): Promise<ResendCreds | null> {
+  const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
+  const xReplitToken = process.env.REPL_IDENTITY
+    ? "repl " + process.env.REPL_IDENTITY
+    : process.env.WEB_REPL_RENEWAL
+      ? "depl " + process.env.WEB_REPL_RENEWAL
+      : null;
+
+  if (!hostname || !xReplitToken) return null;
+
+  const res = await fetch(
+    `https://${hostname}/api/v2/connection?include_secrets=true&connector_names=resend`,
+    { headers: { Accept: "application/json", X_REPLIT_TOKEN: xReplitToken } },
+  );
+  if (!res.ok) return null;
+
+  const data = (await res.json()) as {
+    items?: Array<{ settings?: Record<string, unknown> }>;
+  };
+  const settings = data.items?.[0]?.settings ?? {};
+  const apiKey =
+    (settings["api_key"] as string | undefined) ??
+    (settings["apiKey"] as string | undefined);
+  if (!apiKey) return null;
+
+  const from =
+    (settings["from_email"] as string | undefined) ??
+    (settings["fromEmail"] as string | undefined) ??
+    DEFAULT_FROM;
+
+  return { apiKey, from };
+}
+
+function renderHtml(url: string): string {
+  return `
+  <div style="background:#0a0a0b;padding:40px 0;font-family:Helvetica,Arial,sans-serif;color:#e7e7ea;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr><td align="center">
+        <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="background:#141416;border:1px solid #26262b;border-radius:16px;overflow:hidden;">
+          <tr><td style="height:4px;background:linear-gradient(90deg,#ff5a1f55,#ff5a1f,#ff5a1f55);"></td></tr>
+          <tr><td style="padding:40px;">
+            <h1 style="margin:0 0 8px;font-size:24px;letter-spacing:-0.02em;text-transform:uppercase;color:#ffffff;">BXSelect</h1>
+            <p style="margin:0 0 28px;font-size:15px;line-height:1.6;color:#a1a1aa;">Tap the button below to sign in. This link expires in 15 minutes and can only be used once.</p>
+            <a href="${url}" style="display:inline-block;background:#ff5a1f;color:#0a0a0b;text-decoration:none;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;font-size:14px;padding:14px 28px;border-radius:10px;">Sign in to BXSelect</a>
+            <p style="margin:28px 0 0;font-size:12px;line-height:1.6;color:#71717a;word-break:break-all;">Or paste this link into your browser:<br/>${url}</p>
+          </td></tr>
+        </table>
+        <p style="margin:24px 0 0;font-size:11px;color:#52525b;">If you didn't request this, you can safely ignore this email.</p>
+      </td></tr>
+    </table>
+  </div>`;
+}
+
+export async function sendMagicLink(to: string, url: string): Promise<void> {
+  const creds = await getResendCreds();
+
+  if (!creds) {
+    if (process.env.NODE_ENV !== "production") {
+      logger.warn(
+        { to, url },
+        "Email provider not configured — logging magic link (development only)",
+      );
+      return;
+    }
+    throw new Error("Email provider (Resend) is not configured.");
+  }
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${creds.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: creds.from,
+      to: [to],
+      subject: "Your BXSelect login link",
+      html: renderHtml(url),
+      text: `Sign in to BXSelect: ${url}\n\nThis link expires in 15 minutes and can only be used once. If you didn't request this, ignore this email.`,
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Resend send failed: ${res.status} ${body}`);
+  }
+}

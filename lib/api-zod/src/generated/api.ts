@@ -9,6 +9,33 @@ import * as zod from 'zod';
 
 
 /**
+ * Always returns a neutral success message regardless of whether the email maps to an existing account, to prevent account enumeration.
+
+ * @summary Request a passwordless magic-link login email
+ */
+export const requestLoginLinkBodyEmailMin = 3;
+
+
+
+export const RequestLoginLinkBody = zod.object({
+  "email": zod.string().email().min(requestLoginLinkBodyEmailMin)
+})
+
+export const RequestLoginLinkResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get the currently authenticated user
+ */
+export const GetCurrentUserResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string()
+})
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

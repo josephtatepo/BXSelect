@@ -1,2 +1,1 @@
-- [Drizzle constraint on populated table](drizzle-push-constraints.md) — adding a unique/constraint via `drizzle-kit push` errors on a TTY truncate prompt; apply via psql ALTER TABLE then re-push.
-- [Request URL logging leaks tokens](pino-url-token-redaction.md) — pino-http req serializer logs the path, so secret tokens in route params (e.g. invite tokens) must be regex-redacted.
+- [connect-pg-simple under esbuild](connect-pg-simple-esbuild.md) — `createTableIfMissing` silently fails in bundled server; create the session table with explicit idempotent DDL at startup.

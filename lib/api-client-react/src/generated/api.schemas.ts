@@ -13,6 +13,20 @@ export interface ErrorResponse {
   error: string;
 }
 
+export interface MessageResponse {
+  message: string;
+}
+
+export interface RequestLinkInput {
+  /** @minLength 3 */
+  email: string;
+}
+
+export interface AuthUser {
+  id: number;
+  email: string;
+}
+
 export interface PlayerSummary {
   id: number;
   /** Public alias (no real name exposed to scouts) */

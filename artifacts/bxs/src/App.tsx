@@ -11,6 +11,8 @@ import AdminCoaches from "@/pages/AdminCoaches";
 import AdminTournaments from "@/pages/AdminTournaments";
 import AdminTournamentDetail from "@/pages/AdminTournamentDetail";
 import CoachInviteAccept from "@/pages/CoachInviteAccept";
+import Login from "@/pages/Login";
+import Dashboard from "@/pages/Dashboard";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -27,6 +29,8 @@ function Router() {
         <Route path="/admin/tournaments" component={AdminTournaments} />
         <Route path="/admin/tournaments/:id" component={AdminTournamentDetail} />
         <Route path="/invite/:token" component={CoachInviteAccept} />
+        <Route path="/login" component={Login} />
+        <Route path="/dashboard" component={Dashboard} />
         <Route component={NotFound} />
       </Switch>
     </MainLayout>

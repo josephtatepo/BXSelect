@@ -32,7 +32,10 @@ Elite youth basketball discovery platform — privacy-first prospect profiles wi
 - `artifacts/api-server/src/routes/coaches.ts` — coaches + coach-invitations (incl. token accept) routes
 - `artifacts/api-server/src/routes/tournaments.ts` — tournaments + roster routes
 - `artifacts/api-server/src/routes/admin.ts` — admin summary route
-- `artifacts/bxs/src/pages/` — Landing, Roster, PlayerProfile, Admin*, CoachInviteAccept pages
+- `artifacts/api-server/src/routes/auth.ts` — passwordless magic-link auth (request-link, callback, me, logout)
+- `artifacts/api-server/src/lib/session.ts` — express-session + connect-pg-simple store (+ `ensureSessionTable`)
+- `artifacts/api-server/src/lib/mailer.ts` — magic-link email via Resend connector (dev fallback logs link)
+- `artifacts/bxs/src/pages/` — Landing, Roster, PlayerProfile, Admin*, CoachInviteAccept, Login, Dashboard pages
 - `artifacts/bxs/src/components/player/` — SkillMatrix radar + FilmRoom video
 - `artifacts/bxs/src/index.css` — theme tokens (dark-only, electric orange primary)
 
@@ -56,6 +59,11 @@ Elite youth basketball discovery platform — privacy-first prospect profiles wi
   - `/admin/tournaments` — create/list tournaments
   - `/admin/tournaments/:id` — manage a tournament's roster (add/remove players, jersey/short sizes, status)
 - **Coach invite accept** (`/invite/:token`): public page where an invited coach completes their profile
+- **Auth** (passwordless magic link):
+  - `/login` — single email field, neutral anti-enumeration message; requests a magic link
+  - magic-link email — 15-min single-use token (sha256-hashed at rest), JIT user creation on first login
+  - `/dashboard` — protected page (redirects to `/login` if unauthenticated), greets by email, logout
+  - Session: HTTP-only, SameSite=Lax, 7-day cookie; `secure` in production; stored in Postgres `session` table
 - 2 seeded mock prospects: "Flash" (SG, class 2027) and "Apex" (PG, class 2028)
 
 ### Deferred (Master Vision follow-ups)
@@ -73,6 +81,8 @@ _Populate as you build._
 - `pnpm --filter @workspace/db run push` must be re-run after any schema change before starting the API server.
 - **Adding a constraint to a populated table fails non-interactively** — `drizzle-kit push` shows a TTY truncate prompt that errors out in the agent shell. If existing rows already satisfy the constraint, add it via `psql "$DATABASE_URL" -c "ALTER TABLE ..."` directly, then re-run `push` (it reports "No changes detected").
 - API server runs on port 8080, proxied at `/api`. Do not call it directly; use `localhost:80/api/...` in curl tests.
+- **`connect-pg-simple`'s `createTableIfMissing` does NOT work under esbuild bundling** — it reads a bundled `table.sql` via `__dirname` that no longer resolves once the server is bundled, so the session table is silently never created and `req.session.save` fails. We create the `session` table explicitly with idempotent DDL in `ensureSessionTable()` (called at startup before `app.listen`).
+- **Magic-link email needs the Resend connector** in production — `lib/mailer.ts` falls back to logging the link (dev only) when Resend is not connected. Connect Resend via the integrations panel to send real emails.
 
 ## Pointers
 
