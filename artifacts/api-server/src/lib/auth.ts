@@ -38,6 +38,21 @@ async function loadSessionUser(req: Request): Promise<User | null> {
   return user ?? null;
 }
 
+/**
+ * Optional auth: populates req.currentUser when a valid session exists,
+ * but never rejects the request. Use for endpoints with visibility rules
+ * that differ for owners/admins vs. the public.
+ */
+export async function attachUser(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const user = await loadSessionUser(req);
+  if (user) req.currentUser = user;
+  next();
+}
+
 export async function requireAuth(
   req: Request,
   res: Response,

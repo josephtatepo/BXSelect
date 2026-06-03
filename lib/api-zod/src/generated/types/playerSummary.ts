@@ -16,5 +16,6 @@ export interface PlayerSummary {
   weightKg: number;
   graduationYear: number;
   overallRating: number;
-  avatarUrl: string;
+  /** @nullable */
+  avatarUrl: string | null;
 }

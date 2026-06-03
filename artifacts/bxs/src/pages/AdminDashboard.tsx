@@ -57,6 +57,23 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
+        <Link href="/admin/players" className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl">
+          <Card className="h-full bg-card border-card-border transition-all duration-300 hover:border-primary/50 hover:shadow-[0_0_20px_-5px_hsl(var(--primary)_/_0.3)]">
+            <CardHeader>
+              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                <Users className="h-6 w-6 text-primary" />
+              </div>
+              <CardTitle className="font-display uppercase tracking-tight text-2xl group-hover:text-primary transition-colors">Player Registry</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-6">Review pending submissions, enter skill ratings, manage film, and approve prospects onto the discovery roster.</p>
+              <div className="flex items-center text-sm font-bold text-primary uppercase tracking-wider">
+                Manage Players <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
+
         <Link href="/admin/coaches" className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl">
           <Card className="h-full bg-card border-card-border transition-all duration-300 hover:border-primary/50 hover:shadow-[0_0_20px_-5px_hsl(var(--primary)_/_0.3)]">
             <CardHeader>

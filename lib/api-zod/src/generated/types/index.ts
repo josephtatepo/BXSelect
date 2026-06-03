@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminPlayer';
 export * from './adminSummary';
 export * from './adminUser';
 export * from './athleticMetrics';
@@ -18,12 +19,17 @@ export * from './coachInvitationInput';
 export * from './errorResponse';
 export * from './healthStatus';
 export * from './messageResponse';
+export * from './playerInput';
 export * from './playerMedia';
+export * from './playerMediaInput';
+export * from './playerMetricsInput';
 export * from './playerProfile';
 export * from './playerSummary';
+export * from './playerUpdate';
 export * from './requestLinkInput';
 export * from './rosterEntry';
 export * from './rosterEntryInput';
 export * from './tournament';
 export * from './tournamentInput';
 export * from './updateAdminInput';
+export * from './updatePlayerStatusInput';

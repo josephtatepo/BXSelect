@@ -9,9 +9,9 @@ export const playerMediaTable = pgTable("player_media", {
   category: text("category").notNull(),
   title: text("title").notNull(),
   url: text("url").notNull(),
-  thumbnailUrl: text("thumbnail_url").notNull(),
-  durationSeconds: integer("duration_seconds").notNull(),
-  recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull(),
+  thumbnailUrl: text("thumbnail_url"),
+  durationSeconds: integer("duration_seconds").notNull().default(0),
+  recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -95,7 +95,7 @@ paths:
     get:
       operationId: listPlayers
       tags: [players]
-      summary: List all player profiles (anonymized for scouts)
+      summary: List active player profiles (anonymized for scouts)
       responses:
         "200":
           description: List of player summaries
@@ -105,6 +105,60 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/PlayerSummary"
+    post:
+      operationId: createPlayer
+      tags: [players]
+      summary: Create a player profile (any authenticated user; pending approval)
+      description: >
+        Any logged-in user (parent/player) can submit a profile, which starts in
+        "pending" status until an admin approves it. Skills and overall rating are
+        admin-only and are not accepted here.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerInput"
+      responses:
+        "201":
+          description: Player created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPlayer"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /players/mine:
+    get:
+      operationId: listMyPlayers
+      tags: [players]
+      summary: List player profiles created by the current user
+      responses:
+        "200":
+          description: The caller's own player profiles (any status)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminPlayer"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /players/{id}:
     get:
@@ -124,6 +178,84 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PlayerProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updatePlayer
+      tags: [players]
+      summary: Update a player profile (owner or admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerUpdate"
+      responses:
+        "200":
+          description: Updated player
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPlayer"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deletePlayer
+      tags: [players]
+      summary: Delete a player profile (owner or admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Not found
           content:
@@ -155,6 +287,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: setPlayerMetrics
+      tags: [players]
+      summary: Set the 8 skill-matrix parameters (admin only); recomputes OVR
+      description: >
+        Admin-only. Upserts the player's 8 skill scores and recalculates the
+        overall rating as the rounded average of the eight values.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerMetricsInput"
+      responses:
+        "200":
+          description: Updated athletic metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AthleticMetrics"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /players/{id}/media:
     get:
@@ -176,6 +358,91 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/PlayerMedia"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: addPlayerMedia
+      tags: [players]
+      summary: Add a video link to a player's film room (owner or admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerMediaInput"
+      responses:
+        "201":
+          description: Media item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerMedia"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /players/{id}/media/{mediaId}:
+    delete:
+      operationId: deletePlayerMedia
+      tags: [players]
+      summary: Remove a video from a player's film room (owner or admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: mediaId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Not found
           content:
@@ -724,6 +991,82 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /admin/players:
+    get:
+      operationId: listAdminPlayers
+      tags: [admin]
+      summary: List all player profiles including pending (admin only)
+      responses:
+        "200":
+          description: All players with status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminPlayer"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/players/{id}/status:
+    patch:
+      operationId: updatePlayerStatus
+      tags: [admin]
+      summary: Approve or change a player's status (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePlayerStatusInput"
+      responses:
+        "200":
+          description: The updated player
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPlayer"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -820,7 +1163,7 @@ components:
         overallRating:
           type: number
         avatarUrl:
-          type: string
+          type: ["string", "null"]
 
     PlayerProfile:
       type: object
@@ -847,7 +1190,7 @@ components:
         overallRating:
           type: number
         avatarUrl:
-          type: string
+          type: ["string", "null"]
         bio:
           type: string
         status:
@@ -856,6 +1199,177 @@ components:
         location:
           type: ["string", "null"]
           description: City/State only, no street address
+
+    AdminPlayer:
+      type: object
+      required: [id, alias, position, ageGroup, heightCm, weightKg, wingspanCm, verticalLeapCm, graduationYear, overallRating, avatarUrl, bio, status, location, createdBy, createdAt]
+      properties:
+        id:
+          type: integer
+        alias:
+          type: string
+        position:
+          type: string
+        ageGroup:
+          type: string
+        heightCm:
+          type: integer
+        weightKg:
+          type: integer
+        wingspanCm:
+          type: integer
+        verticalLeapCm:
+          type: integer
+        graduationYear:
+          type: integer
+        overallRating:
+          type: number
+        avatarUrl:
+          type: ["string", "null"]
+        bio:
+          type: string
+        status:
+          type: string
+          description: "active | pending | inactive"
+        location:
+          type: ["string", "null"]
+        createdBy:
+          type: ["integer", "null"]
+          description: User id of the creator (parent/player) or null for seeded
+        createdAt:
+          type: string
+          format: date-time
+
+    PlayerInput:
+      type: object
+      required: [alias, position, ageGroup, heightCm, weightKg, wingspanCm, verticalLeapCm, graduationYear, bio]
+      properties:
+        alias:
+          type: string
+          minLength: 1
+          description: Public handle/nickname (no real name)
+        position:
+          type: string
+          minLength: 1
+        ageGroup:
+          type: string
+          minLength: 1
+        heightCm:
+          type: integer
+        weightKg:
+          type: integer
+        wingspanCm:
+          type: integer
+        verticalLeapCm:
+          type: integer
+        graduationYear:
+          type: integer
+        bio:
+          type: string
+        location:
+          type: string
+        avatarUrl:
+          type: string
+        media:
+          type: array
+          description: Optional initial video links to seed the film room
+          items:
+            $ref: "#/components/schemas/PlayerMediaInput"
+
+    PlayerUpdate:
+      type: object
+      properties:
+        alias:
+          type: string
+          minLength: 1
+        position:
+          type: string
+          minLength: 1
+        ageGroup:
+          type: string
+          minLength: 1
+        heightCm:
+          type: integer
+        weightKg:
+          type: integer
+        wingspanCm:
+          type: integer
+        verticalLeapCm:
+          type: integer
+        graduationYear:
+          type: integer
+        bio:
+          type: string
+        location:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+
+    PlayerMetricsInput:
+      type: object
+      required: [weakHandFinishing, ballHandlingPressure, assistToTurnoverRatio, catchAndShootEfficiency, helpSideRotation, offBallSpacing, basketballIQ, structuralGrit]
+      properties:
+        weakHandFinishing:
+          type: number
+          minimum: 0
+          maximum: 100
+        ballHandlingPressure:
+          type: number
+          minimum: 0
+          maximum: 100
+        assistToTurnoverRatio:
+          type: number
+          minimum: 0
+          maximum: 100
+        catchAndShootEfficiency:
+          type: number
+          minimum: 0
+          maximum: 100
+        helpSideRotation:
+          type: number
+          minimum: 0
+          maximum: 100
+        offBallSpacing:
+          type: number
+          minimum: 0
+          maximum: 100
+        basketballIQ:
+          type: number
+          minimum: 0
+          maximum: 100
+        structuralGrit:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    PlayerMediaInput:
+      type: object
+      required: [category, title, url]
+      properties:
+        category:
+          type: string
+          description: "highlights | full_game | drills"
+        title:
+          type: string
+          minLength: 1
+        url:
+          type: string
+          minLength: 1
+        thumbnailUrl:
+          type: string
+        durationSeconds:
+          type: integer
+        recordedAt:
+          type: string
+          format: date-time
+
+    UpdatePlayerStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          description: "active | pending | inactive"
 
     AthleticMetrics:
       type: object

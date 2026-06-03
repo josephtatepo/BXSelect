@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminPlayer,
   AdminSummary,
   AdminUser,
   AthleticMetrics,
@@ -32,15 +33,20 @@ import type {
   ErrorResponse,
   HealthStatus,
   MessageResponse,
+  PlayerInput,
   PlayerMedia,
+  PlayerMediaInput,
+  PlayerMetricsInput,
   PlayerProfile,
   PlayerSummary,
+  PlayerUpdate,
   RequestLinkInput,
   RosterEntry,
   RosterEntryInput,
   Tournament,
   TournamentInput,
-  UpdateAdminInput
+  UpdateAdminInput,
+  UpdatePlayerStatusInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -362,7 +368,7 @@ export const getListPlayersUrl = () => {
 }
 
 /**
- * @summary List all player profiles (anonymized for scouts)
+ * @summary List active player profiles (anonymized for scouts)
  */
 export const listPlayers = async ( options?: RequestInit): Promise<PlayerSummary[]> => {
 
@@ -409,7 +415,7 @@ export type ListPlayersQueryError = ErrorType<unknown>
 
 
 /**
- * @summary List all player profiles (anonymized for scouts)
+ * @summary List active player profiles (anonymized for scouts)
  */
 
 export function useListPlayers<TData = Awaited<ReturnType<typeof listPlayers>>, TError = ErrorType<unknown>>(
@@ -418,6 +424,156 @@ export function useListPlayers<TData = Awaited<ReturnType<typeof listPlayers>>, 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListPlayersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreatePlayerUrl = () => {
+
+
+
+
+  return `/api/players`
+}
+
+/**
+ * Any logged-in user (parent/player) can submit a profile, which starts in "pending" status until an admin approves it. Skills and overall rating are admin-only and are not accepted here.
+
+ * @summary Create a player profile (any authenticated user; pending approval)
+ */
+export const createPlayer = async (playerInput: PlayerInput, options?: RequestInit): Promise<AdminPlayer> => {
+
+  return customFetch<AdminPlayer>(getCreatePlayerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      playerInput,)
+  }
+);}
+
+
+
+
+export const getCreatePlayerMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlayer>>, TError,{data: BodyType<PlayerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPlayer>>, TError,{data: BodyType<PlayerInput>}, TContext> => {
+
+const mutationKey = ['createPlayer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPlayer>>, {data: BodyType<PlayerInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPlayer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePlayerMutationResult = NonNullable<Awaited<ReturnType<typeof createPlayer>>>
+    export type CreatePlayerMutationBody = BodyType<PlayerInput>
+    export type CreatePlayerMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a player profile (any authenticated user; pending approval)
+ */
+export const useCreatePlayer = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlayer>>, TError,{data: BodyType<PlayerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPlayer>>,
+        TError,
+        {data: BodyType<PlayerInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePlayerMutationOptions(options));
+    }
+
+export const getListMyPlayersUrl = () => {
+
+
+
+
+  return `/api/players/mine`
+}
+
+/**
+ * @summary List player profiles created by the current user
+ */
+export const listMyPlayers = async ( options?: RequestInit): Promise<AdminPlayer[]> => {
+
+  return customFetch<AdminPlayer[]>(getListMyPlayersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyPlayersQueryKey = () => {
+    return [
+    `/api/players/mine`
+    ] as const;
+    }
+
+
+export const getListMyPlayersQueryOptions = <TData = Awaited<ReturnType<typeof listMyPlayers>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyPlayers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyPlayersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyPlayers>>> = ({ signal }) => listMyPlayers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyPlayers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMyPlayersQueryResult = NonNullable<Awaited<ReturnType<typeof listMyPlayers>>>
+export type ListMyPlayersQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List player profiles created by the current user
+ */
+
+export function useListMyPlayers<TData = Awaited<ReturnType<typeof listMyPlayers>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyPlayers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMyPlayersQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -507,6 +663,148 @@ export function useGetPlayer<TData = Awaited<ReturnType<typeof getPlayer>>, TErr
 
 
 
+export const getUpdatePlayerUrl = (id: number,) => {
+
+
+
+
+  return `/api/players/${id}`
+}
+
+/**
+ * @summary Update a player profile (owner or admin)
+ */
+export const updatePlayer = async (id: number,
+    playerUpdate: PlayerUpdate, options?: RequestInit): Promise<AdminPlayer> => {
+
+  return customFetch<AdminPlayer>(getUpdatePlayerUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      playerUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdatePlayerMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayer>>, TError,{id: number;data: BodyType<PlayerUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePlayer>>, TError,{id: number;data: BodyType<PlayerUpdate>}, TContext> => {
+
+const mutationKey = ['updatePlayer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlayer>>, {id: number;data: BodyType<PlayerUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePlayer(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePlayerMutationResult = NonNullable<Awaited<ReturnType<typeof updatePlayer>>>
+    export type UpdatePlayerMutationBody = BodyType<PlayerUpdate>
+    export type UpdatePlayerMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update a player profile (owner or admin)
+ */
+export const useUpdatePlayer = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayer>>, TError,{id: number;data: BodyType<PlayerUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePlayer>>,
+        TError,
+        {id: number;data: BodyType<PlayerUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdatePlayerMutationOptions(options));
+    }
+
+export const getDeletePlayerUrl = (id: number,) => {
+
+
+
+
+  return `/api/players/${id}`
+}
+
+/**
+ * @summary Delete a player profile (owner or admin)
+ */
+export const deletePlayer = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePlayerUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeletePlayerMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlayer>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePlayer>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deletePlayer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePlayer>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletePlayer(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePlayerMutationResult = NonNullable<Awaited<ReturnType<typeof deletePlayer>>>
+
+    export type DeletePlayerMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a player profile (owner or admin)
+ */
+export const useDeletePlayer = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlayer>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePlayer>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeletePlayerMutationOptions(options));
+    }
+
 export const getGetPlayerMetricsUrl = (id: number,) => {
 
 
@@ -584,6 +882,80 @@ export function useGetPlayerMetrics<TData = Awaited<ReturnType<typeof getPlayerM
 
 
 
+export const getSetPlayerMetricsUrl = (id: number,) => {
+
+
+
+
+  return `/api/players/${id}/metrics`
+}
+
+/**
+ * Admin-only. Upserts the player's 8 skill scores and recalculates the overall rating as the rounded average of the eight values.
+
+ * @summary Set the 8 skill-matrix parameters (admin only); recomputes OVR
+ */
+export const setPlayerMetrics = async (id: number,
+    playerMetricsInput: PlayerMetricsInput, options?: RequestInit): Promise<AthleticMetrics> => {
+
+  return customFetch<AthleticMetrics>(getSetPlayerMetricsUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      playerMetricsInput,)
+  }
+);}
+
+
+
+
+export const getSetPlayerMetricsMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setPlayerMetrics>>, TError,{id: number;data: BodyType<PlayerMetricsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setPlayerMetrics>>, TError,{id: number;data: BodyType<PlayerMetricsInput>}, TContext> => {
+
+const mutationKey = ['setPlayerMetrics'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setPlayerMetrics>>, {id: number;data: BodyType<PlayerMetricsInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setPlayerMetrics(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetPlayerMetricsMutationResult = NonNullable<Awaited<ReturnType<typeof setPlayerMetrics>>>
+    export type SetPlayerMetricsMutationBody = BodyType<PlayerMetricsInput>
+    export type SetPlayerMetricsMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Set the 8 skill-matrix parameters (admin only); recomputes OVR
+ */
+export const useSetPlayerMetrics = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setPlayerMetrics>>, TError,{id: number;data: BodyType<PlayerMetricsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setPlayerMetrics>>,
+        TError,
+        {id: number;data: BodyType<PlayerMetricsInput>},
+        TContext
+      > => {
+      return useMutation(getSetPlayerMetricsMutationOptions(options));
+    }
+
 export const getGetPlayerMediaUrl = (id: number,) => {
 
 
@@ -660,6 +1032,150 @@ export function useGetPlayerMedia<TData = Awaited<ReturnType<typeof getPlayerMed
 
 
 
+
+export const getAddPlayerMediaUrl = (id: number,) => {
+
+
+
+
+  return `/api/players/${id}/media`
+}
+
+/**
+ * @summary Add a video link to a player's film room (owner or admin)
+ */
+export const addPlayerMedia = async (id: number,
+    playerMediaInput: PlayerMediaInput, options?: RequestInit): Promise<PlayerMedia> => {
+
+  return customFetch<PlayerMedia>(getAddPlayerMediaUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      playerMediaInput,)
+  }
+);}
+
+
+
+
+export const getAddPlayerMediaMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addPlayerMedia>>, TError,{id: number;data: BodyType<PlayerMediaInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addPlayerMedia>>, TError,{id: number;data: BodyType<PlayerMediaInput>}, TContext> => {
+
+const mutationKey = ['addPlayerMedia'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addPlayerMedia>>, {id: number;data: BodyType<PlayerMediaInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addPlayerMedia(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddPlayerMediaMutationResult = NonNullable<Awaited<ReturnType<typeof addPlayerMedia>>>
+    export type AddPlayerMediaMutationBody = BodyType<PlayerMediaInput>
+    export type AddPlayerMediaMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Add a video link to a player's film room (owner or admin)
+ */
+export const useAddPlayerMedia = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addPlayerMedia>>, TError,{id: number;data: BodyType<PlayerMediaInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addPlayerMedia>>,
+        TError,
+        {id: number;data: BodyType<PlayerMediaInput>},
+        TContext
+      > => {
+      return useMutation(getAddPlayerMediaMutationOptions(options));
+    }
+
+export const getDeletePlayerMediaUrl = (id: number,
+    mediaId: number,) => {
+
+
+
+
+  return `/api/players/${id}/media/${mediaId}`
+}
+
+/**
+ * @summary Remove a video from a player's film room (owner or admin)
+ */
+export const deletePlayerMedia = async (id: number,
+    mediaId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePlayerMediaUrl(id,mediaId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeletePlayerMediaMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlayerMedia>>, TError,{id: number;mediaId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePlayerMedia>>, TError,{id: number;mediaId: number}, TContext> => {
+
+const mutationKey = ['deletePlayerMedia'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePlayerMedia>>, {id: number;mediaId: number}> = (props) => {
+          const {id,mediaId} = props ?? {};
+
+          return  deletePlayerMedia(id,mediaId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePlayerMediaMutationResult = NonNullable<Awaited<ReturnType<typeof deletePlayerMedia>>>
+
+    export type DeletePlayerMediaMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Remove a video from a player's film room (owner or admin)
+ */
+export const useDeletePlayerMedia = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlayerMedia>>, TError,{id: number;mediaId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePlayerMedia>>,
+        TError,
+        {id: number;mediaId: number},
+        TContext
+      > => {
+      return useMutation(getDeletePlayerMediaMutationOptions(options));
+    }
 
 export const getListCoachesUrl = () => {
 
@@ -1853,5 +2369,154 @@ export const useUpdateAdminUser = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getUpdateAdminUserMutationOptions(options));
+    }
+
+export const getListAdminPlayersUrl = () => {
+
+
+
+
+  return `/api/admin/players`
+}
+
+/**
+ * @summary List all player profiles including pending (admin only)
+ */
+export const listAdminPlayers = async ( options?: RequestInit): Promise<AdminPlayer[]> => {
+
+  return customFetch<AdminPlayer[]>(getListAdminPlayersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminPlayersQueryKey = () => {
+    return [
+    `/api/admin/players`
+    ] as const;
+    }
+
+
+export const getListAdminPlayersQueryOptions = <TData = Awaited<ReturnType<typeof listAdminPlayers>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminPlayers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminPlayersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminPlayers>>> = ({ signal }) => listAdminPlayers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminPlayers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminPlayersQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminPlayers>>>
+export type ListAdminPlayersQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List all player profiles including pending (admin only)
+ */
+
+export function useListAdminPlayers<TData = Awaited<ReturnType<typeof listAdminPlayers>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminPlayers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminPlayersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdatePlayerStatusUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/players/${id}/status`
+}
+
+/**
+ * @summary Approve or change a player's status (admin only)
+ */
+export const updatePlayerStatus = async (id: number,
+    updatePlayerStatusInput: UpdatePlayerStatusInput, options?: RequestInit): Promise<AdminPlayer> => {
+
+  return customFetch<AdminPlayer>(getUpdatePlayerStatusUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      updatePlayerStatusInput,)
+  }
+);}
+
+
+
+
+export const getUpdatePlayerStatusMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayerStatus>>, TError,{id: number;data: BodyType<UpdatePlayerStatusInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePlayerStatus>>, TError,{id: number;data: BodyType<UpdatePlayerStatusInput>}, TContext> => {
+
+const mutationKey = ['updatePlayerStatus'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlayerStatus>>, {id: number;data: BodyType<UpdatePlayerStatusInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePlayerStatus(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePlayerStatusMutationResult = NonNullable<Awaited<ReturnType<typeof updatePlayerStatus>>>
+    export type UpdatePlayerStatusMutationBody = BodyType<UpdatePlayerStatusInput>
+    export type UpdatePlayerStatusMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Approve or change a player's status (admin only)
+ */
+export const useUpdatePlayerStatus = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayerStatus>>, TError,{id: number;data: BodyType<UpdatePlayerStatusInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePlayerStatus>>,
+        TError,
+        {id: number;data: BodyType<UpdatePlayerStatusInput>},
+        TContext
+      > => {
+      return useMutation(getUpdatePlayerStatusMutationOptions(options));
     }
 

@@ -55,7 +55,8 @@ export interface PlayerSummary {
   weightKg: number;
   graduationYear: number;
   overallRating: number;
-  avatarUrl: string;
+  /** @nullable */
+  avatarUrl: string | null;
 }
 
 export interface PlayerProfile {
@@ -69,7 +70,8 @@ export interface PlayerProfile {
   verticalLeapCm: number;
   graduationYear: number;
   overallRating: number;
-  avatarUrl: string;
+  /** @nullable */
+  avatarUrl: string | null;
   bio: string;
   /** active | pending | inactive */
   status: string;
@@ -78,6 +80,133 @@ export interface PlayerProfile {
      * @nullable
      */
   location?: string | null;
+}
+
+export interface AdminPlayer {
+  id: number;
+  alias: string;
+  position: string;
+  ageGroup: string;
+  heightCm: number;
+  weightKg: number;
+  wingspanCm: number;
+  verticalLeapCm: number;
+  graduationYear: number;
+  overallRating: number;
+  /** @nullable */
+  avatarUrl: string | null;
+  bio: string;
+  /** active | pending | inactive */
+  status: string;
+  /** @nullable */
+  location: string | null;
+  /**
+     * User id of the creator (parent/player) or null for seeded
+     * @nullable
+     */
+  createdBy: number | null;
+  createdAt: string;
+}
+
+export interface PlayerMediaInput {
+  /** highlights | full_game | drills */
+  category: string;
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  url: string;
+  thumbnailUrl?: string;
+  durationSeconds?: number;
+  recordedAt?: string;
+}
+
+export interface PlayerInput {
+  /**
+     * Public handle/nickname (no real name)
+     * @minLength 1
+     */
+  alias: string;
+  /** @minLength 1 */
+  position: string;
+  /** @minLength 1 */
+  ageGroup: string;
+  heightCm: number;
+  weightKg: number;
+  wingspanCm: number;
+  verticalLeapCm: number;
+  graduationYear: number;
+  bio: string;
+  location?: string;
+  avatarUrl?: string;
+  /** Optional initial video links to seed the film room */
+  media?: PlayerMediaInput[];
+}
+
+export interface PlayerUpdate {
+  /** @minLength 1 */
+  alias?: string;
+  /** @minLength 1 */
+  position?: string;
+  /** @minLength 1 */
+  ageGroup?: string;
+  heightCm?: number;
+  weightKg?: number;
+  wingspanCm?: number;
+  verticalLeapCm?: number;
+  graduationYear?: number;
+  bio?: string;
+  /** @nullable */
+  location?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+}
+
+export interface PlayerMetricsInput {
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  weakHandFinishing: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  ballHandlingPressure: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  assistToTurnoverRatio: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  catchAndShootEfficiency: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  helpSideRotation: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  offBallSpacing: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  basketballIQ: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  structuralGrit: number;
+}
+
+export interface UpdatePlayerStatusInput {
+  /** active | pending | inactive */
+  status: string;
 }
 
 export interface AthleticMetrics {

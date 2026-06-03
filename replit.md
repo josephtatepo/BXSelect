@@ -28,22 +28,25 @@ Elite youth basketball discovery platform — privacy-first prospect profiles wi
 - `lib/db/src/schema/` — Drizzle schema (players, athletic_metrics, player_media, coaches, coach_invitations, tournaments, tournament_roster_entries)
 - `lib/api-client-react/src/generated/` — generated React Query hooks (do not edit)
 - `lib/api-zod/src/generated/` — generated Zod schemas (do not edit)
-- `artifacts/api-server/src/routes/players.ts` — player API routes
+- `artifacts/api-server/src/routes/players.ts` — player CRUD, /players/mine, metrics (admin-only, recomputes OVR), media; public reads are active-only via `attachUser`
 - `artifacts/api-server/src/routes/coaches.ts` — coaches + coach-invitations (incl. token accept) routes
 - `artifacts/api-server/src/routes/tournaments.ts` — tournaments + roster routes
-- `artifacts/api-server/src/routes/admin.ts` — admin summary route
+- `artifacts/api-server/src/routes/admin.ts` — admin summary + GET /admin/players (all statuses) + PATCH /admin/players/:id/status (approve/deactivate)
+- `artifacts/api-server/src/lib/auth.ts` — role helpers + `attachUser` (optional auth: populates `req.currentUser` without rejecting)
 - `artifacts/api-server/src/routes/auth.ts` — passwordless magic-link auth (request-link, callback, me, logout)
 - `artifacts/api-server/src/lib/session.ts` — express-session + connect-pg-simple store (+ `ensureSessionTable`)
 - `artifacts/api-server/src/lib/mailer.ts` — magic-link email via Resend connector (dev fallback logs link)
-- `artifacts/bxs/src/pages/` — Landing, Roster, PlayerProfile, Admin*, CoachInviteAccept, Login, Dashboard pages
+- `artifacts/bxs/src/pages/` — Landing, Roster, PlayerProfile, PlayerSubmit (`/players/new`), Admin* (incl. AdminPlayers), CoachInviteAccept, Login, Dashboard pages
 - `artifacts/bxs/src/components/player/` — SkillMatrix radar + FilmRoom video
 - `artifacts/bxs/src/index.css` — theme tokens (dark-only, electric orange primary)
 
 ## Architecture decisions
 
 - **Privacy-first aliases**: players exposed to scouts as "Flash", "Apex" — no PII in public endpoints. Full profile gated behind auth (future).
+- **Player lifecycle & ownership**: `players.created_by` → `users.id` (nullable). Any logged-in user can submit a child's profile (`POST /players`) — it is forced to `status="pending"` and hidden from public until an admin approves (`PATCH /admin/players/:id/status`). Owner OR admin can edit core profile + media; **only admins** set the 8 skills. **Public visibility is active-only**: `GET /players` lists active only, and `GET /players/:id`, `/:id/metrics`, `/:id/media` use optional auth (`attachUser`) and return 404 for non-active players to anyone who is not the owner or an admin. Media delete binds `(playerId, mediaId)` together to prevent cross-player deletion.
+- **OVR is derived, never hand-entered**: `overall_rating = round(average of the 8 skills)`, recomputed server-side whenever an admin sets metrics. Defaults to 0 → rendered as "Unrated" until skills are entered.
 - **Skill matrix as radar chart**: 8 basketball-specific metrics (not generic stats) rendered with Recharts RadarChart.
-- **Film Room tabs**: highlights / full_game / drills categories, public CDN mp4 URLs for mock data.
+- **Film Room embeds**: highlights / full_game / drills categories. Videos are pasted links — FilmRoom detects YouTube/Vimeo → iframe embed; otherwise renders an mp4 `<video>`. Missing thumbnails derive a YouTube thumb; 0-duration is hidden.
 - **Contract-first API**: OpenAPI spec → Orval codegen → typed React Query hooks. Never hand-write types duplicating the spec.
 - **host: true in Vite config**: Required for the workflow health checker to detect the port via IPv6 (see Gotchas).
 - **Admin is a gated role**: `users.is_admin` boolean flag. The super admin is *derived* from a fixed email constant (`SUPER_ADMIN_EMAIL` in `api-server/src/lib/auth.ts` — always admin, never demotable), NOT stored. `deriveRoles()` + `requireAuth`/`requireAdmin`/`requireSuperAdmin` middleware enforce 401 (unauth) / 403 (non-admin). All admin-operational backend routes (`/admin/*`, all of `/coaches` + `/coach-invitations` list/create/get, all of `/tournaments` + roster) require admin; only the public invite-accept endpoints (`GET /coach-invitations/:token`, `POST /coach-invitations/:token/accept`) and public player reads stay open.
@@ -52,10 +55,13 @@ Elite youth basketball discovery platform — privacy-first prospect profiles wi
 
 - **Landing page** (`/`): marketing entry point — premium hero, ecosystem modules, role-based CTAs (Players/Parents, Coaches, Trainers, Agents/Scouts)
 - **Roster page** (`/roster`): grid of anonymized prospect cards with position badge, overall rating, measurables
-- **Player Profile** (`/players/:id`): bio, anthropometrics, 8-metric skill radar chart, tabbed film room
-- **Film Room**: video player with category tabs (highlights, full game, drills)
+- **Player Profile** (`/players/:id`): bio, anthropometrics, 8-metric skill radar chart, tabbed film room. Shows "Unrated" when OVR is 0. Design intentionally unchanged.
+- **Player Submit** (`/players/new`, auth-gated): any logged-in user (parent/player) submits a child's profile — core fields (alias, position, anthropometrics, location, bio) + a dynamic list of pasted video links. Submission is `pending` until an admin approves.
+- **Film Room**: video player with category tabs (highlights, full game, drills); plays YouTube/Vimeo embeds and direct MP4.
+- **Dashboard** (`/dashboard`): "My Prospects" — the caller's own submitted players with status badges, via `GET /players/mine`.
 - **Admin section** (gated — admins only; `/admin/*` routes wrapped in `RequireAdmin`, redirect non-admins to `/login` or `/`):
-  - `/admin` — control center with live counts (players, coaches, tournaments, roster entries, pending invites); shows a super-admin-only "Manage Admins" card
+  - `/admin` — control center with live counts (players, coaches, tournaments, roster entries, pending invites); shows a super-admin-only "Manage Admins" card and a "Player Registry" card
+  - `/admin/players` — full player CRUD: list by status (pending/active/inactive) tabs, create, edit, approve/deactivate, delete, enter the 8 skills (MetricsDialog with sliders + live OVR average), and add/remove film (MediaDialog)
   - `/admin/coaches` — manage active coaches; two onboarding paths: send invite (token link) or create directly
   - `/admin/tournaments` — create/list tournaments
   - `/admin/tournaments/:id` — manage a tournament's roster (add/remove players, jersey/short sizes, status)

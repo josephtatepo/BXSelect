@@ -5,6 +5,40 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Play, Clock, CalendarDays } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
+function getYouTubeId(url: string): string | null {
+  const patterns = [
+    /(?:youtube\.com\/watch\?(?:.*&)?v=)([\w-]{11})/,
+    /(?:youtu\.be\/)([\w-]{11})/,
+    /(?:youtube\.com\/embed\/)([\w-]{11})/,
+    /(?:youtube\.com\/shorts\/)([\w-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+function getVimeoId(url: string): string | null {
+  const m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  return m ? m[1] : null;
+}
+
+function getEmbedUrl(url: string): string | null {
+  const yt = getYouTubeId(url);
+  if (yt) return `https://www.youtube.com/embed/${yt}`;
+  const vimeo = getVimeoId(url);
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo}`;
+  return null;
+}
+
+function resolveThumbnail(item: PlayerMedia): string | null {
+  if (item.thumbnailUrl) return item.thumbnailUrl;
+  const yt = getYouTubeId(item.url);
+  if (yt) return `https://img.youtube.com/vi/${yt}/hqdefault.jpg`;
+  return null;
+}
+
 export default function FilmRoom({ playerId }: { playerId: number }) {
   const { data: mediaItems, isLoading } = useGetPlayerMedia(playerId, { query: { enabled: !!playerId, queryKey: getGetPlayerMediaQueryKey(playerId) } });
   const [activeVideo, setActiveVideo] = useState<PlayerMedia | null>(null);
@@ -32,6 +66,7 @@ export default function FilmRoom({ playerId }: { playerId: number }) {
   const drills = mediaItems.filter(m => m.category === 'drills');
 
   const currentVideo = activeVideo || mediaItems[0];
+  const embedUrl = getEmbedUrl(currentVideo.url);
 
   const formatDuration = (seconds: number) => {
     const m = Math.floor(seconds / 60);
@@ -43,35 +78,44 @@ export default function FilmRoom({ playerId }: { playerId: number }) {
     if (items.length === 0) {
       return <div className="text-sm text-muted-foreground p-4">No content in this category.</div>;
     }
-    
+
     return (
       <ScrollArea className="h-[300px] pr-4">
         <div className="space-y-2">
-          {items.map(item => (
-            <button
-              key={item.id}
-              onClick={() => setActiveVideo(item)}
-              className={`w-full text-left flex gap-4 p-3 rounded-lg transition-all duration-200 ${
-                currentVideo?.id === item.id 
-                  ? 'bg-primary/10 border-primary/30 border' 
-                  : 'bg-background/50 hover:bg-muted border border-transparent'
-              }`}
-            >
-              <div className="relative shrink-0 w-24 aspect-video rounded bg-black overflow-hidden group">
-                <img src={item.thumbnailUrl} alt="" className="object-cover w-full h-full opacity-70" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Play className={`h-6 w-6 ${currentVideo?.id === item.id ? 'text-primary' : 'text-white/70 group-hover:text-white'}`} fill={currentVideo?.id === item.id ? "currentColor" : "none"} />
+          {items.map(item => {
+            const thumb = resolveThumbnail(item);
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveVideo(item)}
+                className={`w-full text-left flex gap-4 p-3 rounded-lg transition-all duration-200 ${
+                  currentVideo?.id === item.id
+                    ? 'bg-primary/10 border-primary/30 border'
+                    : 'bg-background/50 hover:bg-muted border border-transparent'
+                }`}
+              >
+                <div className="relative shrink-0 w-24 aspect-video rounded bg-black overflow-hidden group">
+                  {thumb ? (
+                    <img src={thumb} alt="" className="object-cover w-full h-full opacity-70" />
+                  ) : (
+                    <div className="w-full h-full bg-muted" />
+                  )}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Play className={`h-6 w-6 ${currentVideo?.id === item.id ? 'text-primary' : 'text-white/70 group-hover:text-white'}`} fill={currentVideo?.id === item.id ? "currentColor" : "none"} />
+                  </div>
                 </div>
-              </div>
-              <div className="flex-1 py-1">
-                <h4 className="font-display font-medium text-sm text-foreground line-clamp-2 leading-tight">{item.title}</h4>
-                <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground uppercase tracking-wider font-mono">
-                  <span className="flex items-center"><Clock className="w-3 h-3 mr-1" /> {formatDuration(item.durationSeconds)}</span>
-                  <span className="flex items-center"><CalendarDays className="w-3 h-3 mr-1" /> {new Date(item.recordedAt).toLocaleDateString()}</span>
+                <div className="flex-1 py-1">
+                  <h4 className="font-display font-medium text-sm text-foreground line-clamp-2 leading-tight">{item.title}</h4>
+                  <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground uppercase tracking-wider font-mono">
+                    {item.durationSeconds > 0 && (
+                      <span className="flex items-center"><Clock className="w-3 h-3 mr-1" /> {formatDuration(item.durationSeconds)}</span>
+                    )}
+                    <span className="flex items-center"><CalendarDays className="w-3 h-3 mr-1" /> {new Date(item.recordedAt).toLocaleDateString()}</span>
+                  </div>
                 </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </ScrollArea>
     );
@@ -85,24 +129,35 @@ export default function FilmRoom({ playerId }: { playerId: number }) {
           Film Room
         </h2>
       </div>
-      
+
       {/* Video Player */}
       <div className="rounded-xl overflow-hidden bg-black aspect-video border border-border relative shadow-2xl shadow-primary/5">
-        <video 
-          key={currentVideo.id}
-          src={currentVideo.url} 
-          controls 
-          poster={currentVideo.thumbnailUrl}
-          className="w-full h-full object-contain"
-        >
-          Your browser does not support the video tag.
-        </video>
+        {embedUrl ? (
+          <iframe
+            key={currentVideo.id}
+            src={embedUrl}
+            title={currentVideo.title}
+            className="w-full h-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <video
+            key={currentVideo.id}
+            src={currentVideo.url}
+            controls
+            poster={resolveThumbnail(currentVideo) ?? undefined}
+            className="w-full h-full object-contain"
+          >
+            Your browser does not support the video tag.
+          </video>
+        )}
       </div>
 
       <div className="mt-4 mb-6">
         <h3 className="font-display text-xl font-bold text-foreground">{currentVideo.title}</h3>
         <p className="text-sm text-muted-foreground font-mono mt-1">
-          {formatDuration(currentVideo.durationSeconds)} • Recorded {new Date(currentVideo.recordedAt).toLocaleDateString()}
+          {currentVideo.durationSeconds > 0 && `${formatDuration(currentVideo.durationSeconds)} • `}Recorded {new Date(currentVideo.recordedAt).toLocaleDateString()}
         </p>
       </div>
 

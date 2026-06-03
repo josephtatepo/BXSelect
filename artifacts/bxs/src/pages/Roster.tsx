@@ -62,7 +62,7 @@ export default function Roster() {
                 />
                 <div className="absolute bottom-4 left-4 z-20 flex gap-2">
                   <Badge variant="secondary" className="font-display bg-background/80 backdrop-blur-sm border-white/10 text-white rounded-sm px-2 py-0.5">{player.position}</Badge>
-                  <Badge className="font-display bg-primary text-primary-foreground rounded-sm px-2 py-0.5">{player.overallRating}</Badge>
+                  <Badge className="font-display bg-primary text-primary-foreground rounded-sm px-2 py-0.5">{player.overallRating > 0 ? player.overallRating : "Unrated"}</Badge>
                 </div>
               </div>
               <CardContent className="p-5">

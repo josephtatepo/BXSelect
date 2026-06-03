@@ -9,12 +9,14 @@ import Roster from "@/pages/Roster";
 import PlayerProfile from "@/pages/PlayerProfile";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminCoaches from "@/pages/AdminCoaches";
+import AdminPlayers from "@/pages/AdminPlayers";
 import AdminTournaments from "@/pages/AdminTournaments";
 import AdminTournamentDetail from "@/pages/AdminTournamentDetail";
 import AdminUsers from "@/pages/AdminUsers";
 import CoachInviteAccept from "@/pages/CoachInviteAccept";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
+import PlayerSubmit from "@/pages/PlayerSubmit";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -25,9 +27,13 @@ function Router() {
       <Switch>
         <Route path="/" component={Landing} />
         <Route path="/roster" component={Roster} />
+        <Route path="/players/new" component={PlayerSubmit} />
         <Route path="/players/:id" component={PlayerProfile} />
         <Route path="/admin">
           <RequireAdmin><AdminDashboard /></RequireAdmin>
+        </Route>
+        <Route path="/admin/players">
+          <RequireAdmin><AdminPlayers /></RequireAdmin>
         </Route>
         <Route path="/admin/users">
           <RequireAdmin superAdminOnly><AdminUsers /></RequireAdmin>

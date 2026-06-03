@@ -17,7 +17,8 @@ export interface PlayerProfile {
   verticalLeapCm: number;
   graduationYear: number;
   overallRating: number;
-  avatarUrl: string;
+  /** @nullable */
+  avatarUrl: string | null;
   bio: string;
   /** active | pending | inactive */
   status: string;

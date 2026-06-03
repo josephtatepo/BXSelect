@@ -9,8 +9,8 @@ import {
   playersTable,
   type User,
 } from "@workspace/db";
-import { count, eq, asc } from "drizzle-orm";
-import { UpdateAdminUserBody } from "@workspace/api-zod";
+import { count, eq, asc, desc } from "drizzle-orm";
+import { UpdateAdminUserBody, UpdatePlayerStatusBody } from "@workspace/api-zod";
 import {
   requireAdmin,
   requireSuperAdmin,
@@ -29,6 +29,27 @@ function toAdminUser(user: User) {
     isSuperAdmin,
     createdAt: user.createdAt.toISOString(),
     lastLoginAt: user.lastLoginAt ? user.lastLoginAt.toISOString() : null,
+  };
+}
+
+function toAdminPlayer(p: typeof playersTable.$inferSelect) {
+  return {
+    id: p.id,
+    alias: p.alias,
+    position: p.position,
+    ageGroup: p.ageGroup,
+    heightCm: p.heightCm,
+    weightKg: p.weightKg,
+    wingspanCm: p.wingspanCm,
+    verticalLeapCm: p.verticalLeapCm,
+    graduationYear: p.graduationYear,
+    overallRating: p.overallRating,
+    avatarUrl: p.avatarUrl,
+    bio: p.bio,
+    status: p.status,
+    location: p.location,
+    createdBy: p.createdBy,
+    createdAt: p.createdAt.toISOString(),
   };
 }
 
@@ -98,6 +119,44 @@ router.patch("/admin/users/:id", requireSuperAdmin, async (req, res) => {
     .returning();
 
   return res.json(toAdminUser(updated));
+});
+
+router.get("/admin/players", requireAdmin, async (_req, res) => {
+  const players = await db
+    .select()
+    .from(playersTable)
+    .orderBy(desc(playersTable.createdAt));
+
+  return res.json(players.map(toAdminPlayer));
+});
+
+router.patch("/admin/players/:id/status", requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "Invalid player id" });
+  }
+
+  const parsed = UpdatePlayerStatusBody.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "status is required" });
+  }
+
+  const [player] = await db
+    .select({ id: playersTable.id })
+    .from(playersTable)
+    .where(eq(playersTable.id, id))
+    .limit(1);
+  if (!player) {
+    return res.status(404).json({ error: "Player not found" });
+  }
+
+  const [updated] = await db
+    .update(playersTable)
+    .set({ status: parsed.data.status })
+    .where(eq(playersTable.id, id))
+    .returning();
+
+  return res.json(toAdminPlayer(updated));
 });
 
 export default router;

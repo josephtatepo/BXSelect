@@ -75,7 +75,7 @@ export default function PlayerProfile() {
                 {player.alias}
               </h1>
               <div className="text-xl text-primary font-display font-medium mt-1">
-                OVR {player.overallRating}
+                {player.overallRating > 0 ? `OVR ${player.overallRating}` : "Unrated"}
               </div>
             </div>
             

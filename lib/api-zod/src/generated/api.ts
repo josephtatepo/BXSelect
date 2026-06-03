@@ -47,7 +47,7 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * @summary List all player profiles (anonymized for scouts)
+ * @summary List active player profiles (anonymized for scouts)
  */
 export const ListPlayersResponseItem = zod.object({
   "id": zod.number(),
@@ -58,9 +58,68 @@ export const ListPlayersResponseItem = zod.object({
   "weightKg": zod.number(),
   "graduationYear": zod.number(),
   "overallRating": zod.number(),
-  "avatarUrl": zod.string()
+  "avatarUrl": zod.string().nullable()
 })
 export const ListPlayersResponse = zod.array(ListPlayersResponseItem)
+
+
+/**
+ * Any logged-in user (parent/player) can submit a profile, which starts in "pending" status until an admin approves it. Skills and overall rating are admin-only and are not accepted here.
+
+ * @summary Create a player profile (any authenticated user; pending approval)
+ */
+
+
+
+
+
+
+
+export const CreatePlayerBody = zod.object({
+  "alias": zod.string().min(1).describe('Public handle\/nickname (no real name)'),
+  "position": zod.string().min(1),
+  "ageGroup": zod.string().min(1),
+  "heightCm": zod.number(),
+  "weightKg": zod.number(),
+  "wingspanCm": zod.number(),
+  "verticalLeapCm": zod.number(),
+  "graduationYear": zod.number(),
+  "bio": zod.string(),
+  "location": zod.string().optional(),
+  "avatarUrl": zod.string().optional(),
+  "media": zod.array(zod.object({
+  "category": zod.string().describe('highlights | full_game | drills'),
+  "title": zod.string().min(1),
+  "url": zod.string().min(1),
+  "thumbnailUrl": zod.string().optional(),
+  "durationSeconds": zod.number().optional(),
+  "recordedAt": zod.coerce.date().optional()
+})).optional().describe('Optional initial video links to seed the film room')
+})
+
+
+/**
+ * @summary List player profiles created by the current user
+ */
+export const ListMyPlayersResponseItem = zod.object({
+  "id": zod.number(),
+  "alias": zod.string(),
+  "position": zod.string(),
+  "ageGroup": zod.string(),
+  "heightCm": zod.number(),
+  "weightKg": zod.number(),
+  "wingspanCm": zod.number(),
+  "verticalLeapCm": zod.number(),
+  "graduationYear": zod.number(),
+  "overallRating": zod.number(),
+  "avatarUrl": zod.string().nullable(),
+  "bio": zod.string(),
+  "status": zod.string().describe('active | pending | inactive'),
+  "location": zod.string().nullable(),
+  "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
+  "createdAt": zod.coerce.date()
+})
+export const ListMyPlayersResponse = zod.array(ListMyPlayersResponseItem)
 
 
 /**
@@ -81,10 +140,64 @@ export const GetPlayerResponse = zod.object({
   "verticalLeapCm": zod.number(),
   "graduationYear": zod.number(),
   "overallRating": zod.number(),
-  "avatarUrl": zod.string(),
+  "avatarUrl": zod.string().nullable(),
   "bio": zod.string(),
   "status": zod.string().describe('active | pending | inactive'),
   "location": zod.string().nullish().describe('City\/State only, no street address')
+})
+
+
+/**
+ * @summary Update a player profile (owner or admin)
+ */
+export const UpdatePlayerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+
+export const UpdatePlayerBody = zod.object({
+  "alias": zod.string().min(1).optional(),
+  "position": zod.string().min(1).optional(),
+  "ageGroup": zod.string().min(1).optional(),
+  "heightCm": zod.number().optional(),
+  "weightKg": zod.number().optional(),
+  "wingspanCm": zod.number().optional(),
+  "verticalLeapCm": zod.number().optional(),
+  "graduationYear": zod.number().optional(),
+  "bio": zod.string().optional(),
+  "location": zod.string().nullish(),
+  "avatarUrl": zod.string().nullish()
+})
+
+export const UpdatePlayerResponse = zod.object({
+  "id": zod.number(),
+  "alias": zod.string(),
+  "position": zod.string(),
+  "ageGroup": zod.string(),
+  "heightCm": zod.number(),
+  "weightKg": zod.number(),
+  "wingspanCm": zod.number(),
+  "verticalLeapCm": zod.number(),
+  "graduationYear": zod.number(),
+  "overallRating": zod.number(),
+  "avatarUrl": zod.string().nullable(),
+  "bio": zod.string(),
+  "status": zod.string().describe('active | pending | inactive'),
+  "location": zod.string().nullable(),
+  "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a player profile (owner or admin)
+ */
+export const DeletePlayerParams = zod.object({
+  "id": zod.coerce.number()
 })
 
 
@@ -96,6 +209,66 @@ export const GetPlayerMetricsParams = zod.object({
 })
 
 export const GetPlayerMetricsResponse = zod.object({
+  "playerId": zod.number(),
+  "weakHandFinishing": zod.number().describe('Score 0-100'),
+  "ballHandlingPressure": zod.number().describe('Score 0-100'),
+  "assistToTurnoverRatio": zod.number().describe('Score 0-100'),
+  "catchAndShootEfficiency": zod.number().describe('Score 0-100'),
+  "helpSideRotation": zod.number().describe('Score 0-100'),
+  "offBallSpacing": zod.number().describe('Score 0-100'),
+  "basketballIQ": zod.number().describe('Score 0-100'),
+  "structuralGrit": zod.number().describe('Score 0-100'),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * Admin-only. Upserts the player's 8 skill scores and recalculates the overall rating as the rounded average of the eight values.
+
+ * @summary Set the 8 skill-matrix parameters (admin only); recomputes OVR
+ */
+export const SetPlayerMetricsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const setPlayerMetricsBodyWeakHandFinishingMin = 0;
+export const setPlayerMetricsBodyWeakHandFinishingMax = 100;
+
+export const setPlayerMetricsBodyBallHandlingPressureMin = 0;
+export const setPlayerMetricsBodyBallHandlingPressureMax = 100;
+
+export const setPlayerMetricsBodyAssistToTurnoverRatioMin = 0;
+export const setPlayerMetricsBodyAssistToTurnoverRatioMax = 100;
+
+export const setPlayerMetricsBodyCatchAndShootEfficiencyMin = 0;
+export const setPlayerMetricsBodyCatchAndShootEfficiencyMax = 100;
+
+export const setPlayerMetricsBodyHelpSideRotationMin = 0;
+export const setPlayerMetricsBodyHelpSideRotationMax = 100;
+
+export const setPlayerMetricsBodyOffBallSpacingMin = 0;
+export const setPlayerMetricsBodyOffBallSpacingMax = 100;
+
+export const setPlayerMetricsBodyBasketballIQMin = 0;
+export const setPlayerMetricsBodyBasketballIQMax = 100;
+
+export const setPlayerMetricsBodyStructuralGritMin = 0;
+export const setPlayerMetricsBodyStructuralGritMax = 100;
+
+
+
+export const SetPlayerMetricsBody = zod.object({
+  "weakHandFinishing": zod.number().min(setPlayerMetricsBodyWeakHandFinishingMin).max(setPlayerMetricsBodyWeakHandFinishingMax),
+  "ballHandlingPressure": zod.number().min(setPlayerMetricsBodyBallHandlingPressureMin).max(setPlayerMetricsBodyBallHandlingPressureMax),
+  "assistToTurnoverRatio": zod.number().min(setPlayerMetricsBodyAssistToTurnoverRatioMin).max(setPlayerMetricsBodyAssistToTurnoverRatioMax),
+  "catchAndShootEfficiency": zod.number().min(setPlayerMetricsBodyCatchAndShootEfficiencyMin).max(setPlayerMetricsBodyCatchAndShootEfficiencyMax),
+  "helpSideRotation": zod.number().min(setPlayerMetricsBodyHelpSideRotationMin).max(setPlayerMetricsBodyHelpSideRotationMax),
+  "offBallSpacing": zod.number().min(setPlayerMetricsBodyOffBallSpacingMin).max(setPlayerMetricsBodyOffBallSpacingMax),
+  "basketballIQ": zod.number().min(setPlayerMetricsBodyBasketballIQMin).max(setPlayerMetricsBodyBasketballIQMax),
+  "structuralGrit": zod.number().min(setPlayerMetricsBodyStructuralGritMin).max(setPlayerMetricsBodyStructuralGritMax)
+})
+
+export const SetPlayerMetricsResponse = zod.object({
   "playerId": zod.number(),
   "weakHandFinishing": zod.number().describe('Score 0-100'),
   "ballHandlingPressure": zod.number().describe('Score 0-100'),
@@ -127,6 +300,36 @@ export const GetPlayerMediaResponseItem = zod.object({
   "recordedAt": zod.coerce.date()
 })
 export const GetPlayerMediaResponse = zod.array(GetPlayerMediaResponseItem)
+
+
+/**
+ * @summary Add a video link to a player's film room (owner or admin)
+ */
+export const AddPlayerMediaParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+export const AddPlayerMediaBody = zod.object({
+  "category": zod.string().describe('highlights | full_game | drills'),
+  "title": zod.string().min(1),
+  "url": zod.string().min(1),
+  "thumbnailUrl": zod.string().optional(),
+  "durationSeconds": zod.number().optional(),
+  "recordedAt": zod.coerce.date().optional()
+})
+
+
+/**
+ * @summary Remove a video from a player's film room (owner or admin)
+ */
+export const DeletePlayerMediaParams = zod.object({
+  "id": zod.coerce.number(),
+  "mediaId": zod.coerce.number()
+})
 
 
 /**
@@ -395,6 +598,61 @@ export const UpdateAdminUserResponse = zod.object({
   "isSuperAdmin": zod.boolean(),
   "createdAt": zod.string(),
   "lastLoginAt": zod.string().nullable()
+})
+
+
+/**
+ * @summary List all player profiles including pending (admin only)
+ */
+export const ListAdminPlayersResponseItem = zod.object({
+  "id": zod.number(),
+  "alias": zod.string(),
+  "position": zod.string(),
+  "ageGroup": zod.string(),
+  "heightCm": zod.number(),
+  "weightKg": zod.number(),
+  "wingspanCm": zod.number(),
+  "verticalLeapCm": zod.number(),
+  "graduationYear": zod.number(),
+  "overallRating": zod.number(),
+  "avatarUrl": zod.string().nullable(),
+  "bio": zod.string(),
+  "status": zod.string().describe('active | pending | inactive'),
+  "location": zod.string().nullable(),
+  "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
+  "createdAt": zod.coerce.date()
+})
+export const ListAdminPlayersResponse = zod.array(ListAdminPlayersResponseItem)
+
+
+/**
+ * @summary Approve or change a player's status (admin only)
+ */
+export const UpdatePlayerStatusParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdatePlayerStatusBody = zod.object({
+  "status": zod.string().describe('active | pending | inactive')
+})
+
+export const UpdatePlayerStatusResponse = zod.object({
+  "id": zod.number(),
+  "alias": zod.string(),
+  "position": zod.string(),
+  "ageGroup": zod.string(),
+  "heightCm": zod.number(),
+  "weightKg": zod.number(),
+  "wingspanCm": zod.number(),
+  "verticalLeapCm": zod.number(),
+  "graduationYear": zod.number(),
+  "overallRating": zod.number(),
+  "avatarUrl": zod.string().nullable(),
+  "bio": zod.string(),
+  "status": zod.string().describe('active | pending | inactive'),
+  "location": zod.string().nullable(),
+  "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
+  "createdAt": zod.coerce.date()
 })
 
 
