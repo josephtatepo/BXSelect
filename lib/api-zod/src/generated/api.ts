@@ -100,3 +100,237 @@ export const GetPlayerMediaResponseItem = zod.object({
 export const GetPlayerMediaResponse = zod.array(GetPlayerMediaResponseItem)
 
 
+/**
+ * @summary List all coach profiles
+ */
+export const ListCoachesResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "certification": zod.string().nullish().describe('e.g. USA Basketball Gold License'),
+  "organization": zod.string().nullish(),
+  "bio": zod.string().nullish(),
+  "avatarUrl": zod.string().nullish(),
+  "status": zod.string().describe('active | pending'),
+  "createdAt": zod.coerce.date()
+})
+export const ListCoachesResponse = zod.array(ListCoachesResponseItem)
+
+
+/**
+ * @summary Admin directly creates a coach profile
+ */
+
+export const createCoachBodyEmailMin = 3;
+
+
+
+export const CreateCoachBody = zod.object({
+  "name": zod.string().min(1),
+  "email": zod.string().min(createCoachBodyEmailMin),
+  "certification": zod.string().optional(),
+  "organization": zod.string().optional(),
+  "bio": zod.string().optional(),
+  "avatarUrl": zod.string().optional()
+})
+
+
+/**
+ * @summary Get a coach profile
+ */
+export const GetCoachParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetCoachResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "certification": zod.string().nullish().describe('e.g. USA Basketball Gold License'),
+  "organization": zod.string().nullish(),
+  "bio": zod.string().nullish(),
+  "avatarUrl": zod.string().nullish(),
+  "status": zod.string().describe('active | pending'),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List coach invitations
+ */
+export const ListCoachInvitationsResponseItem = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "name": zod.string().nullish(),
+  "token": zod.string(),
+  "status": zod.string().describe('pending | accepted | revoked'),
+  "createdAt": zod.coerce.date(),
+  "acceptedAt": zod.coerce.date().nullish()
+})
+export const ListCoachInvitationsResponse = zod.array(ListCoachInvitationsResponseItem)
+
+
+/**
+ * @summary Admin invites a coach to create their own profile
+ */
+export const createCoachInvitationBodyEmailMin = 3;
+
+
+
+export const CreateCoachInvitationBody = zod.object({
+  "email": zod.string().min(createCoachInvitationBodyEmailMin),
+  "name": zod.string().optional()
+})
+
+
+/**
+ * @summary Look up an invitation by token (for the accept flow)
+ */
+export const GetCoachInvitationParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const GetCoachInvitationResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "name": zod.string().nullish(),
+  "token": zod.string(),
+  "status": zod.string().describe('pending | accepted | revoked'),
+  "createdAt": zod.coerce.date(),
+  "acceptedAt": zod.coerce.date().nullish()
+})
+
+
+/**
+ * @summary Coach accepts an invitation and creates their profile
+ */
+export const AcceptCoachInvitationParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+
+
+
+export const AcceptCoachInvitationBody = zod.object({
+  "name": zod.string().min(1),
+  "certification": zod.string().optional(),
+  "organization": zod.string().optional(),
+  "bio": zod.string().optional(),
+  "avatarUrl": zod.string().optional()
+})
+
+
+/**
+ * @summary List all tournaments
+ */
+export const ListTournamentsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "location": zod.string().nullish(),
+  "startDate": zod.string().nullish().describe('ISO date (YYYY-MM-DD)'),
+  "endDate": zod.string().nullish().describe('ISO date (YYYY-MM-DD)'),
+  "ageGroup": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "status": zod.string().describe('upcoming | active | completed'),
+  "createdAt": zod.coerce.date()
+})
+export const ListTournamentsResponse = zod.array(ListTournamentsResponseItem)
+
+
+/**
+ * @summary Create a tournament
+ */
+
+
+
+export const CreateTournamentBody = zod.object({
+  "name": zod.string().min(1),
+  "location": zod.string().optional(),
+  "startDate": zod.string().optional(),
+  "endDate": zod.string().optional(),
+  "ageGroup": zod.string().optional(),
+  "description": zod.string().optional(),
+  "status": zod.string().optional().describe('upcoming | active | completed')
+})
+
+
+/**
+ * @summary Get a tournament
+ */
+export const GetTournamentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetTournamentResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "location": zod.string().nullish(),
+  "startDate": zod.string().nullish().describe('ISO date (YYYY-MM-DD)'),
+  "endDate": zod.string().nullish().describe('ISO date (YYYY-MM-DD)'),
+  "ageGroup": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "status": zod.string().describe('upcoming | active | completed'),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get the roster (team sheet) for a tournament
+ */
+export const GetTournamentRosterParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetTournamentRosterResponseItem = zod.object({
+  "id": zod.number(),
+  "tournamentId": zod.number(),
+  "playerId": zod.number(),
+  "playerAlias": zod.string(),
+  "playerPosition": zod.string(),
+  "playerAvatarUrl": zod.string().nullish(),
+  "jerseyNumber": zod.number().nullish(),
+  "jerseySize": zod.string().nullish().describe('e.g. S, M, L, XL'),
+  "shortSize": zod.string().nullish(),
+  "status": zod.string().describe('invited | confirmed | declined'),
+  "createdAt": zod.coerce.date()
+})
+export const GetTournamentRosterResponse = zod.array(GetTournamentRosterResponseItem)
+
+
+/**
+ * @summary Add a player to a tournament roster
+ */
+export const AddRosterEntryParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const AddRosterEntryBody = zod.object({
+  "playerId": zod.number(),
+  "jerseyNumber": zod.number().optional(),
+  "jerseySize": zod.string().optional(),
+  "shortSize": zod.string().optional(),
+  "status": zod.string().optional().describe('invited | confirmed | declined')
+})
+
+
+/**
+ * @summary Remove a player from a tournament roster
+ */
+export const RemoveRosterEntryParams = zod.object({
+  "id": zod.coerce.number(),
+  "entryId": zod.coerce.number()
+})
+
+
+/**
+ * @summary Dashboard counts for the admin overview
+ */
+export const GetAdminSummaryResponse = zod.object({
+  "coachCount": zod.number(),
+  "tournamentCount": zod.number(),
+  "playerCount": zod.number(),
+  "pendingInvitationCount": zod.number(),
+  "rosterEntryCount": zod.number()
+})
+
+

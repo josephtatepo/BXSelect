@@ -6,26 +6,40 @@
  * OpenAPI spec version: 0.1.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
+  AdminSummary,
   AthleticMetrics,
+  Coach,
+  CoachInput,
+  CoachInvitation,
+  CoachInvitationAccept,
+  CoachInvitationInput,
   ErrorResponse,
   HealthStatus,
   PlayerMedia,
   PlayerProfile,
-  PlayerSummary
+  PlayerSummary,
+  RosterEntry,
+  RosterEntryInput,
+  Tournament,
+  TournamentInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
-import type { ErrorType } from '../custom-fetch';
+import type { ErrorType , BodyType } from '../custom-fetch';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -410,6 +424,1051 @@ export function useGetPlayerMedia<TData = Awaited<ReturnType<typeof getPlayerMed
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetPlayerMediaQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListCoachesUrl = () => {
+
+
+
+
+  return `/api/coaches`
+}
+
+/**
+ * @summary List all coach profiles
+ */
+export const listCoaches = async ( options?: RequestInit): Promise<Coach[]> => {
+
+  return customFetch<Coach[]>(getListCoachesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCoachesQueryKey = () => {
+    return [
+    `/api/coaches`
+    ] as const;
+    }
+
+
+export const getListCoachesQueryOptions = <TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCoaches>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCoachesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCoaches>>> = ({ signal }) => listCoaches({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoaches>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCoachesQueryResult = NonNullable<Awaited<ReturnType<typeof listCoaches>>>
+export type ListCoachesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all coach profiles
+ */
+
+export function useListCoaches<TData = Awaited<ReturnType<typeof listCoaches>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCoaches>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCoachesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateCoachUrl = () => {
+
+
+
+
+  return `/api/coaches`
+}
+
+/**
+ * @summary Admin directly creates a coach profile
+ */
+export const createCoach = async (coachInput: CoachInput, options?: RequestInit): Promise<Coach> => {
+
+  return customFetch<Coach>(getCreateCoachUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      coachInput,)
+  }
+);}
+
+
+
+
+export const getCreateCoachMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoach>>, TError,{data: BodyType<CoachInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCoach>>, TError,{data: BodyType<CoachInput>}, TContext> => {
+
+const mutationKey = ['createCoach'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCoach>>, {data: BodyType<CoachInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCoach(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCoachMutationResult = NonNullable<Awaited<ReturnType<typeof createCoach>>>
+    export type CreateCoachMutationBody = BodyType<CoachInput>
+    export type CreateCoachMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Admin directly creates a coach profile
+ */
+export const useCreateCoach = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoach>>, TError,{data: BodyType<CoachInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCoach>>,
+        TError,
+        {data: BodyType<CoachInput>},
+        TContext
+      > => {
+      return useMutation(getCreateCoachMutationOptions(options));
+    }
+
+export const getGetCoachUrl = (id: number,) => {
+
+
+
+
+  return `/api/coaches/${id}`
+}
+
+/**
+ * @summary Get a coach profile
+ */
+export const getCoach = async (id: number, options?: RequestInit): Promise<Coach> => {
+
+  return customFetch<Coach>(getGetCoachUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCoachQueryKey = (id: number,) => {
+    return [
+    `/api/coaches/${id}`
+    ] as const;
+    }
+
+
+export const getGetCoachQueryOptions = <TData = Awaited<ReturnType<typeof getCoach>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCoach>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCoachQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCoach>>> = ({ signal }) => getCoach(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoach>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCoachQueryResult = NonNullable<Awaited<ReturnType<typeof getCoach>>>
+export type GetCoachQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a coach profile
+ */
+
+export function useGetCoach<TData = Awaited<ReturnType<typeof getCoach>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCoach>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCoachQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListCoachInvitationsUrl = () => {
+
+
+
+
+  return `/api/coach-invitations`
+}
+
+/**
+ * @summary List coach invitations
+ */
+export const listCoachInvitations = async ( options?: RequestInit): Promise<CoachInvitation[]> => {
+
+  return customFetch<CoachInvitation[]>(getListCoachInvitationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCoachInvitationsQueryKey = () => {
+    return [
+    `/api/coach-invitations`
+    ] as const;
+    }
+
+
+export const getListCoachInvitationsQueryOptions = <TData = Awaited<ReturnType<typeof listCoachInvitations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCoachInvitations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCoachInvitationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCoachInvitations>>> = ({ signal }) => listCoachInvitations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoachInvitations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCoachInvitationsQueryResult = NonNullable<Awaited<ReturnType<typeof listCoachInvitations>>>
+export type ListCoachInvitationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List coach invitations
+ */
+
+export function useListCoachInvitations<TData = Awaited<ReturnType<typeof listCoachInvitations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCoachInvitations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCoachInvitationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateCoachInvitationUrl = () => {
+
+
+
+
+  return `/api/coach-invitations`
+}
+
+/**
+ * @summary Admin invites a coach to create their own profile
+ */
+export const createCoachInvitation = async (coachInvitationInput: CoachInvitationInput, options?: RequestInit): Promise<CoachInvitation> => {
+
+  return customFetch<CoachInvitation>(getCreateCoachInvitationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      coachInvitationInput,)
+  }
+);}
+
+
+
+
+export const getCreateCoachInvitationMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoachInvitation>>, TError,{data: BodyType<CoachInvitationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCoachInvitation>>, TError,{data: BodyType<CoachInvitationInput>}, TContext> => {
+
+const mutationKey = ['createCoachInvitation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCoachInvitation>>, {data: BodyType<CoachInvitationInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCoachInvitation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCoachInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof createCoachInvitation>>>
+    export type CreateCoachInvitationMutationBody = BodyType<CoachInvitationInput>
+    export type CreateCoachInvitationMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Admin invites a coach to create their own profile
+ */
+export const useCreateCoachInvitation = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCoachInvitation>>, TError,{data: BodyType<CoachInvitationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCoachInvitation>>,
+        TError,
+        {data: BodyType<CoachInvitationInput>},
+        TContext
+      > => {
+      return useMutation(getCreateCoachInvitationMutationOptions(options));
+    }
+
+export const getGetCoachInvitationUrl = (token: string,) => {
+
+
+
+
+  return `/api/coach-invitations/${token}`
+}
+
+/**
+ * @summary Look up an invitation by token (for the accept flow)
+ */
+export const getCoachInvitation = async (token: string, options?: RequestInit): Promise<CoachInvitation> => {
+
+  return customFetch<CoachInvitation>(getGetCoachInvitationUrl(token),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCoachInvitationQueryKey = (token: string,) => {
+    return [
+    `/api/coach-invitations/${token}`
+    ] as const;
+    }
+
+
+export const getGetCoachInvitationQueryOptions = <TData = Awaited<ReturnType<typeof getCoachInvitation>>, TError = ErrorType<ErrorResponse>>(token: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCoachInvitation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCoachInvitationQueryKey(token);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCoachInvitation>>> = ({ signal }) => getCoachInvitation(token, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(token), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoachInvitation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCoachInvitationQueryResult = NonNullable<Awaited<ReturnType<typeof getCoachInvitation>>>
+export type GetCoachInvitationQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Look up an invitation by token (for the accept flow)
+ */
+
+export function useGetCoachInvitation<TData = Awaited<ReturnType<typeof getCoachInvitation>>, TError = ErrorType<ErrorResponse>>(
+ token: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCoachInvitation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCoachInvitationQueryOptions(token,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAcceptCoachInvitationUrl = (token: string,) => {
+
+
+
+
+  return `/api/coach-invitations/${token}/accept`
+}
+
+/**
+ * @summary Coach accepts an invitation and creates their profile
+ */
+export const acceptCoachInvitation = async (token: string,
+    coachInvitationAccept: CoachInvitationAccept, options?: RequestInit): Promise<Coach> => {
+
+  return customFetch<Coach>(getAcceptCoachInvitationUrl(token),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      coachInvitationAccept,)
+  }
+);}
+
+
+
+
+export const getAcceptCoachInvitationMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptCoachInvitation>>, TError,{token: string;data: BodyType<CoachInvitationAccept>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof acceptCoachInvitation>>, TError,{token: string;data: BodyType<CoachInvitationAccept>}, TContext> => {
+
+const mutationKey = ['acceptCoachInvitation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptCoachInvitation>>, {token: string;data: BodyType<CoachInvitationAccept>}> = (props) => {
+          const {token,data} = props ?? {};
+
+          return  acceptCoachInvitation(token,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptCoachInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof acceptCoachInvitation>>>
+    export type AcceptCoachInvitationMutationBody = BodyType<CoachInvitationAccept>
+    export type AcceptCoachInvitationMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Coach accepts an invitation and creates their profile
+ */
+export const useAcceptCoachInvitation = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptCoachInvitation>>, TError,{token: string;data: BodyType<CoachInvitationAccept>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof acceptCoachInvitation>>,
+        TError,
+        {token: string;data: BodyType<CoachInvitationAccept>},
+        TContext
+      > => {
+      return useMutation(getAcceptCoachInvitationMutationOptions(options));
+    }
+
+export const getListTournamentsUrl = () => {
+
+
+
+
+  return `/api/tournaments`
+}
+
+/**
+ * @summary List all tournaments
+ */
+export const listTournaments = async ( options?: RequestInit): Promise<Tournament[]> => {
+
+  return customFetch<Tournament[]>(getListTournamentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTournamentsQueryKey = () => {
+    return [
+    `/api/tournaments`
+    ] as const;
+    }
+
+
+export const getListTournamentsQueryOptions = <TData = Awaited<ReturnType<typeof listTournaments>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTournaments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTournamentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTournaments>>> = ({ signal }) => listTournaments({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTournaments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListTournamentsQueryResult = NonNullable<Awaited<ReturnType<typeof listTournaments>>>
+export type ListTournamentsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all tournaments
+ */
+
+export function useListTournaments<TData = Awaited<ReturnType<typeof listTournaments>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTournaments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListTournamentsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateTournamentUrl = () => {
+
+
+
+
+  return `/api/tournaments`
+}
+
+/**
+ * @summary Create a tournament
+ */
+export const createTournament = async (tournamentInput: TournamentInput, options?: RequestInit): Promise<Tournament> => {
+
+  return customFetch<Tournament>(getCreateTournamentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      tournamentInput,)
+  }
+);}
+
+
+
+
+export const getCreateTournamentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTournament>>, TError,{data: BodyType<TournamentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTournament>>, TError,{data: BodyType<TournamentInput>}, TContext> => {
+
+const mutationKey = ['createTournament'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTournament>>, {data: BodyType<TournamentInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTournament(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTournamentMutationResult = NonNullable<Awaited<ReturnType<typeof createTournament>>>
+    export type CreateTournamentMutationBody = BodyType<TournamentInput>
+    export type CreateTournamentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a tournament
+ */
+export const useCreateTournament = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTournament>>, TError,{data: BodyType<TournamentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createTournament>>,
+        TError,
+        {data: BodyType<TournamentInput>},
+        TContext
+      > => {
+      return useMutation(getCreateTournamentMutationOptions(options));
+    }
+
+export const getGetTournamentUrl = (id: number,) => {
+
+
+
+
+  return `/api/tournaments/${id}`
+}
+
+/**
+ * @summary Get a tournament
+ */
+export const getTournament = async (id: number, options?: RequestInit): Promise<Tournament> => {
+
+  return customFetch<Tournament>(getGetTournamentUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTournamentQueryKey = (id: number,) => {
+    return [
+    `/api/tournaments/${id}`
+    ] as const;
+    }
+
+
+export const getGetTournamentQueryOptions = <TData = Awaited<ReturnType<typeof getTournament>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTournament>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTournamentQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTournament>>> = ({ signal }) => getTournament(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTournament>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetTournamentQueryResult = NonNullable<Awaited<ReturnType<typeof getTournament>>>
+export type GetTournamentQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a tournament
+ */
+
+export function useGetTournament<TData = Awaited<ReturnType<typeof getTournament>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTournament>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetTournamentQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetTournamentRosterUrl = (id: number,) => {
+
+
+
+
+  return `/api/tournaments/${id}/roster`
+}
+
+/**
+ * @summary Get the roster (team sheet) for a tournament
+ */
+export const getTournamentRoster = async (id: number, options?: RequestInit): Promise<RosterEntry[]> => {
+
+  return customFetch<RosterEntry[]>(getGetTournamentRosterUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTournamentRosterQueryKey = (id: number,) => {
+    return [
+    `/api/tournaments/${id}/roster`
+    ] as const;
+    }
+
+
+export const getGetTournamentRosterQueryOptions = <TData = Awaited<ReturnType<typeof getTournamentRoster>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTournamentRoster>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTournamentRosterQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTournamentRoster>>> = ({ signal }) => getTournamentRoster(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTournamentRoster>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetTournamentRosterQueryResult = NonNullable<Awaited<ReturnType<typeof getTournamentRoster>>>
+export type GetTournamentRosterQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get the roster (team sheet) for a tournament
+ */
+
+export function useGetTournamentRoster<TData = Awaited<ReturnType<typeof getTournamentRoster>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTournamentRoster>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetTournamentRosterQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAddRosterEntryUrl = (id: number,) => {
+
+
+
+
+  return `/api/tournaments/${id}/roster`
+}
+
+/**
+ * @summary Add a player to a tournament roster
+ */
+export const addRosterEntry = async (id: number,
+    rosterEntryInput: RosterEntryInput, options?: RequestInit): Promise<RosterEntry> => {
+
+  return customFetch<RosterEntry>(getAddRosterEntryUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      rosterEntryInput,)
+  }
+);}
+
+
+
+
+export const getAddRosterEntryMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addRosterEntry>>, TError,{id: number;data: BodyType<RosterEntryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addRosterEntry>>, TError,{id: number;data: BodyType<RosterEntryInput>}, TContext> => {
+
+const mutationKey = ['addRosterEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addRosterEntry>>, {id: number;data: BodyType<RosterEntryInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addRosterEntry(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddRosterEntryMutationResult = NonNullable<Awaited<ReturnType<typeof addRosterEntry>>>
+    export type AddRosterEntryMutationBody = BodyType<RosterEntryInput>
+    export type AddRosterEntryMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Add a player to a tournament roster
+ */
+export const useAddRosterEntry = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addRosterEntry>>, TError,{id: number;data: BodyType<RosterEntryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addRosterEntry>>,
+        TError,
+        {id: number;data: BodyType<RosterEntryInput>},
+        TContext
+      > => {
+      return useMutation(getAddRosterEntryMutationOptions(options));
+    }
+
+export const getRemoveRosterEntryUrl = (id: number,
+    entryId: number,) => {
+
+
+
+
+  return `/api/tournaments/${id}/roster/${entryId}`
+}
+
+/**
+ * @summary Remove a player from a tournament roster
+ */
+export const removeRosterEntry = async (id: number,
+    entryId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getRemoveRosterEntryUrl(id,entryId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getRemoveRosterEntryMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeRosterEntry>>, TError,{id: number;entryId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeRosterEntry>>, TError,{id: number;entryId: number}, TContext> => {
+
+const mutationKey = ['removeRosterEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeRosterEntry>>, {id: number;entryId: number}> = (props) => {
+          const {id,entryId} = props ?? {};
+
+          return  removeRosterEntry(id,entryId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveRosterEntryMutationResult = NonNullable<Awaited<ReturnType<typeof removeRosterEntry>>>
+
+    export type RemoveRosterEntryMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Remove a player from a tournament roster
+ */
+export const useRemoveRosterEntry = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeRosterEntry>>, TError,{id: number;entryId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof removeRosterEntry>>,
+        TError,
+        {id: number;entryId: number},
+        TContext
+      > => {
+      return useMutation(getRemoveRosterEntryMutationOptions(options));
+    }
+
+export const getGetAdminSummaryUrl = () => {
+
+
+
+
+  return `/api/admin/summary`
+}
+
+/**
+ * @summary Dashboard counts for the admin overview
+ */
+export const getAdminSummary = async ( options?: RequestInit): Promise<AdminSummary> => {
+
+  return customFetch<AdminSummary>(getGetAdminSummaryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminSummaryQueryKey = () => {
+    return [
+    `/api/admin/summary`
+    ] as const;
+    }
+
+
+export const getGetAdminSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getAdminSummary>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminSummary>>> = ({ signal }) => getAdminSummary({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminSummary>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminSummary>>>
+export type GetAdminSummaryQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Dashboard counts for the admin overview
+ */
+
+export function useGetAdminSummary<TData = Awaited<ReturnType<typeof getAdminSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminSummaryQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

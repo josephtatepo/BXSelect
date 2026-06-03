@@ -1,1 +1,2 @@
-- [Vite host binding for workflow health check](vite-host-binding.md) — react-vite artifacts must use `host: true` (not `"0.0.0.0"`) and `vite dev` (no `--host` CLI arg) or the workflow health checker never detects the port.
+- [Drizzle constraint on populated table](drizzle-push-constraints.md) — adding a unique/constraint via `drizzle-kit push` errors on a TTY truncate prompt; apply via psql ALTER TABLE then re-push.
+- [Request URL logging leaks tokens](pino-url-token-redaction.md) — pino-http req serializer logs the path, so secret tokens in route params (e.g. invite tokens) must be regex-redacted.

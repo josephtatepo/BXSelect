@@ -6,9 +6,19 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminSummary';
 export * from './athleticMetrics';
+export * from './coach';
+export * from './coachInput';
+export * from './coachInvitation';
+export * from './coachInvitationAccept';
+export * from './coachInvitationInput';
 export * from './errorResponse';
 export * from './healthStatus';
 export * from './playerMedia';
 export * from './playerProfile';
 export * from './playerSummary';
+export * from './rosterEntry';
+export * from './rosterEntryInput';
+export * from './tournament';
+export * from './tournamentInput';

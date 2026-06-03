@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Activity } from "lucide-react";
+import { Activity, ShieldCheck, Users, Trophy } from "lucide-react";
 
 export function Navbar() {
   return (
@@ -9,9 +9,17 @@ export function Navbar() {
           <Activity className="h-6 w-6" />
           <span className="uppercase">BXSelect</span>
         </Link>
-        <div className="ml-auto flex items-center space-x-4">
+        <div className="ml-auto flex items-center space-x-6">
           <Link href="/" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+            Home
+          </Link>
+          <Link href="/roster" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground flex items-center gap-2">
+            <Users className="h-4 w-4" />
             Roster
+          </Link>
+          <Link href="/admin" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4" />
+            Admin
           </Link>
         </div>
       </div>

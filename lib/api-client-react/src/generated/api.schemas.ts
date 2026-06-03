@@ -81,3 +81,137 @@ export interface PlayerMedia {
   recordedAt: string;
 }
 
+export interface Coach {
+  id: number;
+  name: string;
+  email: string;
+  /**
+     * e.g. USA Basketball Gold License
+     * @nullable
+     */
+  certification?: string | null;
+  /** @nullable */
+  organization?: string | null;
+  /** @nullable */
+  bio?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+  /** active | pending */
+  status: string;
+  createdAt: string;
+}
+
+export interface CoachInput {
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 3 */
+  email: string;
+  certification?: string;
+  organization?: string;
+  bio?: string;
+  avatarUrl?: string;
+}
+
+export interface CoachInvitation {
+  id: number;
+  email: string;
+  /** @nullable */
+  name?: string | null;
+  token: string;
+  /** pending | accepted | revoked */
+  status: string;
+  createdAt: string;
+  /** @nullable */
+  acceptedAt?: string | null;
+}
+
+export interface CoachInvitationInput {
+  /** @minLength 3 */
+  email: string;
+  name?: string;
+}
+
+export interface CoachInvitationAccept {
+  /** @minLength 1 */
+  name: string;
+  certification?: string;
+  organization?: string;
+  bio?: string;
+  avatarUrl?: string;
+}
+
+export interface Tournament {
+  id: number;
+  name: string;
+  /** @nullable */
+  location?: string | null;
+  /**
+     * ISO date (YYYY-MM-DD)
+     * @nullable
+     */
+  startDate?: string | null;
+  /**
+     * ISO date (YYYY-MM-DD)
+     * @nullable
+     */
+  endDate?: string | null;
+  /** @nullable */
+  ageGroup?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** upcoming | active | completed */
+  status: string;
+  createdAt: string;
+}
+
+export interface TournamentInput {
+  /** @minLength 1 */
+  name: string;
+  location?: string;
+  startDate?: string;
+  endDate?: string;
+  ageGroup?: string;
+  description?: string;
+  /** upcoming | active | completed */
+  status?: string;
+}
+
+export interface RosterEntry {
+  id: number;
+  tournamentId: number;
+  playerId: number;
+  playerAlias: string;
+  playerPosition: string;
+  /** @nullable */
+  playerAvatarUrl?: string | null;
+  /** @nullable */
+  jerseyNumber?: number | null;
+  /**
+     * e.g. S, M, L, XL
+     * @nullable
+     */
+  jerseySize?: string | null;
+  /** @nullable */
+  shortSize?: string | null;
+  /** invited | confirmed | declined */
+  status: string;
+  createdAt: string;
+}
+
+export interface RosterEntryInput {
+  playerId: number;
+  jerseyNumber?: number;
+  jerseySize?: string;
+  shortSize?: string;
+  /** invited | confirmed | declined */
+  status?: string;
+}
+
+export interface AdminSummary {
+  coachCount: number;
+  tournamentCount: number;
+  playerCount: number;
+  pendingInvitationCount: number;
+  rosterEntryCount: number;
+}
+

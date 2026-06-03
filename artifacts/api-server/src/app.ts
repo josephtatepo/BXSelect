@@ -11,10 +11,14 @@ app.use(
     logger,
     serializers: {
       req(req) {
+        const path = req.url?.split("?")[0];
         return {
           id: req.id,
           method: req.method,
-          url: req.url?.split("?")[0],
+          url: path?.replace(
+            /\/coach-invitations\/[^/]+/,
+            "/coach-invitations/[redacted]",
+          ),
         };
       },
       res(res) {

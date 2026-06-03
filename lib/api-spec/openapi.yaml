@@ -12,6 +12,12 @@ tags:
     description: Health operations
   - name: players
     description: Player profile operations
+  - name: coaches
+    description: Coach profiles and invitations
+  - name: tournaments
+    description: Tournaments and rosters
+  - name: admin
+    description: Admin dashboard operations
 paths:
   /healthz:
     get:
@@ -118,6 +124,327 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  /coaches:
+    get:
+      operationId: listCoaches
+      tags: [coaches]
+      summary: List all coach profiles
+      responses:
+        "200":
+          description: List of coaches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Coach"
+    post:
+      operationId: createCoach
+      tags: [coaches]
+      summary: Admin directly creates a coach profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoachInput"
+      responses:
+        "201":
+          description: Coach created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coach"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /coaches/{id}:
+    get:
+      operationId: getCoach
+      tags: [coaches]
+      summary: Get a coach profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Coach profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coach"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /coach-invitations:
+    get:
+      operationId: listCoachInvitations
+      tags: [coaches]
+      summary: List coach invitations
+      responses:
+        "200":
+          description: List of invitations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CoachInvitation"
+    post:
+      operationId: createCoachInvitation
+      tags: [coaches]
+      summary: Admin invites a coach to create their own profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoachInvitationInput"
+      responses:
+        "201":
+          description: Invitation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoachInvitation"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /coach-invitations/{token}:
+    get:
+      operationId: getCoachInvitation
+      tags: [coaches]
+      summary: Look up an invitation by token (for the accept flow)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Invitation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoachInvitation"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /coach-invitations/{token}/accept:
+    post:
+      operationId: acceptCoachInvitation
+      tags: [coaches]
+      summary: Coach accepts an invitation and creates their profile
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoachInvitationAccept"
+      responses:
+        "201":
+          description: Coach profile created from invitation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coach"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Invitation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tournaments:
+    get:
+      operationId: listTournaments
+      tags: [tournaments]
+      summary: List all tournaments
+      responses:
+        "200":
+          description: List of tournaments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tournament"
+    post:
+      operationId: createTournament
+      tags: [tournaments]
+      summary: Create a tournament
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TournamentInput"
+      responses:
+        "201":
+          description: Tournament created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tournament"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tournaments/{id}:
+    get:
+      operationId: getTournament
+      tags: [tournaments]
+      summary: Get a tournament
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tournament
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tournament"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tournaments/{id}/roster:
+    get:
+      operationId: getTournamentRoster
+      tags: [tournaments]
+      summary: Get the roster (team sheet) for a tournament
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Roster entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RosterEntry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: addRosterEntry
+      tags: [tournaments]
+      summary: Add a player to a tournament roster
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RosterEntryInput"
+      responses:
+        "201":
+          description: Roster entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RosterEntry"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tournaments/{id}/roster/{entryId}:
+    delete:
+      operationId: removeRosterEntry
+      tags: [tournaments]
+      summary: Remove a player from a tournament roster
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/summary:
+    get:
+      operationId: getAdminSummary
+      tags: [admin]
+      summary: Dashboard counts for the admin overview
+      responses:
+        "200":
+          description: Admin summary counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSummary"
 
 components:
   schemas:
@@ -252,3 +579,205 @@ components:
         recordedAt:
           type: string
           format: date-time
+
+    Coach:
+      type: object
+      required: [id, name, email, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        certification:
+          type: ["string", "null"]
+          description: e.g. USA Basketball Gold License
+        organization:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+          description: "active | pending"
+        createdAt:
+          type: string
+          format: date-time
+
+    CoachInput:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          minLength: 3
+        certification:
+          type: string
+        organization:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+
+    CoachInvitation:
+      type: object
+      required: [id, email, token, status, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        token:
+          type: string
+        status:
+          type: string
+          description: "pending | accepted | revoked"
+        createdAt:
+          type: string
+          format: date-time
+        acceptedAt:
+          type: ["string", "null"]
+          format: date-time
+
+    CoachInvitationInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          minLength: 3
+        name:
+          type: string
+
+    CoachInvitationAccept:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        certification:
+          type: string
+        organization:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+
+    Tournament:
+      type: object
+      required: [id, name, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: ["string", "null"]
+        startDate:
+          type: ["string", "null"]
+          description: ISO date (YYYY-MM-DD)
+        endDate:
+          type: ["string", "null"]
+          description: ISO date (YYYY-MM-DD)
+        ageGroup:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          description: "upcoming | active | completed"
+        createdAt:
+          type: string
+          format: date-time
+
+    TournamentInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        location:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: string
+        ageGroup:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          description: "upcoming | active | completed"
+
+    RosterEntry:
+      type: object
+      required: [id, tournamentId, playerId, playerAlias, playerPosition, status, createdAt]
+      properties:
+        id:
+          type: integer
+        tournamentId:
+          type: integer
+        playerId:
+          type: integer
+        playerAlias:
+          type: string
+        playerPosition:
+          type: string
+        playerAvatarUrl:
+          type: ["string", "null"]
+        jerseyNumber:
+          type: ["integer", "null"]
+        jerseySize:
+          type: ["string", "null"]
+          description: e.g. S, M, L, XL
+        shortSize:
+          type: ["string", "null"]
+        status:
+          type: string
+          description: "invited | confirmed | declined"
+        createdAt:
+          type: string
+          format: date-time
+
+    RosterEntryInput:
+      type: object
+      required: [playerId]
+      properties:
+        playerId:
+          type: integer
+        jerseyNumber:
+          type: integer
+        jerseySize:
+          type: string
+        shortSize:
+          type: string
+        status:
+          type: string
+          description: "invited | confirmed | declined"
+
+    AdminSummary:
+      type: object
+      required: [coachCount, tournamentCount, playerCount, pendingInvitationCount, rosterEntryCount]
+      properties:
+        coachCount:
+          type: integer
+        tournamentCount:
+          type: integer
+        playerCount:
+          type: integer
+        pendingInvitationCount:
+          type: integer
+        rosterEntryCount:
+          type: integer
