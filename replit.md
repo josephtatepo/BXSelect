@@ -91,7 +91,8 @@ _Populate as you build._
 - **Adding a constraint to a populated table fails non-interactively** — `drizzle-kit push` shows a TTY truncate prompt that errors out in the agent shell. If existing rows already satisfy the constraint, add it via `psql "$DATABASE_URL" -c "ALTER TABLE ..."` directly, then re-run `push` (it reports "No changes detected").
 - API server runs on port 8080, proxied at `/api`. Do not call it directly; use `localhost:80/api/...` in curl tests.
 - **`connect-pg-simple`'s `createTableIfMissing` does NOT work under esbuild bundling** — it reads a bundled `table.sql` via `__dirname` that no longer resolves once the server is bundled, so the session table is silently never created and `req.session.save` fails. We create the `session` table explicitly with idempotent DDL in `ensureSessionTable()` (called at startup before `app.listen`).
-- **Magic-link email needs the Resend connector** in production — `lib/mailer.ts` falls back to logging the link (dev only) when Resend is not connected. Connect Resend via the integrations panel to send real emails.
+- **Magic-link email needs the Resend connector** in production — `lib/mailer.ts` falls back to writing the link to a local dev outbox file (dev only) when Resend is not connected. Connect Resend via the integrations panel to send real emails.
+- **Resend sender must be a verified domain** — emails send from `DEFAULT_FROM` (`BXSelect <info@bxselect.com>`, the verified `bxselect.com` domain) in `lib/mailer.ts`. The Resend connector's `from_email` setting is honored ONLY if it's a custom domain; consumer-mailbox values (gmail/yahoo/outlook/etc., e.g. the address typed into the connector wizard) are ignored via `FREE_EMAIL_DOMAINS`, because Resend rejects sending from an unverified/free domain with a 403. To change the sender, verify the domain in Resend first, then update either `DEFAULT_FROM` or the connector's `from_email`.
 
 ## Pointers
 

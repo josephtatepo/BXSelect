@@ -2,7 +2,53 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { logger } from "./logger";
 
-const DEFAULT_FROM = "BXSelect <onboarding@resend.dev>";
+const DEFAULT_FROM = "BXSelect <info@bxselect.com>";
+
+// Consumer mailbox domains can never be used as a Resend sender (you can only
+// send from a domain you've verified). The Replit connector setup wizard often
+// captures the operator's personal address here, which would make every send
+// fail with a 403, so we ignore such values and fall back to DEFAULT_FROM.
+const FREE_EMAIL_DOMAINS = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.com",
+  "ymail.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "msn.com",
+  "icloud.com",
+  "me.com",
+  "mac.com",
+  "aol.com",
+  "proton.me",
+  "protonmail.com",
+  "gmx.com",
+  "mail.com",
+]);
+
+// Basic sender-address validation. Accepts either a bare `local@domain` or a
+// `Display Name <local@domain>` form, returning the lowercased domain only when
+// the address is well-formed. Returns null for anything malformed.
+function extractEmailDomain(value: string): string | null {
+  const angle = value.match(/<([^>]+)>/);
+  const addr = (angle ? angle[1] : value).trim();
+  const match = addr.match(/^[^\s@]+@([^\s@]+\.[^\s@]+)$/);
+  return match ? match[1].toLowerCase() : null;
+}
+
+function resolveFrom(configured: string | undefined): string {
+  if (!configured) return DEFAULT_FROM;
+  const domain = extractEmailDomain(configured);
+  if (!domain || FREE_EMAIL_DOMAINS.has(domain)) {
+    logger.warn(
+      { configured },
+      "Ignoring invalid or unverifiable Resend from_email — using default verified sender",
+    );
+    return DEFAULT_FROM;
+  }
+  return configured;
+}
 
 type ResendCreds = { apiKey: string; from: string };
 
@@ -31,10 +77,10 @@ async function getResendCreds(): Promise<ResendCreds | null> {
     (settings["apiKey"] as string | undefined);
   if (!apiKey) return null;
 
-  const from =
+  const from = resolveFrom(
     (settings["from_email"] as string | undefined) ??
-    (settings["fromEmail"] as string | undefined) ??
-    DEFAULT_FROM;
+      (settings["fromEmail"] as string | undefined),
+  );
 
   return { apiKey, from };
 }
