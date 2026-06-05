@@ -32,7 +32,7 @@ import { useToast } from "@/hooks/use-toast";
 import { UserPlus, Pencil, Trash2, Check, X, Activity, Film, Plus, Users } from "lucide-react";
 
 const POSITIONS = ["Point Guard", "Shooting Guard", "Small Forward", "Power Forward", "Center"];
-const AGE_GROUPS = ["U12", "U13", "U14", "U15", "U16", "U17", "U18"];
+const AGE_GROUPS = ["U12", "U13", "U14", "U15", "U16", "U17", "U18", "U21"];
 const CATEGORIES = [
   { value: "highlights", label: "Highlights" },
   { value: "full_game", label: "Full Game" },

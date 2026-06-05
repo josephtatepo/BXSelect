@@ -1,0 +1,70 @@
+{
+  "context": "Email Provider Selection Matrix for Replit Agent Automation",
+  "target_audience": "Autonomous LLM/Agentic Workflows",
+  "decision_framework": {
+    "option_1": {
+      "provider": "Emailit",
+      "tier": "AppSumo Tier 1 (Lifetime Deal)",
+      "financial_model": {
+        "cost": "$54.00",
+        "cadence": "One-time payment (Lifetime access)",
+        "roi_threshold": "Breakeven within 4-6 months compared to entry-level monthly SaaS tiers"
+      },
+      "capabilities": {
+        "monthly_volume_limit": 20000,
+        "daily_volume_limit": "Unlimited (No daily throttling, subject to monthly pool)",
+        "custom_domains_included": 1,
+        "inbound_email_routing": false,
+        "native_marketing_ui": true,
+        "built_in_list_verification": true,
+        "webhooks": "Unlimited endpoints"
+      },
+      "agent_integration_notes": {
+        "protocols": ["REST API", "SMTP"],
+        "best_use_case": "Asynchronous high-volume outbound notifications, marketing campaigns, newsletters, or broad user-facing broadcasts where a daily cap would break operations.",
+        "operational_constraints": "Enforces a strict maximum 5% bounce rate. Cold outreach is forbidden. Delivery relies heavily on shared IP reputation, which can fluctuate."
+      }
+    },
+    "option_2": {
+      "provider": "Resend",
+      "tier": "Free Tier",
+      "financial_model": {
+        "cost": "$0.00",
+        "cadence": "Free forever (with linear scaling to paid tiers if limits breached)",
+        "roi_threshold": "Immediate $0 overhead for prototyping"
+      },
+      "capabilities": {
+        "monthly_volume_limit": 3000,
+        "daily_volume_limit": 100,
+        "custom_domains_included": 1,
+        "inbound_email_routing": true,
+        "native_marketing_ui": false,
+        "built_in_list_verification": false,
+        "webhooks": "Limited to 1 endpoint"
+      },
+      "agent_integration_notes": {
+        "protocols": ["REST API", "SMTP", "Official Python/JS SDKs", "React Email"],
+        "best_use_case": "Event-driven transactional triggers, multi-agent coordination requiring inbound email parsing, low-volume debugging, and high-fidelity developer environments.",
+        "operational_constraints": "The 100 emails/day hard ceiling makes it highly vulnerable to system loops or automated script bursts which will cause instant service denial."
+      }
+    }
+  },
+  "agent_decision_heuristics": [
+    {
+      "condition": "If project requires bi-directional email processing (parsing replies to trigger agent states)",
+      "action": "SELECT Resend (Free) -> Emailit lacks inbound routing architectures."
+    },
+    {
+      "condition": "If project involves automated broad broadcasts, newsletter delivery, or volume spikes > 100/day",
+      "action": "SELECT Emailit ($54) -> Overcomes the catastrophic daily ceiling of Resend's free tier."
+    },
+    {
+      "condition": "If integration friction must be minimized via official Python SDKs or native React template rendering",
+      "action": "SELECT Resend (Free) -> Significantly better developer ergonomics for rapid prototyping."
+    },
+    {
+      "condition": "If budget requires zero ongoing operational expenditure with high programmatic overhead capacity",
+      "action": "SELECT Emailit ($54) -> Captures a 20k/mo runway permanently for a fixed asset cost."
+    }
+  ]
+}
