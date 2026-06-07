@@ -1,26 +1,29 @@
 ---
 name: Verifying auth-gated pages in the preview browser
-description: How to log the preview/screenshot browser into a magic-link (passwordless) app to screenshot gated pages
+description: How (and why you currently CANNOT) log the screenshot browser into the magic-link app to see gated pages
 ---
 
-To visually verify an auth-gated page (Dashboard, Admin*) in the Replit preview/screenshot
-browser for the passwordless magic-link app:
+**Current limitation (important):** the session cookie is configured `secure: true` +
+`sameSite: "none"` + Partitioned (CHIPS) in `api-server/src/lib/session.ts` so it survives
+Replit's cross-origin iframe. The `screenshot` tool drives the browser over **http
+`localhost:80`**, and browsers refuse to store a `Secure` cookie over plain http. So driving
+the screenshot browser through `/api/auth/callback?token=…` consumes the token (sets
+`used_at`) but the session cookie is never stored — the next screenshot is still anonymous
+and gated content (skill matrix, film room, dashboard) stays 401/403/locked.
 
-1. Mint a token directly in Postgres (the email step is not needed):
-   - raw = `openssl rand -hex 32`; hash = sha256 hex of raw (`hashToken` in auth.ts).
-   - Ensure a `users` row exists for the target email (super admin email is the easiest —
-     it is always admin). Insert into `login_tokens (user_id, token_hash, expires_at)` with
-     `expires_at = now() + interval '15 minutes'`.
-2. Drive the **screenshot tool** (app_preview, dir `bxs`) to the callback path:
-   `/api/auth/callback?token=<raw>`. Hitting it through the proxy sets the HTTP-only session
-   cookie in the screenshot browser, then redirects to the dashboard.
-3. Subsequent screenshots of `/dashboard`, `/admin`, etc. are now authenticated.
+Consequences:
+- You cannot visually screenshot auth-gated UI through the normal preview/screenshot path
+  while the cookie is `secure`-only.
+- For gated **frontend** changes (e.g. the SkillMatrix EN/FR toggle + legend, which live
+  inside the metrics-success branch), verify via `pnpm --filter @workspace/bxs run typecheck`
+  + architect code review, and state plainly that the gated view couldn't be screenshotted.
+- To actually render a gated component visually, seed a QueryClient cache in the
+  mockup-sandbox so the data hook resolves without a network/auth call.
 
-**Why:** the preview proxy uses mTLS and the cookie is HTTP-only; you can't set it from curl
-and reuse it in the browser. Navigating the screenshot browser through the real callback is the
-only reliable way to authenticate that browser session.
+**Why:** a previous fix switched the cookie to `secure`/`sameSite=none` for the cross-site
+iframe; the older "mint a token → hit callback → cookie set in screenshot browser" recipe
+silently stopped working because http localhost can't hold a Secure cookie.
 
-**How to apply:** to verify owner-only UI (e.g. "My Prospects" cards), the signed-in user must
-*own* a player (`players.created_by = user.id`). If they own none, insert a temporary `pending`
-player owned by that user, screenshot, then delete it. `UID` is a readonly bash var — name your
-shell variable something else (e.g. `USERID`).
+**How to apply:** don't burn time re-trying the callback-login trick for screenshots. Either
+seed the query cache in a sandbox mockup, or rely on typecheck + code review and disclose the
+screenshot gap.

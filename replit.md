@@ -37,7 +37,7 @@ Elite youth basketball discovery platform — privacy-first prospect profiles wi
 - `artifacts/api-server/src/lib/session.ts` — express-session + connect-pg-simple store (+ `ensureSessionTable`)
 - `artifacts/api-server/src/lib/mailer.ts` — magic-link email via Resend connector (dev fallback logs link)
 - `artifacts/bxs/src/pages/` — Landing, Roster, PlayerProfile, PlayerSubmit (`/players/new`), Admin* (incl. AdminPlayers), CoachInviteAccept, Login, Dashboard pages
-- `artifacts/bxs/src/components/player/` — SkillMatrix radar + FilmRoom video + PhotoUpload (file upload / URL paste / preview / remove)
+- `artifacts/bxs/src/components/player/` — SkillMatrix radar (EN/FR toggle on the 8 axis labels + a bilingual legend listing all 8 parameters with an explanatory sentence; scoped `lang` attr) + FilmRoom video + PhotoUpload (file upload / URL paste / preview / remove)
 - `artifacts/bxs/src/lib/photo.ts` — `resolvePlayerPhoto`/`initialsAvatar` helpers (map stored `/objects/...` paths to `/api/storage/objects/...`, else use URL as-is, else initials fallback)
 - `artifacts/api-server/src/routes/storage.ts` — object-storage routes: `POST /storage/uploads/request-url` (auth-gated, image-type + 8 MB enforced), public `GET /storage/public-objects/*` and `GET /storage/objects/*`
 - `lib/object-storage-web/` — client `useUpload` hook (presigned-URL two-step upload)

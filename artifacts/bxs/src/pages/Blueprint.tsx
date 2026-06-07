@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import {
   ArrowRight,
@@ -293,6 +293,14 @@ export default function Blueprint() {
   const isAdmin = !!user?.isAdmin;
   const L = (b: Bi) => b[lang];
 
+  useEffect(() => {
+    const previous = document.documentElement.lang;
+    document.documentElement.lang = lang;
+    return () => {
+      document.documentElement.lang = previous;
+    };
+  }, [lang]);
+
   return (
     <div className="-mt-8">
       {/* Hero */}
@@ -303,7 +311,7 @@ export default function Blueprint() {
           <div className="flex justify-center">
             <div
               role="group"
-              aria-label="Language"
+              aria-label={lang === "en" ? "Select language" : "Choisir la langue"}
               className="inline-flex rounded-full border border-border bg-card/60 p-1 backdrop-blur"
             >
               {(["en", "fr"] as Lang[]).map((code) => (
