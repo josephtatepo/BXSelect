@@ -4,6 +4,7 @@ import {
   useGetCurrentUser,
   getGetCurrentUserQueryKey,
 } from "@workspace/api-client-react";
+import heroVideo from "@assets/gemini_generated_video_692c0ca3_1780854657537.mp4";
 
 export default function Landing() {
   const { data: user } = useGetCurrentUser({
@@ -15,7 +16,20 @@ export default function Landing() {
     <div className="min-h-screen bg-background -mt-8 flex flex-col">
       {/* Hero Section */}
       <section className="relative flex flex-col items-center justify-center min-h-[90vh] overflow-hidden text-center px-4">
-        <div className="absolute inset-0 z-0 opacity-20 pointer-events-none bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/30 via-background to-background"></div>
+        <video
+          className="absolute inset-0 z-0 h-full w-full object-cover pointer-events-none motion-reduce:hidden"
+          src={heroVideo}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+        />
+        {/* Readability overlays: keep the video visible, dark enough behind text */}
+        <div className="absolute inset-0 z-0 pointer-events-none bg-background/45"></div>
+        <div className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-t from-background via-background/20 to-background/60"></div>
+        <div className="absolute inset-0 z-0 opacity-25 pointer-events-none bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent"></div>
         <div className="z-10 max-w-4xl space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-1000">
           <Badge className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 px-3 py-1 rounded-full uppercase tracking-widest text-xs font-bold mb-4 inline-flex items-center">
             <Zap className="w-3 h-3 mr-2" /> Elite Youth Basketball Ecosystem
