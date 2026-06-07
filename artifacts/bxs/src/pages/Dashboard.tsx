@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -8,12 +8,26 @@ import {
   getGetCurrentUserQueryKey,
   useListMyPlayers,
   getListMyPlayersQueryKey,
+  useUpdatePlayer,
+  getListPlayersQueryKey,
+  getGetPlayerQueryKey,
   MemberRole,
+  type AdminPlayer,
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -22,7 +36,81 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { LogOut, LayoutDashboard, UserPlus, ArrowRight, BadgeCheck } from "lucide-react";
+import { LogOut, LayoutDashboard, UserPlus, ArrowRight, BadgeCheck, ImageIcon } from "lucide-react";
+
+function playerImageSrc(player: AdminPlayer) {
+  return (
+    player.avatarUrl ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(player.alias)}&background=111&color=ff5500&size=200`
+  );
+}
+
+function ChangePhotoDialog({ player }: { player: AdminPlayer }) {
+  const [open, setOpen] = useState(false);
+  const [url, setUrl] = useState(player.avatarUrl ?? "");
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const updatePlayer = useUpdatePlayer();
+
+  useEffect(() => {
+    if (open) setUrl(player.avatarUrl ?? "");
+  }, [open, player.avatarUrl]);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    updatePlayer.mutate(
+      { id: player.id, data: { avatarUrl: url.trim() || null } },
+      {
+        onSuccess: () => {
+          toast({ title: "Photo updated" });
+          queryClient.invalidateQueries({ queryKey: getListMyPlayersQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getListPlayersQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getGetPlayerQueryKey(player.id) });
+          setOpen(false);
+        },
+        onError: () => toast({ title: "Failed to update photo", variant: "destructive" }),
+      },
+    );
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline" className="font-display uppercase tracking-widest text-[10px] h-8 gap-1">
+          <ImageIcon className="h-3 w-3" /> Photo
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[440px] bg-card border-border">
+        <DialogHeader>
+          <DialogTitle className="font-display uppercase tracking-tight text-2xl">Change Photo — {player.alias}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSave} className="space-y-4 pt-2">
+          <div className="flex justify-center">
+            <img
+              src={url.trim() || playerImageSrc(player)}
+              alt="Preview"
+              className="h-32 w-32 rounded-md object-cover border border-border bg-muted"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-xs uppercase tracking-widest text-muted-foreground">Photo URL</Label>
+            <Input
+              value={url}
+              onChange={e => setUrl(e.target.value)}
+              className="bg-background"
+              placeholder="https://… (leave blank for initials)"
+            />
+          </div>
+          <DialogFooter>
+            <Button type="submit" disabled={updatePlayer.isPending} className="font-display uppercase tracking-widest">
+              {updatePlayer.isPending ? "Saving..." : "Save Photo"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 const ROLE_OPTIONS: { value: MemberRole; label: string; blurb: string }[] = [
   { value: "parent", label: "Player / Parent", blurb: "Submit and manage your own athlete's profile." },
@@ -208,8 +296,20 @@ export default function Dashboard() {
             <div className="grid gap-4 sm:grid-cols-2">
               {myPlayers.map(player => (
                 <Card key={player.id} className="bg-card border-card-border group hover:border-primary/40 transition-colors">
-                  <CardHeader className="pb-2 flex flex-row items-start justify-between gap-2">
-                    <div className="min-w-0">
+                  <CardHeader className="pb-2 flex flex-row items-start gap-3">
+                    <div className="h-12 w-12 shrink-0 rounded-md overflow-hidden bg-muted border border-border">
+                      <img
+                        src={playerImageSrc(player)}
+                        alt={player.alias}
+                        className="h-full w-full object-cover"
+                        onError={e => {
+                          const img = e.currentTarget;
+                          const fallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(player.alias)}&background=111&color=ff5500&size=200`;
+                          if (img.src !== fallback) img.src = fallback;
+                        }}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
                       <CardTitle className="font-display uppercase tracking-tight text-xl truncate">{player.alias}</CardTitle>
                       <div className="text-sm text-muted-foreground truncate">{player.position} · {player.ageGroup}</div>
                     </div>
@@ -217,15 +317,18 @@ export default function Dashboard() {
                       {player.status}
                     </Badge>
                   </CardHeader>
-                  <CardContent className="pt-2 flex items-center justify-between">
+                  <CardContent className="pt-2 flex items-center justify-between gap-3">
                     <div className="text-xs text-muted-foreground font-mono">
                       OVR {player.overallRating > 0 ? player.overallRating : "—"} · Class {player.graduationYear}
                     </div>
-                    {player.status === "active" && (
-                      <Link href={`/players/${player.id}`} className="inline-flex items-center text-xs font-bold text-primary uppercase tracking-wider">
-                        View <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-1" />
-                      </Link>
-                    )}
+                    <div className="flex items-center gap-3 shrink-0">
+                      <ChangePhotoDialog player={player} />
+                      {player.status === "active" && (
+                        <Link href={`/players/${player.id}`} className="inline-flex items-center text-xs font-bold text-primary uppercase tracking-wider">
+                          View <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-1" />
+                        </Link>
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               ))}

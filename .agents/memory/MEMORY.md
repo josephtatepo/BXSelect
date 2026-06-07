@@ -2,3 +2,4 @@
 - [Object visibility & authz](object-visibility-authz.md) — list-filtering ≠ detail-filtering; nested writes must bind parent+child id (IDOR) and non-active records 404 to non-owners.
 - [Role-tiered content gating](role-tiered-content-gating.md) — gating scouting content behind member roles changes the public/anonymous experience; decide locked-CTA vs teaser vs 404 explicitly.
 - [API server auth tests](api-server-auth-tests.md) — integration-test gated Express routes via `buildTestApp()` (header-injected session over real router+DB); reuse it for new route tests.
+- [Preview auth verification](preview-auth-verification.md) — to screenshot gated pages, mint a magic-link token in Postgres and drive the screenshot browser to `/api/auth/callback?token=…` to set the session cookie.
