@@ -5,4 +5,5 @@
 - [Public upload pipeline security](public-upload-pipeline.md) — publicly-served uploads need server-side type/size enforcement + `nosniff`; client checks are bypassable.
 - [Preview auth verification](preview-auth-verification.md) — to screenshot gated pages, mint a magic-link token in Postgres and drive the screenshot browser to `/api/auth/callback?token=…` to set the session cookie.
 - [Atomic attempt counters](atomic-attempt-counters.md) — OTP/code brute-force caps + single-use claims must be one atomic SQL statement, never read-modify-write (lost updates bypass the cap).
+- [Prod schema drift on publish](prod-schema-drift-on-publish.md) — dev-only psql migrations leave prod behind; drift fails the promote/publish phase (build phase still passes). Fix = re-publish, never DDL on prod.
 - [Cross-site iframe session cookie](cross-site-iframe-session-cookie.md) — session cookies must be SameSite=None;Secure;Partitioned or the preview iframe drops them on reload (looks logged out).
