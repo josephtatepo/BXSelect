@@ -15,6 +15,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { InstallPWA } from "./InstallPWA";
+import { ThemeToggle } from "./ThemeToggle";
 import logoUrl from "@/assets/bxselect-logo.png";
 
 export function Navbar() {
@@ -98,10 +99,12 @@ export function Navbar() {
         <div className="ml-auto hidden items-center space-x-6 md:flex">
           {links}
           <InstallPWA />
+          <ThemeToggle />
         </div>
 
         {/* Mobile nav */}
-        <div className="ml-auto md:hidden">
+        <div className="ml-auto flex items-center gap-1 md:hidden">
+          <ThemeToggle />
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger
               className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"

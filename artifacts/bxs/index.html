@@ -26,6 +26,19 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Apply the saved theme before paint to avoid a flash. Dark is the
+      // default; only opt into light when the user previously chose it.
+      (function () {
+        try {
+          if (localStorage.getItem("bxs-theme") === "light") {
+            document.documentElement.classList.add("light");
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute("content", "#ffffff");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
