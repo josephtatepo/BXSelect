@@ -45,10 +45,13 @@ export const sessionMiddleware = session({
     pool,
   }),
   secret,
-  resave: false,
+  // resave must be true for rolling sessions so the refreshed expiry is
+  // persisted to the store on every request.
+  resave: true,
   saveUninitialized: false,
-  // Fixed 7-day session: do NOT refresh expiry on each request.
-  rolling: false,
+  // Rolling 7-day session: refresh the expiry on each request so active
+  // users stay logged in. Idle users still expire 7 days after last activity.
+  rolling: true,
   cookie: {
     httpOnly: true,
     sameSite: "lax",
