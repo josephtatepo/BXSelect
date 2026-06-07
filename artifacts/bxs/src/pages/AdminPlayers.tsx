@@ -354,7 +354,7 @@ function MediaDialog({ player }: { player: AdminPlayer }) {
 type CoreForm = {
   alias: string; position: string; ageGroup: string;
   heightCm: string; weightKg: string; wingspanCm: string; verticalLeapCm: string;
-  graduationYear: string; location: string; bio: string;
+  graduationYear: string; location: string; bio: string; avatarUrl: string;
 };
 
 function CoreFields({ form, setForm }: { form: CoreForm; setForm: (f: CoreForm) => void }) {
@@ -404,6 +404,13 @@ function CoreFields({ form, setForm }: { form: CoreForm; setForm: (f: CoreForm) 
         <Input value={form.location} onChange={e => u("location", e.target.value)} className="bg-background" />
       </div>
       <div className="space-y-2 col-span-2">
+        <Label className="text-xs uppercase tracking-widest text-muted-foreground">Photo URL</Label>
+        <Input value={form.avatarUrl} onChange={e => u("avatarUrl", e.target.value)} className="bg-background" placeholder="https://… (leave blank for initials)" />
+        {form.avatarUrl.trim() && (
+          <img src={form.avatarUrl} alt="Preview" className="mt-2 h-24 w-24 rounded-md object-cover border border-border" />
+        )}
+      </div>
+      <div className="space-y-2 col-span-2">
         <Label className="text-xs uppercase tracking-widest text-muted-foreground">Bio *</Label>
         <Textarea value={form.bio} onChange={e => u("bio", e.target.value)} rows={3} className="bg-background resize-none" />
       </div>
@@ -413,7 +420,7 @@ function CoreFields({ form, setForm }: { form: CoreForm; setForm: (f: CoreForm) 
 
 const emptyForm: CoreForm = {
   alias: "", position: "", ageGroup: "", heightCm: "", weightKg: "",
-  wingspanCm: "", verticalLeapCm: "", graduationYear: "", location: "", bio: "",
+  wingspanCm: "", verticalLeapCm: "", graduationYear: "", location: "", bio: "", avatarUrl: "",
 };
 
 function coreValid(f: CoreForm) {
@@ -437,6 +444,7 @@ function CreatePlayerDialog() {
         wingspanCm: Number(form.wingspanCm), verticalLeapCm: Number(form.verticalLeapCm),
         graduationYear: Number(form.graduationYear), bio: form.bio.trim(),
         location: form.location.trim() || undefined,
+        avatarUrl: form.avatarUrl.trim() || undefined,
       },
     }, {
       onSuccess: () => {
@@ -483,6 +491,7 @@ function EditPlayerDialog({ player }: { player: AdminPlayer }) {
     heightCm: String(player.heightCm), weightKg: String(player.weightKg),
     wingspanCm: String(player.wingspanCm), verticalLeapCm: String(player.verticalLeapCm),
     graduationYear: String(player.graduationYear), location: player.location ?? "", bio: player.bio,
+    avatarUrl: player.avatarUrl ?? "",
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -495,6 +504,7 @@ function EditPlayerDialog({ player }: { player: AdminPlayer }) {
         wingspanCm: Number(form.wingspanCm), verticalLeapCm: Number(form.verticalLeapCm),
         graduationYear: Number(form.graduationYear), bio: form.bio.trim(),
         location: form.location.trim() || null,
+        avatarUrl: form.avatarUrl.trim() || null,
       },
     }, {
       onSuccess: () => {

@@ -48,6 +48,7 @@ export default function PlayerSubmit() {
     graduationYear: "",
     location: "",
     bio: "",
+    avatarUrl: "",
   });
   const [media, setMedia] = useState<MediaRow[]>([]);
 
@@ -82,6 +83,7 @@ export default function PlayerSubmit() {
           graduationYear: Number(form.graduationYear),
           bio: form.bio.trim(),
           location: form.location.trim() || undefined,
+          avatarUrl: form.avatarUrl.trim() || undefined,
           media: cleanMedia.length ? cleanMedia : undefined,
         },
       },
@@ -168,6 +170,13 @@ export default function PlayerSubmit() {
             <div className="space-y-2">
               <Label className="text-xs uppercase tracking-widest text-muted-foreground">Location</Label>
               <Input value={form.location} onChange={e => update("location", e.target.value)} className="bg-background" placeholder="City, State" />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label className="text-xs uppercase tracking-widest text-muted-foreground">Photo URL</Label>
+              <Input value={form.avatarUrl} onChange={e => update("avatarUrl", e.target.value)} className="bg-background" placeholder="https://… (leave blank for initials)" />
+              {form.avatarUrl.trim() && (
+                <img src={form.avatarUrl} alt="Preview" className="mt-2 h-24 w-24 rounded-md object-cover border border-border" />
+              )}
             </div>
           </CardContent>
         </Card>
