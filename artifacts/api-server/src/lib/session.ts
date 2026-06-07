@@ -13,7 +13,6 @@ if (!secret) {
   throw new Error("SESSION_SECRET environment variable is required.");
 }
 
-const isProd = process.env.NODE_ENV === "production";
 const PgStore = connectPgSimple(session);
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -54,8 +53,20 @@ export const sessionMiddleware = session({
   rolling: true,
   cookie: {
     httpOnly: true,
-    sameSite: "lax",
-    secure: isProd,
+    // Cross-site cookie. The app is served inside Replit's cross-origin
+    // preview iframe (and may be embedded elsewhere), where a SameSite=Lax
+    // cookie is NOT sent on reload/return — so the user appears logged out
+    // even though their session is still valid in the store. SameSite=None
+    // lets the session cookie travel in embedded/cross-site contexts.
+    sameSite: "none",
+    // SameSite=None requires Secure. This is always satisfied: the Replit
+    // proxy terminates HTTPS in both dev preview and production, and
+    // `trust proxy` (set in app.ts) lets express-session see the secure
+    // connection via X-Forwarded-Proto.
+    secure: true,
+    // Partitioned (CHIPS) so the cookie survives Chrome's third-party-cookie
+    // blocking while the app runs embedded in the preview iframe.
+    partitioned: true,
     maxAge: SEVEN_DAYS_MS,
     path: "/",
   },

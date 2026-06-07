@@ -4,3 +4,4 @@
 - [API server auth tests](api-server-auth-tests.md) — integration-test gated Express routes via `buildTestApp()` (header-injected session over real router+DB); reuse it for new route tests.
 - [Public upload pipeline security](public-upload-pipeline.md) — publicly-served uploads need server-side type/size enforcement + `nosniff`; client checks are bypassable.
 - [Preview auth verification](preview-auth-verification.md) — to screenshot gated pages, mint a magic-link token in Postgres and drive the screenshot browser to `/api/auth/callback?token=…` to set the session cookie.
+- [Cross-site iframe session cookie](cross-site-iframe-session-cookie.md) — session cookies must be SameSite=None;Secure;Partitioned or the preview iframe drops them on reload (looks logged out).
