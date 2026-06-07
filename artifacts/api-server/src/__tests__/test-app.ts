@@ -20,8 +20,19 @@ export function buildTestApp(): Express {
 
   app.use((req: Request, _res: Response, next: NextFunction) => {
     const header = req.header("x-test-user-id");
-    const session = header ? { userId: Number(header) } : {};
-    (req as unknown as { session: { userId?: number } }).session = session;
+    const session: {
+      userId?: number;
+      save: (cb?: (err?: unknown) => void) => void;
+      destroy: (cb?: (err?: unknown) => void) => void;
+    } = {
+      ...(header ? { userId: Number(header) } : {}),
+      save: (cb) => cb?.(),
+      destroy: (cb) => {
+        delete session.userId;
+        cb?.();
+      },
+    };
+    (req as unknown as { session: typeof session }).session = session;
     next();
   });
 

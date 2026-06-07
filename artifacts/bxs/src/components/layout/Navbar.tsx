@@ -14,6 +14,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { InstallPWA } from "./InstallPWA";
 import logoUrl from "@/assets/bxselect-logo.png";
 
 export function Navbar() {
@@ -90,7 +91,10 @@ export function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <div className="ml-auto hidden items-center space-x-6 md:flex">{links}</div>
+        <div className="ml-auto hidden items-center space-x-6 md:flex">
+          {links}
+          <InstallPWA />
+        </div>
 
         {/* Mobile nav */}
         <div className="ml-auto md:hidden">
@@ -149,6 +153,9 @@ export function Navbar() {
                     Sign In
                   </Link>
                 )}
+                <div className="pt-4">
+                  <InstallPWA />
+                </div>
               </nav>
             </SheetContent>
           </Sheet>

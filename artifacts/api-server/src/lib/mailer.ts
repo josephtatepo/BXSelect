@@ -85,7 +85,8 @@ async function getResendCreds(): Promise<ResendCreds | null> {
   return { apiKey, from };
 }
 
-function renderHtml(url: string): string {
+function renderHtml(url: string, code: string): string {
+  const spacedCode = code.split("").join("&nbsp;&nbsp;");
   return `
   <div style="background:#0a0a0b;padding:40px 0;font-family:Helvetica,Arial,sans-serif;color:#e7e7ea;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -94,9 +95,12 @@ function renderHtml(url: string): string {
           <tr><td style="height:4px;background:linear-gradient(90deg,#ff5a1f55,#ff5a1f,#ff5a1f55);"></td></tr>
           <tr><td style="padding:40px;">
             <h1 style="margin:0 0 8px;font-size:24px;letter-spacing:-0.02em;text-transform:uppercase;color:#ffffff;">BXSelect</h1>
-            <p style="margin:0 0 28px;font-size:15px;line-height:1.6;color:#a1a1aa;">Tap the button below to sign in. This link expires in 15 minutes and can only be used once.</p>
+            <p style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#a1a1aa;">Enter this code in the sign-in screen to finish logging in:</p>
+            <div style="margin:0 0 8px;padding:18px 0;background:#0a0a0b;border:1px solid #26262b;border-radius:12px;text-align:center;font-size:32px;font-weight:700;letter-spacing:0.12em;color:#ff5a1f;font-family:'Courier New',monospace;">${spacedCode}</div>
+            <p style="margin:0 0 28px;font-size:12px;line-height:1.6;color:#71717a;">This code expires in 15 minutes and can only be used once.</p>
+            <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#a1a1aa;">Or tap to sign in on this device:</p>
             <a href="${url}" style="display:inline-block;background:#ff5a1f;color:#0a0a0b;text-decoration:none;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;font-size:14px;padding:14px 28px;border-radius:10px;">Sign in to BXSelect</a>
-            <p style="margin:28px 0 0;font-size:12px;line-height:1.6;color:#71717a;word-break:break-all;">Or paste this link into your browser:<br/>${url}</p>
+            <p style="margin:28px 0 0;font-size:12px;line-height:1.6;color:#71717a;word-break:break-all;">Link not working? Paste it into your browser:<br/>${url}</p>
           </td></tr>
         </table>
         <p style="margin:24px 0 0;font-size:11px;color:#52525b;">If you didn't request this, you can safely ignore this email.</p>
@@ -105,7 +109,11 @@ function renderHtml(url: string): string {
   </div>`;
 }
 
-export async function sendMagicLink(to: string, url: string): Promise<void> {
+export async function sendMagicLink(
+  to: string,
+  url: string,
+  code: string,
+): Promise<void> {
   const creds = await getResendCreds();
 
   if (!creds) {
@@ -116,7 +124,11 @@ export async function sendMagicLink(to: string, url: string): Promise<void> {
       const dir = path.resolve(process.cwd(), ".local/outbox");
       await mkdir(dir, { recursive: true });
       const file = path.join(dir, `magic-link-${Date.now()}.html`);
-      await writeFile(file, `<!-- ${url} -->\n${renderHtml(url)}`, "utf8");
+      await writeFile(
+        file,
+        `<!-- ${url} -->\n<!-- code: ${code} -->\n${renderHtml(url, code)}`,
+        "utf8",
+      );
       logger.warn(
         { to, file },
         "Email provider not configured — wrote magic link to dev outbox (development only)",
@@ -135,9 +147,9 @@ export async function sendMagicLink(to: string, url: string): Promise<void> {
     body: JSON.stringify({
       from: creds.from,
       to: [to],
-      subject: "Your BXSelect login link",
-      html: renderHtml(url),
-      text: `Sign in to BXSelect: ${url}\n\nThis link expires in 15 minutes and can only be used once. If you didn't request this, ignore this email.`,
+      subject: "Your BXSelect login code",
+      html: renderHtml(url, code),
+      text: `Your BXSelect login code is: ${code}\n\nEnter it on the sign-in screen to finish logging in. Or sign in on this device: ${url}\n\nThis code expires in 15 minutes and can only be used once. If you didn't request this, ignore this email.`,
     }),
   });
 

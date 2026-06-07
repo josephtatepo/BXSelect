@@ -159,6 +159,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /auth/verify-code:
+    post:
+      operationId: verifyLoginCode
+      tags: [auth]
+      summary: Complete passwordless login with the emailed 6-digit code
+      description: >
+        Lets the user finish signing in directly in the browser where they
+        started, without clicking the email link (which some email apps open in
+        an isolated in-app browser). Returns a generic error on any failure to
+        prevent account enumeration and code probing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyCodeInput"
+      responses:
+        "200":
+          description: The authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Invalid or expired code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many attempts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
   /auth/me:
     get:
       operationId: getCurrentUser
@@ -1288,6 +1324,19 @@ components:
           type: string
           format: email
           minLength: 3
+
+    VerifyCodeInput:
+      type: object
+      required: [email, code]
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 3
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+          description: The 6-digit code from the login email
 
     MemberRole:
       type: string

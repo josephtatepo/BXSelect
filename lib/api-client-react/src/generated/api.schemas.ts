@@ -48,6 +48,16 @@ export interface RequestLinkInput {
   email: string;
 }
 
+export interface VerifyCodeInput {
+  /** @minLength 3 */
+  email: string;
+  /**
+     * The 6-digit code from the login email
+     * @pattern ^[0-9]{6}$
+     */
+  code: string;
+}
+
 /**
  * Member tier controlling non-admin access
  */

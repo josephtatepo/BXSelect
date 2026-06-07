@@ -49,7 +49,8 @@ import type {
   UpdateMyRoleInput,
   UpdatePlayerStatusInput,
   UploadUrlRequest,
-  UploadUrlResponse
+  UploadUrlResponse,
+  VerifyCodeInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -368,6 +369,79 @@ export const useRequestLoginLink = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getRequestLoginLinkMutationOptions(options));
+    }
+
+export const getVerifyLoginCodeUrl = () => {
+
+
+
+
+  return `/api/auth/verify-code`
+}
+
+/**
+ * Lets the user finish signing in directly in the browser where they started, without clicking the email link (which some email apps open in an isolated in-app browser). Returns a generic error on any failure to prevent account enumeration and code probing.
+
+ * @summary Complete passwordless login with the emailed 6-digit code
+ */
+export const verifyLoginCode = async (verifyCodeInput: VerifyCodeInput, options?: RequestInit): Promise<AuthUser> => {
+
+  return customFetch<AuthUser>(getVerifyLoginCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      verifyCodeInput,)
+  }
+);}
+
+
+
+
+export const getVerifyLoginCodeMutationOptions = <TError = ErrorType<ErrorResponse | MessageResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyLoginCode>>, TError,{data: BodyType<VerifyCodeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyLoginCode>>, TError,{data: BodyType<VerifyCodeInput>}, TContext> => {
+
+const mutationKey = ['verifyLoginCode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyLoginCode>>, {data: BodyType<VerifyCodeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyLoginCode(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyLoginCodeMutationResult = NonNullable<Awaited<ReturnType<typeof verifyLoginCode>>>
+    export type VerifyLoginCodeMutationBody = BodyType<VerifyCodeInput>
+    export type VerifyLoginCodeMutationError = ErrorType<ErrorResponse | MessageResponse>
+
+    /**
+ * @summary Complete passwordless login with the emailed 6-digit code
+ */
+export const useVerifyLoginCode = <TError = ErrorType<ErrorResponse | MessageResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyLoginCode>>, TError,{data: BodyType<VerifyCodeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyLoginCode>>,
+        TError,
+        {data: BodyType<VerifyCodeInput>},
+        TContext
+      > => {
+      return useMutation(getVerifyLoginCodeMutationOptions(options));
     }
 
 export const getGetCurrentUserUrl = () => {

@@ -81,6 +81,31 @@ export const RequestLoginLinkResponse = zod.object({
 
 
 /**
+ * Lets the user finish signing in directly in the browser where they started, without clicking the email link (which some email apps open in an isolated in-app browser). Returns a generic error on any failure to prevent account enumeration and code probing.
+
+ * @summary Complete passwordless login with the emailed 6-digit code
+ */
+export const verifyLoginCodeBodyEmailMin = 3;
+
+export const verifyLoginCodeBodyCodeRegExp = new RegExp('^[0-9]{6}$');
+
+
+export const VerifyLoginCodeBody = zod.object({
+  "email": zod.string().email().min(verifyLoginCodeBodyEmailMin),
+  "code": zod.string().regex(verifyLoginCodeBodyCodeRegExp).describe('The 6-digit code from the login email')
+})
+
+export const VerifyLoginCodeResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "isAdmin": zod.boolean().describe('True if the user has admin access (stored flag or super admin)'),
+  "isSuperAdmin": zod.boolean().describe('True only for the fixed super admin account'),
+  "role": zod.enum(['parent', 'coach', 'trainer', 'agent']).describe('Member tier controlling non-admin access'),
+  "isScout": zod.boolean().describe('True when the member may browse full prospect scouting intel (coach\/trainer\/agent tiers, or any admin)\n')
+})
+
+
+/**
  * @summary Get the currently authenticated user
  */
 export const GetCurrentUserResponse = zod.object({
