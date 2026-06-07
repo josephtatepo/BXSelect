@@ -121,64 +121,109 @@ export default function AdminTournamentDetail() {
               <AddPlayerDialog tournamentId={id} variant="default" />
             </div>
           ) : (
-            <Table>
-              <TableHeader className="bg-muted/50">
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[80px] text-center font-display uppercase tracking-widest text-xs">#</TableHead>
-                  <TableHead className="font-display uppercase tracking-widest text-xs">Player Alias</TableHead>
-                  <TableHead className="w-[100px] font-display uppercase tracking-widest text-xs">Pos</TableHead>
-                  <TableHead className="w-[120px] font-display uppercase tracking-widest text-xs">Sizes (J/S)</TableHead>
-                  <TableHead className="w-[120px] font-display uppercase tracking-widest text-xs">Status</TableHead>
-                  <TableHead className="w-[80px] text-right"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              {/* Mobile: stacked cards */}
+              <div className="divide-y divide-border md:hidden">
                 {roster?.map((entry) => (
-                  <TableRow key={entry.id} className="hover:bg-muted/50 transition-colors">
-                    <TableCell className="text-center font-mono font-bold text-muted-foreground">
+                  <div key={entry.id} className="flex items-center gap-3 p-4">
+                    <span className="w-6 shrink-0 text-center font-mono font-bold text-muted-foreground">
                       {entry.jerseyNumber || '-'}
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-md overflow-hidden bg-background border border-border">
-                          {entry.playerAvatarUrl ? (
-                            <img src={entry.playerAvatarUrl} alt={entry.playerAlias} className="h-full w-full object-cover" />
-                          ) : (
-                            <div className="h-full w-full flex items-center justify-center bg-primary/20 text-primary text-xs font-bold font-display uppercase">
-                              {entry.playerAlias.substring(0, 2)}
-                            </div>
-                          )}
+                    </span>
+                    <div className="h-10 w-10 shrink-0 rounded-md overflow-hidden bg-background border border-border">
+                      {entry.playerAvatarUrl ? (
+                        <img src={entry.playerAvatarUrl} alt={entry.playerAlias} className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="h-full w-full flex items-center justify-center bg-primary/20 text-primary text-xs font-bold font-display uppercase">
+                          {entry.playerAlias.substring(0, 2)}
                         </div>
-                        <Link href={`/players/${entry.playerId}`} className="hover:text-primary transition-colors hover:underline underline-offset-4">
-                          {entry.playerAlias}
-                        </Link>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/players/${entry.playerId}`} className="font-medium hover:text-primary transition-colors hover:underline underline-offset-4">
+                        {entry.playerAlias}
+                      </Link>
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <Badge variant="secondary" className="font-mono text-[10px]">{entry.playerPosition}</Badge>
+                        <span className="font-mono text-xs text-muted-foreground">J/S {entry.jerseySize || '-'}/{entry.shortSize || '-'}</span>
+                        <Badge variant="outline" className={`uppercase text-[10px] ${
+                          entry.status === 'confirmed' ? 'text-green-500 border-green-500/30' :
+                          entry.status === 'declined' ? 'text-destructive border-destructive/30' :
+                          'text-amber-500 border-amber-500/30'
+                        }`}>
+                          {entry.status}
+                        </Badge>
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary" className="font-mono text-[10px]">{entry.playerPosition}</Badge>
-                    </TableCell>
-                    <TableCell className="font-mono text-sm text-muted-foreground">
-                      {entry.jerseySize || '-'}/{entry.shortSize || '-'}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={`uppercase text-[10px] ${
-                        entry.status === 'confirmed' ? 'text-green-500 border-green-500/30' : 
-                        entry.status === 'declined' ? 'text-destructive border-destructive/30' : 
-                        'text-amber-500 border-amber-500/30'
-                      }`}>
-                        {entry.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => handleRemove(entry.id)}>
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Remove</span>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => handleRemove(entry.id)}>
+                      <Trash2 className="h-4 w-4" />
+                      <span className="sr-only">Remove</span>
+                    </Button>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+
+              {/* Desktop: table */}
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader className="bg-muted/50">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="w-[80px] text-center font-display uppercase tracking-widest text-xs">#</TableHead>
+                      <TableHead className="font-display uppercase tracking-widest text-xs">Player Alias</TableHead>
+                      <TableHead className="w-[100px] font-display uppercase tracking-widest text-xs">Pos</TableHead>
+                      <TableHead className="w-[120px] font-display uppercase tracking-widest text-xs">Sizes (J/S)</TableHead>
+                      <TableHead className="w-[120px] font-display uppercase tracking-widest text-xs">Status</TableHead>
+                      <TableHead className="w-[80px] text-right"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {roster?.map((entry) => (
+                      <TableRow key={entry.id} className="hover:bg-muted/50 transition-colors">
+                        <TableCell className="text-center font-mono font-bold text-muted-foreground">
+                          {entry.jerseyNumber || '-'}
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-3">
+                            <div className="h-8 w-8 rounded-md overflow-hidden bg-background border border-border">
+                              {entry.playerAvatarUrl ? (
+                                <img src={entry.playerAvatarUrl} alt={entry.playerAlias} className="h-full w-full object-cover" />
+                              ) : (
+                                <div className="h-full w-full flex items-center justify-center bg-primary/20 text-primary text-xs font-bold font-display uppercase">
+                                  {entry.playerAlias.substring(0, 2)}
+                                </div>
+                              )}
+                            </div>
+                            <Link href={`/players/${entry.playerId}`} className="hover:text-primary transition-colors hover:underline underline-offset-4">
+                              {entry.playerAlias}
+                            </Link>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className="font-mono text-[10px]">{entry.playerPosition}</Badge>
+                        </TableCell>
+                        <TableCell className="font-mono text-sm text-muted-foreground">
+                          {entry.jerseySize || '-'}/{entry.shortSize || '-'}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={`uppercase text-[10px] ${
+                            entry.status === 'confirmed' ? 'text-green-500 border-green-500/30' :
+                            entry.status === 'declined' ? 'text-destructive border-destructive/30' :
+                            'text-amber-500 border-amber-500/30'
+                          }`}>
+                            {entry.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => handleRemove(entry.id)}>
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Remove</span>
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

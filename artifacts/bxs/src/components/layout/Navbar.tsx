@@ -1,22 +1,32 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ShieldCheck, Users, LogIn, LogOut, LayoutDashboard } from "lucide-react";
+import { ShieldCheck, Users, LogIn, LogOut, LayoutDashboard, Home, Menu } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetCurrentUser,
   useLogout,
   getGetCurrentUserQueryKey,
 } from "@workspace/api-client-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import logoUrl from "@/assets/bxselect-logo.png";
 
 export function Navbar() {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
+  const [menuOpen, setMenuOpen] = useState(false);
   const { data: user } = useGetCurrentUser({
     query: { retry: false, queryKey: getGetCurrentUserQueryKey() },
   });
   const logout = useLogout();
 
   const handleLogout = () => {
+    setMenuOpen(false);
     logout.mutate(undefined, {
       onSettled: () => {
         queryClient.removeQueries({ queryKey: getGetCurrentUserQueryKey() });
@@ -27,6 +37,50 @@ export function Navbar() {
 
   const linkClass =
     "text-sm font-medium text-muted-foreground transition-colors hover:text-foreground flex items-center gap-2";
+  const mobileLinkClass =
+    "text-base font-medium text-foreground/90 transition-colors hover:text-primary flex items-center gap-3 py-3 border-b border-border/40";
+
+  const links = (
+    <>
+      <Link href="/" className={linkClass}>
+        Home
+      </Link>
+      <Link href="/roster" className={linkClass}>
+        <Users className="h-4 w-4" />
+        Roster
+      </Link>
+
+      {user?.isAdmin && (
+        <Link href="/admin" className={linkClass}>
+          <ShieldCheck className="h-4 w-4" />
+          Admin
+        </Link>
+      )}
+
+      {user ? (
+        <>
+          <Link href="/dashboard" className={linkClass}>
+            <LayoutDashboard className="h-4 w-4" />
+            Dashboard
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={logout.isPending}
+            className={linkClass}
+          >
+            <LogOut className="h-4 w-4" />
+            {logout.isPending ? "Signing out..." : "Sign Out"}
+          </button>
+        </>
+      ) : (
+        <Link href="/login" className={linkClass}>
+          <LogIn className="h-4 w-4" />
+          Sign In
+        </Link>
+      )}
+    </>
+  );
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -34,44 +88,70 @@ export function Navbar() {
         <Link href="/" className="flex items-center transition-opacity hover:opacity-80" aria-label="BXSelect home">
           <img src={logoUrl} alt="BXSelect" className="h-9 w-auto" />
         </Link>
-        <div className="ml-auto flex items-center space-x-6">
-          <Link href="/" className={linkClass}>
-            Home
-          </Link>
-          <Link href="/roster" className={linkClass}>
-            <Users className="h-4 w-4" />
-            Roster
-          </Link>
 
-          {user?.isAdmin && (
-            <Link href="/admin" className={linkClass}>
-              <ShieldCheck className="h-4 w-4" />
-              Admin
-            </Link>
-          )}
+        {/* Desktop nav */}
+        <div className="ml-auto hidden items-center space-x-6 md:flex">{links}</div>
 
-          {user ? (
-            <>
-              <Link href="/dashboard" className={linkClass}>
-                <LayoutDashboard className="h-4 w-4" />
-                Dashboard
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={logout.isPending}
-                className={linkClass}
+        {/* Mobile nav */}
+        <div className="ml-auto md:hidden">
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger
+              className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              aria-label="Open menu"
+            >
+              <Menu className="h-6 w-6" />
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[80vw] max-w-xs bg-background">
+              <SheetHeader>
+                <SheetTitle className="font-display uppercase tracking-tight text-xl text-left">
+                  Menu
+                </SheetTitle>
+              </SheetHeader>
+              <nav
+                className="mt-4 flex flex-col"
+                onClick={() => setMenuOpen(false)}
               >
-                <LogOut className="h-4 w-4" />
-                {logout.isPending ? "Signing out..." : "Sign Out"}
-              </button>
-            </>
-          ) : (
-            <Link href="/login" className={linkClass}>
-              <LogIn className="h-4 w-4" />
-              Sign In
-            </Link>
-          )}
+                <Link href="/" className={mobileLinkClass}>
+                  <Home className="h-5 w-5" />
+                  Home
+                </Link>
+                <Link href="/roster" className={mobileLinkClass}>
+                  <Users className="h-5 w-5" />
+                  Roster
+                </Link>
+
+                {user?.isAdmin && (
+                  <Link href="/admin" className={mobileLinkClass}>
+                    <ShieldCheck className="h-5 w-5" />
+                    Admin
+                  </Link>
+                )}
+
+                {user ? (
+                  <>
+                    <Link href="/dashboard" className={mobileLinkClass}>
+                      <LayoutDashboard className="h-5 w-5" />
+                      Dashboard
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      disabled={logout.isPending}
+                      className={`${mobileLinkClass} text-left`}
+                    >
+                      <LogOut className="h-5 w-5" />
+                      {logout.isPending ? "Signing out..." : "Sign Out"}
+                    </button>
+                  </>
+                ) : (
+                  <Link href="/login" className={mobileLinkClass}>
+                    <LogIn className="h-5 w-5" />
+                    Sign In
+                  </Link>
+                )}
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </nav>

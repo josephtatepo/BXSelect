@@ -3,6 +3,7 @@ import {
   useUpdateAdminUser,
   getListAdminUsersQueryKey,
   MemberRole,
+  type AdminUser,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,6 +66,66 @@ export default function AdminUsers() {
     );
   };
 
+  const accessBadge = (user: AdminUser) =>
+    user.isSuperAdmin ? (
+      <Badge variant="outline" className="uppercase text-[10px] text-primary border-primary/30 gap-1">
+        <Crown className="h-3 w-3" /> Super Admin
+      </Badge>
+    ) : user.isAdmin ? (
+      <Badge variant="outline" className="uppercase text-[10px] text-green-500 border-green-500/30">
+        Admin
+      </Badge>
+    ) : (
+      <Badge variant="secondary" className="uppercase text-[10px]">Member</Badge>
+    );
+
+  const tierControl = (user: AdminUser) =>
+    user.isAdmin ? (
+      <span className="text-xs text-muted-foreground">—</span>
+    ) : (
+      <Select
+        value={user.role}
+        onValueChange={(v) => handleRoleChange(user.id, v as MemberRole)}
+        disabled={updateUser.isPending}
+      >
+        <SelectTrigger className="h-8 w-[150px] text-xs">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {(Object.keys(ROLE_LABELS) as MemberRole[]).map((r) => (
+            <SelectItem key={r} value={r}>
+              {ROLE_LABELS[r]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+
+  const actionControl = (user: AdminUser) =>
+    user.isSuperAdmin ? (
+      <span className="text-xs text-muted-foreground uppercase tracking-widest">Locked</span>
+    ) : user.isAdmin ? (
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={updateUser.isPending}
+        onClick={() => handleToggle(user.id, false)}
+        className="font-display uppercase tracking-widest text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+      >
+        <ShieldMinus className="mr-2 h-4 w-4" /> Revoke
+      </Button>
+    ) : (
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={updateUser.isPending}
+        onClick={() => handleToggle(user.id, true)}
+        className="font-display uppercase tracking-widest text-xs"
+      >
+        <ShieldPlus className="mr-2 h-4 w-4" /> Make Admin
+      </Button>
+    );
+
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="space-y-2">
@@ -91,83 +152,47 @@ export default function AdminUsers() {
           ) : users.length === 0 ? (
             <div className="text-center py-16 text-muted-foreground">No users found.</div>
           ) : (
-            <Table>
-              <TableHeader className="bg-muted/50">
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="font-display uppercase tracking-widest text-xs">Email</TableHead>
-                  <TableHead className="w-[160px] font-display uppercase tracking-widest text-xs">Access</TableHead>
-                  <TableHead className="w-[180px] font-display uppercase tracking-widest text-xs">Member Tier</TableHead>
-                  <TableHead className="w-[180px] text-right font-display uppercase tracking-widest text-xs">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              {/* Mobile: stacked cards */}
+              <div className="divide-y divide-border md:hidden">
                 {users.map((user) => (
-                  <TableRow key={user.id} className="hover:bg-muted/50 transition-colors">
-                    <TableCell className="font-medium">{user.email}</TableCell>
-                    <TableCell>
-                      {user.isSuperAdmin ? (
-                        <Badge variant="outline" className="uppercase text-[10px] text-primary border-primary/30 gap-1">
-                          <Crown className="h-3 w-3" /> Super Admin
-                        </Badge>
-                      ) : user.isAdmin ? (
-                        <Badge variant="outline" className="uppercase text-[10px] text-green-500 border-green-500/30">
-                          Admin
-                        </Badge>
-                      ) : (
-                        <Badge variant="secondary" className="uppercase text-[10px]">Member</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {user.isAdmin ? (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      ) : (
-                        <Select
-                          value={user.role}
-                          onValueChange={(v) => handleRoleChange(user.id, v as MemberRole)}
-                          disabled={updateUser.isPending}
-                        >
-                          <SelectTrigger className="h-8 w-[150px] text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {(Object.keys(ROLE_LABELS) as MemberRole[]).map((r) => (
-                              <SelectItem key={r} value={r}>
-                                {ROLE_LABELS[r]}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {user.isSuperAdmin ? (
-                        <span className="text-xs text-muted-foreground uppercase tracking-widest">Locked</span>
-                      ) : user.isAdmin ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={updateUser.isPending}
-                          onClick={() => handleToggle(user.id, false)}
-                          className="font-display uppercase tracking-widest text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
-                        >
-                          <ShieldMinus className="mr-2 h-4 w-4" /> Revoke
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={updateUser.isPending}
-                          onClick={() => handleToggle(user.id, true)}
-                          className="font-display uppercase tracking-widest text-xs"
-                        >
-                          <ShieldPlus className="mr-2 h-4 w-4" /> Make Admin
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
+                  <div key={user.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="font-medium text-sm break-all">{user.email}</span>
+                      <div className="shrink-0">{accessBadge(user)}</div>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      {tierControl(user)}
+                      {actionControl(user)}
+                    </div>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+
+              {/* Desktop: table */}
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader className="bg-muted/50">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="font-display uppercase tracking-widest text-xs">Email</TableHead>
+                      <TableHead className="w-[160px] font-display uppercase tracking-widest text-xs">Access</TableHead>
+                      <TableHead className="w-[180px] font-display uppercase tracking-widest text-xs">Member Tier</TableHead>
+                      <TableHead className="w-[180px] text-right font-display uppercase tracking-widest text-xs">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {users.map((user) => (
+                      <TableRow key={user.id} className="hover:bg-muted/50 transition-colors">
+                        <TableCell className="font-medium">{user.email}</TableCell>
+                        <TableCell>{accessBadge(user)}</TableCell>
+                        <TableCell>{tierControl(user)}</TableCell>
+                        <TableCell className="text-right">{actionControl(user)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

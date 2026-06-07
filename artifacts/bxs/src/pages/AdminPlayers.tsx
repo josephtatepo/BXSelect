@@ -252,12 +252,12 @@ function MetricsDialog({ player }: { player: AdminPlayer }) {
             </div>
           ))}
         </div>
-        <DialogFooter className="flex-row items-center justify-between sm:justify-between border-t border-border pt-4">
-          <div className="flex items-center gap-2">
-            <span className="text-xs uppercase tracking-widest text-muted-foreground">Computed OVR</span>
-            <span className="font-display font-black text-3xl text-primary">{ovr}</span>
+        <DialogFooter className="flex-row items-center justify-between gap-3 sm:justify-between border-t border-border pt-4">
+          <div className="flex flex-col leading-none">
+            <span className="text-[10px] uppercase tracking-widest text-muted-foreground whitespace-nowrap">Computed OVR</span>
+            <span className="font-display font-black text-2xl text-primary">{ovr}</span>
           </div>
-          <Button onClick={handleSave} disabled={setMetrics.isPending} className="font-display uppercase tracking-widest">
+          <Button onClick={handleSave} disabled={setMetrics.isPending} className="font-display uppercase tracking-widest shrink-0">
             {setMetrics.isPending ? "Saving..." : "Save Skills"}
           </Button>
         </DialogFooter>
