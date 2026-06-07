@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ShieldCheck, Users, LogIn, LogOut, LayoutDashboard, Home, Menu } from "lucide-react";
+import { ShieldCheck, Users, LogIn, LogOut, LayoutDashboard, Home, Menu, BookOpen } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetCurrentUser,
@@ -49,6 +49,10 @@ export function Navbar() {
       <Link href="/roster" className={linkClass}>
         <Users className="h-4 w-4" />
         Roster
+      </Link>
+      <Link href="/blueprint" className={linkClass}>
+        <BookOpen className="h-4 w-4" />
+        Blueprint
       </Link>
 
       {user?.isAdmin && (
@@ -122,6 +126,10 @@ export function Navbar() {
                 <Link href="/roster" className={mobileLinkClass}>
                   <Users className="h-5 w-5" />
                   Roster
+                </Link>
+                <Link href="/blueprint" className={mobileLinkClass}>
+                  <BookOpen className="h-5 w-5" />
+                  Blueprint
                 </Link>
 
                 {user?.isAdmin && (

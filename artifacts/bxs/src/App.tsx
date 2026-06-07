@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { RequireAdmin } from "@/components/layout/RequireAdmin";
 import Landing from "@/pages/Landing";
+import Blueprint from "@/pages/Blueprint";
 import Roster from "@/pages/Roster";
 import PlayerProfile from "@/pages/PlayerProfile";
 import AdminDashboard from "@/pages/AdminDashboard";
@@ -26,6 +27,7 @@ function Router() {
     <MainLayout>
       <Switch>
         <Route path="/" component={Landing} />
+        <Route path="/blueprint" component={Blueprint} />
         <Route path="/roster" component={Roster} />
         <Route path="/players/new" component={PlayerSubmit} />
         <Route path="/players/:id" component={PlayerProfile} />
