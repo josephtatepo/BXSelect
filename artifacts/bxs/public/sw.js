@@ -7,7 +7,16 @@ self.addEventListener("install", () => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  // Purge any caches left behind by a previous service worker version so a
+  // returning user (including an installed PWA) can never be stuck on a stale
+  // bundle — e.g. an older build that predates the light/dark theme toggle.
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+      await self.clients.claim();
+    })(),
+  );
 });
 
 self.addEventListener("fetch", (event) => {
