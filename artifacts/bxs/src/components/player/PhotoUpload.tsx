@@ -52,7 +52,7 @@ export function PhotoUpload({ value, onChange, alias, label = "Player Photo" }: 
         <img
           src={preview}
           alt="Preview"
-          className="h-20 w-20 rounded-md object-cover border border-border bg-muted shrink-0"
+          className="h-20 w-20 rounded-md object-cover object-top border border-border bg-muted shrink-0"
           onError={e => {
             const fallback = initialsAvatar(alias, 200);
             if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;

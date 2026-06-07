@@ -131,7 +131,7 @@ export default function AdminTournamentDetail() {
                     </span>
                     <div className="h-10 w-10 shrink-0 rounded-md overflow-hidden bg-background border border-border">
                       {entry.playerAvatarUrl ? (
-                        <img src={entry.playerAvatarUrl} alt={entry.playerAlias} className="h-full w-full object-cover" />
+                        <img src={entry.playerAvatarUrl} alt={entry.playerAlias} className="h-full w-full object-cover object-top" />
                       ) : (
                         <div className="h-full w-full flex items-center justify-center bg-primary/20 text-primary text-xs font-bold font-display uppercase">
                           {entry.playerAlias.substring(0, 2)}
@@ -185,7 +185,7 @@ export default function AdminTournamentDetail() {
                           <div className="flex items-center gap-3">
                             <div className="h-8 w-8 rounded-md overflow-hidden bg-background border border-border">
                               {entry.playerAvatarUrl ? (
-                                <img src={entry.playerAvatarUrl} alt={entry.playerAlias} className="h-full w-full object-cover" />
+                                <img src={entry.playerAvatarUrl} alt={entry.playerAlias} className="h-full w-full object-cover object-top" />
                               ) : (
                                 <div className="h-full w-full flex items-center justify-center bg-primary/20 text-primary text-xs font-bold font-display uppercase">
                                   {entry.playerAlias.substring(0, 2)}
@@ -312,7 +312,7 @@ function AddPlayerDialog({ tournamentId, variant = "outline" }: { tournamentId: 
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-md bg-muted overflow-hidden border border-border">
                           {player.avatarUrl ? (
-                            <img src={player.avatarUrl} alt={player.alias} className="h-full w-full object-cover" />
+                            <img src={player.avatarUrl} alt={player.alias} className="h-full w-full object-cover object-top" />
                           ) : (
                             <div className="h-full w-full flex items-center justify-center bg-primary/20 text-primary text-xs font-bold uppercase">
                               {player.alias.substring(0,2)}
@@ -341,7 +341,7 @@ function AddPlayerDialog({ tournamentId, variant = "outline" }: { tournamentId: 
               <div className="flex items-center gap-3">
                 <div className="h-12 w-12 rounded-md bg-muted overflow-hidden border border-border">
                   {selectedPlayer?.avatarUrl ? (
-                    <img src={selectedPlayer.avatarUrl} alt={selectedPlayer.alias} className="h-full w-full object-cover" />
+                    <img src={selectedPlayer.avatarUrl} alt={selectedPlayer.alias} className="h-full w-full object-cover object-top" />
                   ) : (
                     <div className="h-full w-full flex items-center justify-center bg-primary/20 text-primary text-sm font-bold uppercase">
                       {selectedPlayer?.alias?.substring(0,2)}

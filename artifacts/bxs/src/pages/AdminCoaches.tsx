@@ -53,7 +53,7 @@ export default function AdminCoaches() {
                   <CardHeader className="pb-2 flex flex-row items-start gap-4">
                     <div className="h-12 w-12 rounded-full overflow-hidden bg-muted flex-shrink-0 border border-border">
                       {coach.avatarUrl ? (
-                        <img src={coach.avatarUrl} alt={coach.name} className="w-full h-full object-cover" />
+                        <img src={coach.avatarUrl} alt={coach.name} className="w-full h-full object-cover object-top" />
                       ) : (
                         <div className="w-full h-full bg-primary/20 text-primary flex items-center justify-center font-display font-bold text-xl uppercase">
                           {coach.name.charAt(0)}

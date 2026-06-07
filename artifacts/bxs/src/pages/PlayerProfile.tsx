@@ -54,7 +54,7 @@ export default function PlayerProfile() {
             <img 
               src={resolvePlayerPhoto(player.avatarUrl, player.alias, 400)} 
               alt={player.alias}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-top"
               onError={e => {
                 const fallback = initialsAvatar(player.alias, 400);
                 if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;

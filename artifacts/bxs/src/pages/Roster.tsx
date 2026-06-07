@@ -58,7 +58,7 @@ export default function Roster() {
                 <img 
                   src={resolvePlayerPhoto(player.avatarUrl, player.alias, 400)}
                   alt={player.alias}
-                  className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+                  className="object-cover object-top w-full h-full transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
                   onError={e => {
                     const fallback = initialsAvatar(player.alias, 400);

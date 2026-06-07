@@ -279,7 +279,7 @@ export default function Dashboard() {
                       <img
                         src={resolvePlayerPhoto(player.avatarUrl, player.alias, 200)}
                         alt={player.alias}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover object-top"
                         onError={e => {
                           const img = e.currentTarget;
                           const fallback = initialsAvatar(player.alias, 200);
