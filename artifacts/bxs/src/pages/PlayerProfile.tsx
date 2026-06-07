@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MapPin, Calendar, Ruler, TrendingUp } from "lucide-react";
 import SkillMatrix from "@/components/player/SkillMatrix";
 import FilmRoom from "@/components/player/FilmRoom";
+import { resolvePlayerPhoto, initialsAvatar } from "@/lib/photo";
 
 export default function PlayerProfile() {
   const params = useParams();
@@ -51,9 +52,13 @@ export default function PlayerProfile() {
         <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start md:items-center">
           <div className="h-32 w-32 md:h-48 md:w-48 shrink-0 rounded-xl overflow-hidden border-2 border-primary/20 bg-muted">
             <img 
-              src={player.avatarUrl || `https://ui-avatars.com/api/?name=${player.alias}&background=111&color=ff5500&size=400`} 
+              src={resolvePlayerPhoto(player.avatarUrl, player.alias, 400)} 
               alt={player.alias}
               className="h-full w-full object-cover"
+              onError={e => {
+                const fallback = initialsAvatar(player.alias, 400);
+                if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
+              }}
             />
           </div>
           

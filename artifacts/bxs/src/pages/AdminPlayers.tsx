@@ -30,6 +30,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { UserPlus, Pencil, Trash2, Check, X, Activity, Film, Plus, Users } from "lucide-react";
+import { PhotoUpload } from "@/components/player/PhotoUpload";
 
 const POSITIONS = ["Point Guard", "Shooting Guard", "Small Forward", "Power Forward", "Center"];
 const AGE_GROUPS = ["U12", "U13", "U14", "U15", "U16", "U17", "U18", "U21"];
@@ -403,12 +404,8 @@ function CoreFields({ form, setForm }: { form: CoreForm; setForm: (f: CoreForm) 
         <Label className="text-xs uppercase tracking-widest text-muted-foreground">Location</Label>
         <Input value={form.location} onChange={e => u("location", e.target.value)} className="bg-background" />
       </div>
-      <div className="space-y-2 col-span-2">
-        <Label className="text-xs uppercase tracking-widest text-muted-foreground">Photo URL</Label>
-        <Input value={form.avatarUrl} onChange={e => u("avatarUrl", e.target.value)} className="bg-background" placeholder="https://… (leave blank for initials)" />
-        {form.avatarUrl.trim() && (
-          <img src={form.avatarUrl} alt="Preview" className="mt-2 h-24 w-24 rounded-md object-cover border border-border" />
-        )}
+      <div className="col-span-2">
+        <PhotoUpload value={form.avatarUrl} onChange={v => u("avatarUrl", v)} alias={form.alias} />
       </div>
       <div className="space-y-2 col-span-2">
         <Label className="text-xs uppercase tracking-widest text-muted-foreground">Bio *</Label>

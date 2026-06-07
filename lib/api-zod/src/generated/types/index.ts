@@ -35,3 +35,5 @@ export * from './tournamentInput';
 export * from './updateAdminInput';
 export * from './updateMyRoleInput';
 export * from './updatePlayerStatusInput';
+export * from './uploadUrlRequest';
+export * from './uploadUrlResponse';

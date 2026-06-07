@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
+import { resolvePlayerPhoto, initialsAvatar } from "@/lib/photo";
 
 export default function Roster() {
   const { data: players, isLoading, error } = useListPlayers();
@@ -55,10 +56,14 @@ export default function Roster() {
               <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent z-10" />
                 <img 
-                  src={player.avatarUrl || `https://ui-avatars.com/api/?name=${player.alias}&background=111&color=ff5500&size=400`}
+                  src={resolvePlayerPhoto(player.avatarUrl, player.alias, 400)}
                   alt={player.alias}
                   className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
+                  onError={e => {
+                    const fallback = initialsAvatar(player.alias, 400);
+                    if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
+                  }}
                 />
                 <div className="absolute bottom-4 left-4 z-20 flex gap-2">
                   <Badge variant="secondary" className="font-display bg-background/80 backdrop-blur-sm border-white/10 text-white rounded-sm px-2 py-0.5">{player.position}</Badge>

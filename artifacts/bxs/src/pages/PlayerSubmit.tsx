@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { PhotoUpload } from "@/components/player/PhotoUpload";
 import { Plus, Trash2, UserPlus, Film, Info } from "lucide-react";
 
 type MediaRow = { category: string; title: string; url: string };
@@ -171,12 +172,8 @@ export default function PlayerSubmit() {
               <Label className="text-xs uppercase tracking-widest text-muted-foreground">Location</Label>
               <Input value={form.location} onChange={e => update("location", e.target.value)} className="bg-background" placeholder="City, State" />
             </div>
-            <div className="space-y-2 sm:col-span-2">
-              <Label className="text-xs uppercase tracking-widest text-muted-foreground">Photo URL</Label>
-              <Input value={form.avatarUrl} onChange={e => update("avatarUrl", e.target.value)} className="bg-background" placeholder="https://… (leave blank for initials)" />
-              {form.avatarUrl.trim() && (
-                <img src={form.avatarUrl} alt="Preview" className="mt-2 h-24 w-24 rounded-md object-cover border border-border" />
-              )}
+            <div className="sm:col-span-2">
+              <PhotoUpload value={form.avatarUrl} onChange={v => update("avatarUrl", v)} alias={form.alias} />
             </div>
           </CardContent>
         </Card>

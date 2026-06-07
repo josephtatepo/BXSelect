@@ -18,8 +18,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -36,14 +34,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { PhotoUpload } from "@/components/player/PhotoUpload";
+import { resolvePlayerPhoto, initialsAvatar } from "@/lib/photo";
 import { LogOut, LayoutDashboard, UserPlus, ArrowRight, BadgeCheck, ImageIcon } from "lucide-react";
-
-function playerImageSrc(player: AdminPlayer) {
-  return (
-    player.avatarUrl ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(player.alias)}&background=111&color=ff5500&size=200`
-  );
-}
 
 function ChangePhotoDialog({ player }: { player: AdminPlayer }) {
   const [open, setOpen] = useState(false);
@@ -85,22 +78,7 @@ function ChangePhotoDialog({ player }: { player: AdminPlayer }) {
           <DialogTitle className="font-display uppercase tracking-tight text-2xl">Change Photo — {player.alias}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSave} className="space-y-4 pt-2">
-          <div className="flex justify-center">
-            <img
-              src={url.trim() || playerImageSrc(player)}
-              alt="Preview"
-              className="h-32 w-32 rounded-md object-cover border border-border bg-muted"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-xs uppercase tracking-widest text-muted-foreground">Photo URL</Label>
-            <Input
-              value={url}
-              onChange={e => setUrl(e.target.value)}
-              className="bg-background"
-              placeholder="https://… (leave blank for initials)"
-            />
-          </div>
+          <PhotoUpload value={url} onChange={setUrl} alias={player.alias} />
           <DialogFooter>
             <Button type="submit" disabled={updatePlayer.isPending} className="font-display uppercase tracking-widest">
               {updatePlayer.isPending ? "Saving..." : "Save Photo"}
@@ -299,12 +277,12 @@ export default function Dashboard() {
                   <CardHeader className="pb-2 flex flex-row items-start gap-3">
                     <div className="h-12 w-12 shrink-0 rounded-md overflow-hidden bg-muted border border-border">
                       <img
-                        src={playerImageSrc(player)}
+                        src={resolvePlayerPhoto(player.avatarUrl, player.alias, 200)}
                         alt={player.alias}
                         className="h-full w-full object-cover"
                         onError={e => {
                           const img = e.currentTarget;
-                          const fallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(player.alias)}&background=111&color=ff5500&size=200`;
+                          const fallback = initialsAvatar(player.alias, 200);
                           if (img.src !== fallback) img.src = fallback;
                         }}
                       />

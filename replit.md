@@ -37,7 +37,10 @@ Elite youth basketball discovery platform — privacy-first prospect profiles wi
 - `artifacts/api-server/src/lib/session.ts` — express-session + connect-pg-simple store (+ `ensureSessionTable`)
 - `artifacts/api-server/src/lib/mailer.ts` — magic-link email via Resend connector (dev fallback logs link)
 - `artifacts/bxs/src/pages/` — Landing, Roster, PlayerProfile, PlayerSubmit (`/players/new`), Admin* (incl. AdminPlayers), CoachInviteAccept, Login, Dashboard pages
-- `artifacts/bxs/src/components/player/` — SkillMatrix radar + FilmRoom video
+- `artifacts/bxs/src/components/player/` — SkillMatrix radar + FilmRoom video + PhotoUpload (file upload / URL paste / preview / remove)
+- `artifacts/bxs/src/lib/photo.ts` — `resolvePlayerPhoto`/`initialsAvatar` helpers (map stored `/objects/...` paths to `/api/storage/objects/...`, else use URL as-is, else initials fallback)
+- `artifacts/api-server/src/routes/storage.ts` — object-storage routes: `POST /storage/uploads/request-url` (auth-gated, image-type + 8 MB enforced), public `GET /storage/public-objects/*` and `GET /storage/objects/*`
+- `lib/object-storage-web/` — client `useUpload` hook (presigned-URL two-step upload)
 - `artifacts/bxs/src/index.css` — theme tokens (dark-only, electric orange primary)
 
 ## Architecture decisions
@@ -92,6 +95,7 @@ _Populate as you build._
 - API server runs on port 8080, proxied at `/api`. Do not call it directly; use `localhost:80/api/...` in curl tests.
 - **`connect-pg-simple`'s `createTableIfMissing` does NOT work under esbuild bundling** — it reads a bundled `table.sql` via `__dirname` that no longer resolves once the server is bundled, so the session table is silently never created and `req.session.save` fails. We create the `session` table explicitly with idempotent DDL in `ensureSessionTable()` (called at startup before `app.listen`).
 - **Magic-link email needs the Resend connector** in production — `lib/mailer.ts` falls back to writing the link to a local dev outbox file (dev only) when Resend is not connected. Connect Resend via the integrations panel to send real emails.
+- **Public upload pipeline must validate server-side** — player photos are served publicly from a first-party origin path (`/api/storage/objects/*`). The upload-URL endpoint enforces an image-type allowlist (jpeg/png/webp/gif) + 8 MB cap server-side (client checks are advisory only), and download responses set `X-Content-Type-Options: nosniff` so a malicious upload can't be served as active HTML/JS.
 - **Resend sender must be a verified domain** — emails send from `DEFAULT_FROM` (`BXSelect <info@bxselect.com>`, the verified `bxselect.com` domain) in `lib/mailer.ts`. The Resend connector's `from_email` setting is honored ONLY if it's a custom domain; consumer-mailbox values (gmail/yahoo/outlook/etc., e.g. the address typed into the connector wizard) are ignored via `FREE_EMAIL_DOMAINS`, because Resend rejects sending from an unverified/free domain with a 403. To change the sender, verify the domain in Resend first, then update either `DEFAULT_FROM` or the connector's `from_email`.
 
 ## Pointers
