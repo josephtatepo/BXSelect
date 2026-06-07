@@ -52,7 +52,7 @@ export default function Roster() {
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {players?.map((player) => (
           <Link key={player.id} href={`/players/${player.id}`} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl">
-            <Card className="h-full bg-card border border-primary transition-all duration-300 hover:border-primary/70 hover:shadow-[0_0_20px_-5px_hsl(var(--primary)_/_0.3)]">
+            <Card className="h-full bg-card/60 border border-primary transition-all duration-300 hover:border-primary/70 hover:shadow-[0_0_20px_-5px_hsl(var(--primary)_/_0.3)]">
               <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent z-10" />
                 <img 
