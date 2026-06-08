@@ -5,7 +5,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetCurrentUser,
   useLogout,
+  useGetAdminSummary,
   getGetCurrentUserQueryKey,
+  getGetAdminSummaryQueryKey,
 } from "@workspace/api-client-react";
 import {
   Sheet,
@@ -25,7 +27,16 @@ export function Navbar() {
   const { data: user } = useGetCurrentUser({
     query: { retry: false, queryKey: getGetCurrentUserQueryKey() },
   });
+  const { data: summary } = useGetAdminSummary({
+    query: {
+      enabled: !!user?.isAdmin,
+      retry: false,
+      queryKey: getGetAdminSummaryQueryKey(),
+    },
+  });
   const logout = useLogout();
+
+  const pendingCount = summary?.pendingPlayerCount ?? 0;
 
   const handleLogout = () => {
     setMenuOpen(false);
@@ -42,6 +53,18 @@ export function Navbar() {
   const mobileLinkClass =
     "text-base font-medium text-foreground/90 transition-colors hover:text-primary flex items-center gap-3 py-3 border-b border-border/40";
 
+  const AdminLink = ({ mobile = false }: { mobile?: boolean }) => (
+    <Link href="/admin" className={mobile ? mobileLinkClass : linkClass}>
+      <ShieldCheck className={mobile ? "h-5 w-5" : "h-4 w-4"} />
+      Admin
+      {pendingCount > 0 && (
+        <span className="ml-0.5 inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold font-mono leading-none">
+          {pendingCount > 99 ? "99+" : pendingCount}
+        </span>
+      )}
+    </Link>
+  );
+
   const links = (
     <>
       <Link href="/" className={linkClass}>
@@ -56,12 +79,7 @@ export function Navbar() {
         Blueprint
       </Link>
 
-      {user?.isAdmin && (
-        <Link href="/admin" className={linkClass}>
-          <ShieldCheck className="h-4 w-4" />
-          Admin
-        </Link>
-      )}
+      {user?.isAdmin && <AdminLink />}
 
       {user ? (
         <>
@@ -118,10 +136,7 @@ export function Navbar() {
                   Menu
                 </SheetTitle>
               </SheetHeader>
-              <nav
-                className="mt-4 flex flex-col"
-                onClick={() => setMenuOpen(false)}
-              >
+              <nav className="mt-4 flex flex-col" onClick={() => setMenuOpen(false)}>
                 <Link href="/" className={mobileLinkClass}>
                   <Home className="h-5 w-5" />
                   Home
@@ -135,12 +150,7 @@ export function Navbar() {
                   Blueprint
                 </Link>
 
-                {user?.isAdmin && (
-                  <Link href="/admin" className={mobileLinkClass}>
-                    <ShieldCheck className="h-5 w-5" />
-                    Admin
-                  </Link>
-                )}
+                {user?.isAdmin && <AdminLink mobile />}
 
                 {user ? (
                   <>

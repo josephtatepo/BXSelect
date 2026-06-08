@@ -17,6 +17,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -36,7 +37,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { PhotoUpload } from "@/components/player/PhotoUpload";
 import { resolvePlayerPhoto, initialsAvatar } from "@/lib/photo";
-import { LogOut, LayoutDashboard, UserPlus, ArrowRight, BadgeCheck, ImageIcon } from "lucide-react";
+import { LogOut, LayoutDashboard, UserPlus, ArrowRight, BadgeCheck, ImageIcon, Globe, Lock } from "lucide-react";
 
 function ChangePhotoDialog({ player }: { player: AdminPlayer }) {
   const [open, setOpen] = useState(false);
@@ -75,7 +76,9 @@ function ChangePhotoDialog({ player }: { player: AdminPlayer }) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-[440px] bg-card border-border">
         <DialogHeader>
-          <DialogTitle className="font-display uppercase tracking-tight text-2xl">Change Photo — {player.alias}</DialogTitle>
+          <DialogTitle className="font-display uppercase tracking-tight text-2xl">
+            Change Photo — {player.alias}
+          </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSave} className="space-y-4 pt-2">
           <PhotoUpload value={url} onChange={setUrl} alias={player.alias} />
@@ -87,6 +90,52 @@ function ChangePhotoDialog({ player }: { player: AdminPlayer }) {
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function VisibilityToggle({ player }: { player: AdminPlayer }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const updatePlayer = useUpdatePlayer();
+
+  const handleToggle = (checked: boolean) => {
+    updatePlayer.mutate(
+      { id: player.id, data: { isPublic: checked } },
+      {
+        onSuccess: () => {
+          toast({
+            title: checked
+              ? "Profile is now public — visible on the discovery roster"
+              : "Profile is now private — hidden from the public roster",
+          });
+          queryClient.invalidateQueries({ queryKey: getListMyPlayersQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getListPlayersQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getGetPlayerQueryKey(player.id) });
+        },
+        onError: () =>
+          toast({ title: "Failed to update visibility", variant: "destructive" }),
+      },
+    );
+  };
+
+  return (
+    <div className="flex items-center gap-2 select-none">
+      {player.isPublic ? (
+        <Globe className="h-3.5 w-3.5 text-primary shrink-0" />
+      ) : (
+        <Lock className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+      )}
+      <Switch
+        checked={player.isPublic}
+        onCheckedChange={handleToggle}
+        disabled={updatePlayer.isPending}
+        aria-label={player.isPublic ? "Make profile private" : "Make profile public"}
+        className="data-[state=checked]:bg-primary"
+      />
+      <span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground">
+        {player.isPublic ? "Public" : "Private"}
+      </span>
+    </div>
   );
 }
 
@@ -249,7 +298,9 @@ export default function Dashboard() {
 
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display uppercase tracking-tight text-2xl font-bold text-foreground">My Prospects</h2>
+            <h2 className="font-display uppercase tracking-tight text-2xl font-bold text-foreground">
+              My Prospects
+            </h2>
             <Link href="/players/new">
               <Button className="font-display uppercase tracking-widest gap-2">
                 <UserPlus className="h-4 w-4" /> New Profile
@@ -288,25 +339,53 @@ export default function Dashboard() {
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <CardTitle className="font-display uppercase tracking-tight text-xl truncate">{player.alias}</CardTitle>
-                      <div className="text-sm text-muted-foreground truncate">{player.position} · {player.ageGroup}</div>
+                      <CardTitle className="font-display uppercase tracking-tight text-xl truncate">
+                        {player.alias}
+                      </CardTitle>
+                      <div className="text-sm text-muted-foreground truncate">
+                        {player.position} · {player.ageGroup}
+                      </div>
                     </div>
-                    <Badge variant="outline" className={`uppercase text-[10px] shrink-0 ${statusStyles(player.status)}`}>
+                    <Badge
+                      variant="outline"
+                      className={`uppercase text-[10px] shrink-0 ${statusStyles(player.status)}`}
+                    >
                       {player.status}
                     </Badge>
                   </CardHeader>
-                  <CardContent className="pt-2 flex items-center justify-between gap-3">
-                    <div className="text-xs text-muted-foreground font-mono">
-                      OVR {player.overallRating > 0 ? player.overallRating : "—"} · Class {player.graduationYear}
+                  <CardContent className="pt-2 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="text-xs text-muted-foreground font-mono">
+                        OVR {player.overallRating > 0 ? player.overallRating : "—"} · Class {player.graduationYear}
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <ChangePhotoDialog player={player} />
+                        {player.status === "active" && (
+                          <Link href={`/players/${player.id}`} className="inline-flex items-center text-xs font-bold text-primary uppercase tracking-wider">
+                            View <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-1" />
+                          </Link>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <ChangePhotoDialog player={player} />
-                      {player.status === "active" && (
-                        <Link href={`/players/${player.id}`} className="inline-flex items-center text-xs font-bold text-primary uppercase tracking-wider">
-                          View <ArrowRight className="ml-1 h-3 w-3 transition-transform group-hover:translate-x-1" />
-                        </Link>
-                      )}
-                    </div>
+
+                    {/* Visibility toggle — only meaningful once a profile is approved */}
+                    {player.status === "active" ? (
+                      <div className="flex items-center gap-2 pt-1 border-t border-border/50">
+                        <VisibilityToggle player={player} />
+                        <span className="text-[10px] text-muted-foreground/50 ml-auto">
+                          {player.isPublic
+                            ? "Visible on discovery roster"
+                            : "Hidden from public roster"}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 pt-1 border-t border-border/50">
+                        <Lock className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+                        <span className="text-[10px] text-muted-foreground/40 uppercase tracking-widest">
+                          Visibility unlocked after admin approval
+                        </span>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               ))}

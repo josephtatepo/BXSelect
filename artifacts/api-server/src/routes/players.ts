@@ -61,6 +61,7 @@ function toAdminPlayer(p: typeof playersTable.$inferSelect) {
     bio: p.bio,
     birthday: p.birthday,
     status: p.status,
+    isPublic: p.isPublic,
     location: p.location,
     createdBy: p.createdBy,
     createdAt: p.createdAt.toISOString(),
@@ -186,7 +187,7 @@ router.get("/players", async (_req, res) => {
       avatarUrl: playersTable.avatarUrl,
     })
     .from(playersTable)
-    .where(eq(playersTable.status, "active"))
+    .where(and(eq(playersTable.status, "active"), eq(playersTable.isPublic, true)))
     .orderBy(playersTable.overallRating);
 
   return res.json(players);
@@ -271,8 +272,9 @@ router.get("/players/:id", attachUser, async (req, res) => {
     return res.status(404).json({ error: "Player not found" });
   }
 
-  // Non-active profiles are visible only to their owner, an invited editor, or an admin.
-  if (player.status !== "active" && !(await canViewNonActive(req, player))) {
+  // Profiles that are non-active OR not opted into public visibility are only
+  // accessible to their owner, invited editors, or admins.
+  if ((player.status !== "active" || !player.isPublic) && !(await canViewNonActive(req, player))) {
     return res.status(404).json({ error: "Player not found" });
   }
 

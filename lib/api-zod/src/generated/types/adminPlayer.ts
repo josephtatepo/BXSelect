@@ -29,6 +29,8 @@ export interface AdminPlayer {
      * @nullable
      */
   birthday?: Date | null;
+  /** Whether the owner has opted into public discovery roster visibility */
+  isPublic: boolean;
   /**
      * User id of the creator (parent/player) or null for seeded
      * @nullable

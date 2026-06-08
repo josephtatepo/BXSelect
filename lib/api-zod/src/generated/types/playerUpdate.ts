@@ -25,4 +25,6 @@ export interface PlayerUpdate {
   location?: string | null;
   /** @nullable */
   avatarUrl?: string | null;
+  /** Owner-controlled flag; true opts the profile into the public discovery roster */
+  isPublic?: boolean;
 }

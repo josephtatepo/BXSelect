@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useParams } from "wouter";
 import { useGetPlayer, getGetPlayerQueryKey } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Calendar, Ruler, TrendingUp } from "lucide-react";
+import { MapPin, Ruler, TrendingUp, Link as LinkIcon, Check } from "lucide-react";
 import SkillMatrix from "@/components/player/SkillMatrix";
 import FilmRoom from "@/components/player/FilmRoom";
 import { resolvePlayerPhoto, initialsAvatar } from "@/lib/photo";
@@ -10,8 +12,18 @@ import { resolvePlayerPhoto, initialsAvatar } from "@/lib/photo";
 export default function PlayerProfile() {
   const params = useParams();
   const id = params.id ? parseInt(params.id, 10) : 0;
-  
-  const { data: player, isLoading, error } = useGetPlayer(id, { query: { enabled: !!id, queryKey: getGetPlayerQueryKey(id) } });
+  const [copied, setCopied] = useState(false);
+
+  const { data: player, isLoading, error } = useGetPlayer(id, {
+    query: { enabled: !!id, queryKey: getGetPlayerQueryKey(id) },
+  });
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
 
   if (isLoading) {
     return (
@@ -35,9 +47,12 @@ export default function PlayerProfile() {
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
-      case 'active': return 'bg-green-500/10 text-green-500 border-green-500/20';
-      case 'pending': return 'bg-amber-500/10 text-amber-500 border-amber-500/20';
-      default: return 'bg-gray-500/10 text-gray-400 border-gray-500/20';
+      case "active":
+        return "bg-green-500/10 text-green-500 border-green-500/20";
+      case "pending":
+        return "bg-amber-500/10 text-amber-500 border-amber-500/20";
+      default:
+        return "bg-gray-500/10 text-gray-400 border-gray-500/20";
     }
   };
 
@@ -48,11 +63,11 @@ export default function PlayerProfile() {
         <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
           <span className="font-display text-9xl font-bold">{player.position}</span>
         </div>
-        
+
         <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start md:items-center">
           <div className="h-32 w-32 md:h-48 md:w-48 shrink-0 rounded-xl overflow-hidden border-2 border-primary/20 bg-muted">
-            <img 
-              src={resolvePlayerPhoto(player.avatarUrl, player.alias, 400)} 
+            <img
+              src={resolvePlayerPhoto(player.avatarUrl, player.alias, 400)}
               alt={player.alias}
               className="h-full w-full object-cover object-top"
               onError={e => {
@@ -61,10 +76,13 @@ export default function PlayerProfile() {
               }}
             />
           </div>
-          
+
           <div className="flex-1 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="outline" className={`uppercase tracking-wider text-[10px] font-bold ${getStatusColor(player.status)}`}>
+              <Badge
+                variant="outline"
+                className={`uppercase tracking-wider text-[10px] font-bold ${getStatusColor(player.status)}`}
+              >
                 {player.status}
               </Badge>
               {player.location && (
@@ -73,8 +91,26 @@ export default function PlayerProfile() {
                   {player.location}
                 </div>
               )}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleCopyLink}
+                className="h-7 px-2.5 gap-1.5 text-[10px] font-display uppercase tracking-widest ml-auto md:ml-0"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3 w-3 text-green-500" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <LinkIcon className="h-3 w-3" />
+                    Copy Link
+                  </>
+                )}
+              </Button>
             </div>
-            
+
             <div>
               <h1 className="text-4xl md:text-5xl font-display font-black text-foreground uppercase tracking-tight">
                 {player.alias}
@@ -83,7 +119,7 @@ export default function PlayerProfile() {
                 {player.overallRating > 0 ? `OVR ${player.overallRating}` : "Unrated"}
               </div>
             </div>
-            
+
             <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
               {player.bio}
             </p>
@@ -107,7 +143,7 @@ export default function PlayerProfile() {
               <StatBox label="Class" value={player.graduationYear.toString()} className="col-span-2" />
             </div>
           </div>
-          
+
           <div className="bg-card border border-card-border rounded-2xl p-6">
             <h2 className="font-display text-lg font-bold uppercase tracking-wider text-foreground mb-6 flex items-center border-b border-border pb-4">
               <TrendingUp className="h-5 w-5 mr-2 text-primary" />
@@ -128,7 +164,7 @@ export default function PlayerProfile() {
   );
 }
 
-function StatBox({ label, value, className = "" }: { label: string, value: string | number, className?: string }) {
+function StatBox({ label, value, className = "" }: { label: string; value: string | number; className?: string }) {
   return (
     <div className={`p-4 rounded-xl bg-background/50 border border-border/50 ${className}`}>
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">{label}</div>

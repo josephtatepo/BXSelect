@@ -22,6 +22,8 @@ export interface PlayerProfile {
   bio: string;
   /** active | pending | inactive */
   status: string;
+  /** Whether the owner has opted into public discovery roster visibility */
+  isPublic: boolean;
   /**
      * City/State only, no street address
      * @nullable

@@ -157,6 +157,8 @@ export interface PlayerProfile {
   bio: string;
   /** active | pending | inactive */
   status: string;
+  /** Whether the owner has opted into public discovery roster visibility */
+  isPublic: boolean;
   /**
      * City/State only, no street address
      * @nullable
@@ -187,6 +189,8 @@ export interface AdminPlayer {
      * @nullable
      */
   birthday?: string | null;
+  /** Whether the owner has opted into public discovery roster visibility */
+  isPublic: boolean;
   /**
      * User id of the creator (parent/player) or null for seeded
      * @nullable
@@ -253,6 +257,8 @@ export interface PlayerUpdate {
   location?: string | null;
   /** @nullable */
   avatarUrl?: string | null;
+  /** Owner-controlled flag; true opts the profile into the public discovery roster */
+  isPublic?: boolean;
 }
 
 export interface InvitePlayerInput {
@@ -497,6 +503,8 @@ export interface AdminSummary {
   coachCount: number;
   tournamentCount: number;
   playerCount: number;
+  /** Number of player profiles awaiting admin approval */
+  pendingPlayerCount: number;
   pendingInvitationCount: number;
   rosterEntryCount: number;
 }

@@ -63,6 +63,7 @@ function toAdminPlayer(p: typeof playersTable.$inferSelect) {
     bio: p.bio,
     birthday: p.birthday,
     status: p.status,
+    isPublic: p.isPublic,
     location: p.location,
     createdBy: p.createdBy,
     createdAt: p.createdAt.toISOString(),
@@ -70,11 +71,12 @@ function toAdminPlayer(p: typeof playersTable.$inferSelect) {
 }
 
 router.get("/admin/summary", requireAdmin, async (_req, res) => {
-  const [[coaches], [tournaments], [players], [pendingInvitations], [rosterEntries]] =
+  const [[coaches], [tournaments], [players], [pendingPlayers], [pendingInvitations], [rosterEntries]] =
     await Promise.all([
       db.select({ value: count() }).from(coachesTable),
       db.select({ value: count() }).from(tournamentsTable),
       db.select({ value: count() }).from(playersTable),
+      db.select({ value: count() }).from(playersTable).where(eq(playersTable.status, "pending")),
       db
         .select({ value: count() })
         .from(coachInvitationsTable)
@@ -86,6 +88,7 @@ router.get("/admin/summary", requireAdmin, async (_req, res) => {
     coachCount: coaches.value,
     tournamentCount: tournaments.value,
     playerCount: players.value,
+    pendingPlayerCount: pendingPlayers.value,
     pendingInvitationCount: pendingInvitations.value,
     rosterEntryCount: rosterEntries.value,
   });

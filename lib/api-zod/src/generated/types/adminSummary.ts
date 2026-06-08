@@ -10,6 +10,8 @@ export interface AdminSummary {
   coachCount: number;
   tournamentCount: number;
   playerCount: number;
+  /** Number of player profiles awaiting admin approval */
+  pendingPlayerCount: number;
   pendingInvitationCount: number;
   rosterEntryCount: number;
 }

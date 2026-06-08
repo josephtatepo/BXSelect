@@ -1672,7 +1672,7 @@ components:
 
     PlayerProfile:
       type: object
-      required: [id, alias, position, ageGroup, heightCm, weightKg, wingspanCm, verticalLeapCm, graduationYear, overallRating, avatarUrl, bio, status]
+      required: [id, alias, position, ageGroup, heightCm, weightKg, wingspanCm, verticalLeapCm, graduationYear, overallRating, avatarUrl, bio, status, isPublic]
       properties:
         id:
           type: integer
@@ -1701,13 +1701,16 @@ components:
         status:
           type: string
           description: "active | pending | inactive"
+        isPublic:
+          type: boolean
+          description: Whether the owner has opted into public discovery roster visibility
         location:
           type: ["string", "null"]
           description: City/State only, no street address
 
     AdminPlayer:
       type: object
-      required: [id, alias, position, ageGroup, heightCm, weightKg, wingspanCm, verticalLeapCm, graduationYear, overallRating, avatarUrl, bio, status, location, createdBy, createdAt]
+      required: [id, alias, position, ageGroup, heightCm, weightKg, wingspanCm, verticalLeapCm, graduationYear, overallRating, avatarUrl, bio, status, isPublic, location, createdBy, createdAt]
       properties:
         id:
           type: integer
@@ -1742,6 +1745,9 @@ components:
           type: ["string", "null"]
           format: date
           description: Player date of birth (PII; admin/owner/editor only, never exposed publicly)
+        isPublic:
+          type: boolean
+          description: Whether the owner has opted into public discovery roster visibility
         createdBy:
           type: ["integer", "null"]
           description: User id of the creator (parent/player) or null for seeded
@@ -1820,6 +1826,9 @@ components:
           type: ["string", "null"]
         avatarUrl:
           type: ["string", "null"]
+        isPublic:
+          type: boolean
+          description: Owner-controlled flag; true opts the profile into the public discovery roster
 
     InvitePlayerInput:
       type: object
@@ -2179,7 +2188,7 @@ components:
 
     AdminSummary:
       type: object
-      required: [coachCount, tournamentCount, playerCount, pendingInvitationCount, rosterEntryCount]
+      required: [coachCount, tournamentCount, playerCount, pendingPlayerCount, pendingInvitationCount, rosterEntryCount]
       properties:
         coachCount:
           type: integer
@@ -2187,6 +2196,9 @@ components:
           type: integer
         playerCount:
           type: integer
+        pendingPlayerCount:
+          type: integer
+          description: Number of player profiles awaiting admin approval
         pendingInvitationCount:
           type: integer
         rosterEntryCount:

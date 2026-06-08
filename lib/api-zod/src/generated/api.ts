@@ -216,6 +216,7 @@ export const ListMyPlayersResponseItem = zod.object({
   "status": zod.string().describe('active | pending | inactive'),
   "location": zod.string().nullable(),
   "birthday": zod.coerce.date().nullish().describe('Player date of birth (PII; admin\/owner\/editor only, never exposed publicly)'),
+  "isPublic": zod.boolean().describe('Whether the owner has opted into public discovery roster visibility'),
   "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
   "createdAt": zod.coerce.date()
 })
@@ -243,6 +244,7 @@ export const GetPlayerResponse = zod.object({
   "avatarUrl": zod.string().nullable(),
   "bio": zod.string(),
   "status": zod.string().describe('active | pending | inactive'),
+  "isPublic": zod.boolean().describe('Whether the owner has opted into public discovery roster visibility'),
   "location": zod.string().nullish().describe('City\/State only, no street address')
 })
 
@@ -271,7 +273,8 @@ export const UpdatePlayerBody = zod.object({
   "birthday": zod.coerce.date().nullish(),
   "bio": zod.string().optional(),
   "location": zod.string().nullish(),
-  "avatarUrl": zod.string().nullish()
+  "avatarUrl": zod.string().nullish(),
+  "isPublic": zod.boolean().optional().describe('Owner-controlled flag; true opts the profile into the public discovery roster')
 })
 
 export const UpdatePlayerResponse = zod.object({
@@ -290,6 +293,7 @@ export const UpdatePlayerResponse = zod.object({
   "status": zod.string().describe('active | pending | inactive'),
   "location": zod.string().nullable(),
   "birthday": zod.coerce.date().nullish().describe('Player date of birth (PII; admin\/owner\/editor only, never exposed publicly)'),
+  "isPublic": zod.boolean().describe('Whether the owner has opted into public discovery roster visibility'),
   "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
   "createdAt": zod.coerce.date()
 })
@@ -740,6 +744,7 @@ export const GetAdminSummaryResponse = zod.object({
   "coachCount": zod.number(),
   "tournamentCount": zod.number(),
   "playerCount": zod.number(),
+  "pendingPlayerCount": zod.number().describe('Number of player profiles awaiting admin approval'),
   "pendingInvitationCount": zod.number(),
   "rosterEntryCount": zod.number()
 })
@@ -817,6 +822,7 @@ export const ListAdminPlayersResponseItem = zod.object({
   "status": zod.string().describe('active | pending | inactive'),
   "location": zod.string().nullable(),
   "birthday": zod.coerce.date().nullish().describe('Player date of birth (PII; admin\/owner\/editor only, never exposed publicly)'),
+  "isPublic": zod.boolean().describe('Whether the owner has opted into public discovery roster visibility'),
   "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
   "createdAt": zod.coerce.date()
 })
@@ -850,6 +856,7 @@ export const UpdatePlayerStatusResponse = zod.object({
   "status": zod.string().describe('active | pending | inactive'),
   "location": zod.string().nullable(),
   "birthday": zod.coerce.date().nullish().describe('Player date of birth (PII; admin\/owner\/editor only, never exposed publicly)'),
+  "isPublic": zod.boolean().describe('Whether the owner has opted into public discovery roster visibility'),
   "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
   "createdAt": zod.coerce.date()
 })
