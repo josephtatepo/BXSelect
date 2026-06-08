@@ -16,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Play, Clock, CalendarDays, Lock, MessageSquare, Trash2, Send } from "lucide-react";
+import { Play, Clock, CalendarDays, Lock, MessageSquare, Trash2, Send, ShieldCheck } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
@@ -227,15 +227,47 @@ export default function FilmRoom({ playerId }: { playerId: number }) {
 
   if (error?.status === 403) {
     return (
-      <div className="h-full flex items-center justify-center flex-col text-muted-foreground py-20 gap-4 text-center">
-        <Lock className="h-12 w-12 opacity-20" />
-        <p className="font-display uppercase tracking-wider text-sm">Film room locked</p>
-        <p className="text-sm max-w-sm">
-          Full game tape and highlights are reserved for verified coaches, trainers, and agents.
-        </p>
-        <Link href="/dashboard" className="text-xs font-bold uppercase tracking-wider text-primary">
-          Upgrade your membership
-        </Link>
+      <div className="relative overflow-hidden rounded-xl">
+        {/* Blurred mock film-room behind the overlay */}
+        <div className="blur-[8px] opacity-30 pointer-events-none select-none" aria-hidden>
+          <div className="aspect-video w-full bg-black rounded-xl flex items-center justify-center">
+            <div className="w-20 h-20 rounded-full border-4 border-white/30 flex items-center justify-center">
+              <Play className="h-10 w-10 text-white/50" fill="currentColor" />
+            </div>
+          </div>
+          <div className="mt-3 space-y-2 px-1">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="flex gap-3 p-2 rounded-lg bg-muted/40">
+                <div className="w-20 aspect-video rounded bg-muted shrink-0" />
+                <div className="flex-1 space-y-1.5 py-1">
+                  <div className="h-3 bg-muted rounded w-3/4" />
+                  <div className="h-2.5 bg-muted/60 rounded w-1/2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Overlay CTA */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-4 px-6">
+          <div className="flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 border border-primary/20">
+            <ShieldCheck className="h-7 w-7 text-primary" />
+          </div>
+          <div className="space-y-1.5">
+            <p className="font-display text-base font-bold uppercase tracking-widest text-foreground">
+              Film Room — Scout Access
+            </p>
+            <p className="text-sm text-muted-foreground max-w-xs">
+              Full game tape, highlights, and drills are reserved for verified coaches, trainers, and agents.
+            </p>
+          </div>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-[11px] font-bold uppercase tracking-widest text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            Unlock Film Room
+          </Link>
+        </div>
       </div>
     );
   }

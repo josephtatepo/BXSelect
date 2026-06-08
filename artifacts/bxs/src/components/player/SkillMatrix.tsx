@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useGetPlayerMetrics, getGetPlayerMetricsQueryKey } from "@workspace/api-client-react";
-import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer, Tooltip } from "recharts";
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Lock } from "lucide-react";
 import { Link } from "wouter";
+import { ShieldCheck } from "lucide-react";
 
 type Lang = "en" | "fr";
 
@@ -71,6 +71,75 @@ const COPY = {
   fr: "Ces huit paramètres composent la Matrice des Compétences BXSelect — les vecteurs techniques et tactiques utilisés par les coachs certifiés pour évaluer le jeu complet d'un joueur, au-delà des simples statistiques.",
 };
 
+// Fixed teaser data — represents a believable but non-specific radar shape.
+// Numbers are intentionally non-uniform so the shape looks real, not all-50.
+const TEASER_VALUES: Record<MetricKey, number> = {
+  weakHandFinishing: 72,
+  ballHandlingPressure: 65,
+  assistToTurnoverRatio: 81,
+  catchAndShootEfficiency: 58,
+  helpSideRotation: 74,
+  offBallSpacing: 69,
+  basketballIQ: 88,
+  structuralGrit: 77,
+};
+
+function SkillMatrixTeaser() {
+  const teaserData = SKILLS.map((s) => ({
+    subject: s.short.en,
+    A: TEASER_VALUES[s.key],
+    fullMark: 100,
+  }));
+
+  return (
+    <div className="relative">
+      {/* Blurred radar underneath */}
+      <div className="blur-[6px] opacity-40 pointer-events-none select-none" aria-hidden>
+        <div className="w-full aspect-square">
+          <ResponsiveContainer width="100%" height="100%">
+            <RadarChart cx="50%" cy="50%" outerRadius="70%" data={teaserData}>
+              <PolarGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
+              <PolarAngleAxis
+                dataKey="subject"
+                tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
+              />
+              <Radar
+                name="Preview"
+                dataKey="A"
+                stroke="hsl(var(--primary))"
+                strokeWidth={2}
+                fill="hsl(var(--primary))"
+                fillOpacity={0.35}
+              />
+            </RadarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Overlay CTA */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-4 px-4">
+        <div className="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 border border-primary/20">
+          <ShieldCheck className="h-6 w-6 text-primary" />
+        </div>
+        <div className="space-y-1">
+          <p className="font-display text-sm font-bold uppercase tracking-widest text-foreground">
+            Scout Access Required
+          </p>
+          <p className="text-xs text-muted-foreground max-w-[15rem]">
+            Full skill matrix is reserved for verified coaches, trainers, and agents.
+          </p>
+        </div>
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-primary-foreground transition-opacity hover:opacity-90"
+        >
+          Unlock Scout View
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default function SkillMatrix({ playerId }: { playerId: number }) {
   const [lang, setLang] = useState<Lang>("en");
   const { data: metrics, isLoading, error } = useGetPlayerMetrics(playerId, {
@@ -82,17 +151,7 @@ export default function SkillMatrix({ playerId }: { playerId: number }) {
   }
 
   if (error?.status === 403) {
-    return (
-      <div className="flex flex-col items-center justify-center text-center py-10 gap-3">
-        <Lock className="h-8 w-8 text-muted-foreground/40" />
-        <p className="text-muted-foreground text-sm max-w-[16rem]">
-          Skill matrix is reserved for verified coaches, trainers, and agents.
-        </p>
-        <Link href="/dashboard" className="text-xs font-bold uppercase tracking-wider text-primary">
-          Upgrade your membership
-        </Link>
-      </div>
-    );
+    return <SkillMatrixTeaser />;
   }
 
   if (!metrics) {
@@ -146,10 +205,6 @@ export default function SkillMatrix({ playerId }: { playerId: number }) {
               strokeWidth={2}
               fill="hsl(var(--primary))"
               fillOpacity={0.3}
-            />
-            <Tooltip
-              contentStyle={{ backgroundColor: 'hsl(var(--popover))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
-              itemStyle={{ color: 'hsl(var(--primary))', fontWeight: 'bold' }}
             />
           </RadarChart>
         </ResponsiveContainer>
