@@ -9,3 +9,4 @@
 - [Prod schema drift on publish](prod-schema-drift-on-publish.md) — dev-only psql migrations leave prod behind; drift fails the promote/publish phase (build phase still passes). Fix = re-publish, never DDL on prod.
 - [Cross-site iframe session cookie](cross-site-iframe-session-cookie.md) — session cookies must be SameSite=None;Secure;Partitioned or the preview iframe drops them on reload (looks logged out).
 - [Verified feature "broken" only on live site](verified-feature-broken-on-live-site.md) — merged+code-correct but broken on published site = stale deploy/cache; re-publish, don't rewrite. SW should purge caches on activate.
+- [Audit/event log table design](audit-log-design.md) — snapshot human-readable ids (emails) next to set-null FKs so records survive user deletion; only log real transitions.

@@ -711,6 +711,21 @@ export const ListAdminUsersResponse = zod.array(ListAdminUsersResponseItem)
 
 
 /**
+ * @summary List the admin grant/revoke audit history (super admin only)
+ */
+export const ListAdminAuditLogResponseItem = zod.object({
+  "id": zod.number(),
+  "actorUserId": zod.number().nullish(),
+  "actorEmail": zod.string(),
+  "targetUserId": zod.number().nullish(),
+  "targetEmail": zod.string(),
+  "action": zod.enum(['grant_admin', 'revoke_admin']),
+  "createdAt": zod.string()
+})
+export const ListAdminAuditLogResponse = zod.array(ListAdminAuditLogResponseItem)
+
+
+/**
  * @summary Promote or demote a user's admin access (super admin only)
  */
 export const UpdateAdminUserParams = zod.object({

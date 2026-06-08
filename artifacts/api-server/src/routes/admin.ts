@@ -7,7 +7,9 @@ import {
   tournamentsTable,
   tournamentRosterEntriesTable,
   playersTable,
+  adminAuditLogTable,
   type User,
+  type AdminAuditLogEntry,
 } from "@workspace/db";
 import { count, eq, asc, desc } from "drizzle-orm";
 import { UpdateAdminUserBody, UpdatePlayerStatusBody } from "@workspace/api-zod";
@@ -30,6 +32,18 @@ function toAdminUser(user: User) {
     role,
     createdAt: user.createdAt.toISOString(),
     lastLoginAt: user.lastLoginAt ? user.lastLoginAt.toISOString() : null,
+  };
+}
+
+function toAuditEntry(entry: AdminAuditLogEntry) {
+  return {
+    id: entry.id,
+    actorUserId: entry.actorUserId,
+    actorEmail: entry.actorEmail,
+    targetUserId: entry.targetUserId,
+    targetEmail: entry.targetEmail,
+    action: entry.action,
+    createdAt: entry.createdAt.toISOString(),
   };
 }
 
@@ -86,6 +100,15 @@ router.get("/admin/users", requireAdmin, async (_req, res) => {
   return res.json(users.map(toAdminUser));
 });
 
+router.get("/admin/users/audit", requireSuperAdmin, async (_req, res) => {
+  const entries = await db
+    .select()
+    .from(adminAuditLogTable)
+    .orderBy(desc(adminAuditLogTable.createdAt), desc(adminAuditLogTable.id));
+
+  return res.json(entries.map(toAuditEntry));
+});
+
 router.patch("/admin/users/:id", requireSuperAdmin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
@@ -123,11 +146,26 @@ router.patch("/admin/users/:id", requireSuperAdmin, async (req, res) => {
   if (isAdmin !== undefined) updates.isAdmin = isAdmin;
   if (role !== undefined) updates.role = role;
 
+  const adminAccessChanged = isAdmin !== undefined && isAdmin !== user.isAdmin;
+
   const [updated] = await db
     .update(usersTable)
     .set(updates)
     .where(eq(usersTable.id, id))
     .returning();
+
+  // Record an audit trail entry whenever admin access is actually granted or
+  // revoked, so the super admin can later see who changed whom and when.
+  if (adminAccessChanged) {
+    const actor = req.currentUser!;
+    await db.insert(adminAuditLogTable).values({
+      actorUserId: actor.id,
+      actorEmail: actor.email,
+      targetUserId: updated.id,
+      targetEmail: updated.email,
+      action: isAdmin ? "grant_admin" : "revoke_admin",
+    });
+  }
 
   return res.json(toAdminUser(updated));
 });

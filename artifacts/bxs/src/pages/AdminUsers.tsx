@@ -1,7 +1,9 @@
 import {
   useListAdminUsers,
   useUpdateAdminUser,
+  useListAdminAuditLog,
   getListAdminUsersQueryKey,
+  getListAdminAuditLogQueryKey,
   MemberRole,
   type AdminUser,
 } from "@workspace/api-client-react";
@@ -17,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ShieldCheck, ShieldPlus, ShieldMinus, Crown } from "lucide-react";
+import { ShieldCheck, ShieldPlus, ShieldMinus, Crown, History } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -28,8 +30,30 @@ const ROLE_LABELS: Record<MemberRole, string> = {
   agent: "Agent / Scout",
 };
 
+const AUDIT_ACTION_LABELS: Record<string, string> = {
+  grant_admin: "Granted admin",
+  revoke_admin: "Revoked admin",
+};
+
+function formatTimestamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export default function AdminUsers() {
   const { data: users, isLoading, error } = useListAdminUsers();
+  const {
+    data: auditLog,
+    isLoading: auditLoading,
+    error: auditError,
+  } = useListAdminAuditLog();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const updateUser = useUpdateAdminUser();
@@ -43,6 +67,7 @@ export default function AdminUsers() {
             title: nextIsAdmin ? "Admin access granted" : "Admin access revoked",
           });
           queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getListAdminAuditLogQueryKey() });
         },
         onError: () => {
           toast({ title: "Failed to update user", variant: "destructive" });
@@ -193,6 +218,65 @@ export default function AdminUsers() {
                 </Table>
               </div>
             </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="bg-card border-card-border overflow-hidden">
+        <CardHeader className="border-b border-border bg-muted/20">
+          <CardTitle className="font-display uppercase tracking-tight text-xl flex items-center gap-2">
+            <History className="h-5 w-5 text-primary" /> Access History
+          </CardTitle>
+          <p className="text-muted-foreground text-xs font-medium uppercase tracking-wider pt-1">
+            Read-only record of every admin grant and revoke
+          </p>
+        </CardHeader>
+        <CardContent className="p-0">
+          {auditLoading ? (
+            <div className="p-8 space-y-4">
+              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-full" />)}
+            </div>
+          ) : auditError || !auditLog ? (
+            <div className="text-center py-16 text-destructive font-display">
+              Failed to load access history.
+            </div>
+          ) : auditLog.length === 0 ? (
+            <div className="text-center py-16 text-muted-foreground">
+              No admin access changes yet.
+            </div>
+          ) : (
+            <Table>
+              <TableHeader className="bg-muted/50">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="font-display uppercase tracking-widest text-xs">When</TableHead>
+                  <TableHead className="font-display uppercase tracking-widest text-xs">Action</TableHead>
+                  <TableHead className="font-display uppercase tracking-widest text-xs">Target</TableHead>
+                  <TableHead className="font-display uppercase tracking-widest text-xs">By</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {auditLog.map((entry) => (
+                  <TableRow key={entry.id} className="hover:bg-muted/50 transition-colors">
+                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                      {formatTimestamp(entry.createdAt)}
+                    </TableCell>
+                    <TableCell>
+                      {entry.action === "grant_admin" ? (
+                        <Badge variant="outline" className="uppercase text-[10px] text-green-500 border-green-500/30">
+                          {AUDIT_ACTION_LABELS[entry.action]}
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="uppercase text-[10px] text-destructive border-destructive/30">
+                          {AUDIT_ACTION_LABELS[entry.action] ?? entry.action}
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="font-medium">{entry.targetEmail}</TableCell>
+                    <TableCell className="text-muted-foreground">{entry.actorEmail}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>

@@ -107,6 +107,26 @@ export interface UpdateMyRoleInput {
   role: MemberRole;
 }
 
+export type AdminAuditLogEntryAction = typeof AdminAuditLogEntryAction[keyof typeof AdminAuditLogEntryAction];
+
+
+export const AdminAuditLogEntryAction = {
+  grant_admin: 'grant_admin',
+  revoke_admin: 'revoke_admin',
+} as const;
+
+export interface AdminAuditLogEntry {
+  id: number;
+  /** @nullable */
+  actorUserId?: number | null;
+  actorEmail: string;
+  /** @nullable */
+  targetUserId?: number | null;
+  targetEmail: string;
+  action: AdminAuditLogEntryAction;
+  createdAt: string;
+}
+
 export interface PlayerSummary {
   id: number;
   /** Public alias (no real name exposed to scouts) */

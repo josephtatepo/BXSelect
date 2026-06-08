@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
-import { db, usersTable, pool, type User } from "@workspace/db";
+import { db, usersTable, adminAuditLogTable, pool, type User } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { SUPER_ADMIN_EMAIL } from "../lib/auth";
 import { buildTestApp } from "./test-app";
@@ -61,6 +61,13 @@ afterAll(async () => {
   const idsToDelete = createdSuperAdmin
     ? createdUserIds
     : createdUserIds.filter((id) => id !== superAdmin.id);
+
+  // Remove audit rows that reference any user this test created, so we leave the
+  // shared dev database as we found it.
+  for (const id of createdUserIds) {
+    await db.delete(adminAuditLogTable).where(eq(adminAuditLogTable.targetUserId, id));
+    await db.delete(adminAuditLogTable).where(eq(adminAuditLogTable.actorUserId, id));
+  }
 
   for (const id of idsToDelete) {
     await db.delete(usersTable).where(eq(usersTable.id, id));
@@ -205,6 +212,104 @@ describe("super-admin promote/demote (PATCH /api/admin/users/:id)", () => {
       .set("x-test-user-id", String(superAdmin.id))
       .send({ isAdmin: true });
     expect(res.status).toBe(404);
+  });
+});
+
+describe("admin access audit log (GET /api/admin/users/audit)", () => {
+  it("rejects unauthenticated requests with 401", async () => {
+    const res = await request(app).get("/api/admin/users/audit");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a plain admin (non-super) with 403", async () => {
+    const res = await request(app)
+      .get("/api/admin/users/audit")
+      .set("x-test-user-id", String(admin.id));
+    expect(res.status).toBe(403);
+  });
+
+  it("rejects a non-admin with 403", async () => {
+    const res = await request(app)
+      .get("/api/admin/users/audit")
+      .set("x-test-user-id", String(nonAdmin.id));
+    expect(res.status).toBe(403);
+  });
+
+  it("allows the super admin to read the history", async () => {
+    const res = await request(app)
+      .get("/api/admin/users/audit")
+      .set("x-test-user-id", String(superAdmin.id));
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+  });
+
+  it("records a grant when the super admin promotes a user", async () => {
+    const target = await createUser({ email: uniqueEmail("audit-grant"), isAdmin: false });
+    await request(app)
+      .patch(`/api/admin/users/${target.id}`)
+      .set("x-test-user-id", String(superAdmin.id))
+      .send({ isAdmin: true });
+
+    const res = await request(app)
+      .get("/api/admin/users/audit")
+      .set("x-test-user-id", String(superAdmin.id));
+    const entry = res.body.find(
+      (e: { targetUserId: number }) => e.targetUserId === target.id,
+    );
+    expect(entry).toBeDefined();
+    expect(entry.action).toBe("grant_admin");
+    expect(entry.targetEmail).toBe(target.email);
+    expect(entry.actorUserId).toBe(superAdmin.id);
+    expect(entry.actorEmail).toBe(superAdmin.email);
+  });
+
+  it("records a revoke when the super admin demotes a user", async () => {
+    const target = await createUser({ email: uniqueEmail("audit-revoke"), isAdmin: true });
+    await request(app)
+      .patch(`/api/admin/users/${target.id}`)
+      .set("x-test-user-id", String(superAdmin.id))
+      .send({ isAdmin: false });
+
+    const res = await request(app)
+      .get("/api/admin/users/audit")
+      .set("x-test-user-id", String(superAdmin.id));
+    const entry = res.body.find(
+      (e: { targetUserId: number }) => e.targetUserId === target.id,
+    );
+    expect(entry).toBeDefined();
+    expect(entry.action).toBe("revoke_admin");
+  });
+
+  it("does not record an entry when only the role changes", async () => {
+    const target = await createUser({ email: uniqueEmail("audit-role"), role: "parent" });
+    await request(app)
+      .patch(`/api/admin/users/${target.id}`)
+      .set("x-test-user-id", String(superAdmin.id))
+      .send({ role: "coach" });
+
+    const res = await request(app)
+      .get("/api/admin/users/audit")
+      .set("x-test-user-id", String(superAdmin.id));
+    const entry = res.body.find(
+      (e: { targetUserId: number }) => e.targetUserId === target.id,
+    );
+    expect(entry).toBeUndefined();
+  });
+
+  it("does not record an entry when isAdmin is unchanged", async () => {
+    const target = await createUser({ email: uniqueEmail("audit-noop"), isAdmin: true });
+    await request(app)
+      .patch(`/api/admin/users/${target.id}`)
+      .set("x-test-user-id", String(superAdmin.id))
+      .send({ isAdmin: true });
+
+    const res = await request(app)
+      .get("/api/admin/users/audit")
+      .set("x-test-user-id", String(superAdmin.id));
+    const entry = res.body.find(
+      (e: { targetUserId: number }) => e.targetUserId === target.id,
+    );
+    expect(entry).toBeUndefined();
   });
 });
 

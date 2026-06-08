@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminAuditLogEntry';
+export * from './adminAuditLogEntryAction';
 export * from './adminPlayer';
 export * from './adminSummary';
 export * from './adminUser';

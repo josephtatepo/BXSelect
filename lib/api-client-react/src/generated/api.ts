@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminAuditLogEntry,
   AdminPlayer,
   AdminSummary,
   AdminUser,
@@ -2748,6 +2749,83 @@ export function useListAdminUsers<TData = Awaited<ReturnType<typeof listAdminUse
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListAdminUsersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListAdminAuditLogUrl = () => {
+
+
+
+
+  return `/api/admin/users/audit`
+}
+
+/**
+ * @summary List the admin grant/revoke audit history (super admin only)
+ */
+export const listAdminAuditLog = async ( options?: RequestInit): Promise<AdminAuditLogEntry[]> => {
+
+  return customFetch<AdminAuditLogEntry[]>(getListAdminAuditLogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminAuditLogQueryKey = () => {
+    return [
+    `/api/admin/users/audit`
+    ] as const;
+    }
+
+
+export const getListAdminAuditLogQueryOptions = <TData = Awaited<ReturnType<typeof listAdminAuditLog>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminAuditLog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminAuditLogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminAuditLog>>> = ({ signal }) => listAdminAuditLog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminAuditLog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminAuditLogQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminAuditLog>>>
+export type ListAdminAuditLogQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List the admin grant/revoke audit history (super admin only)
+ */
+
+export function useListAdminAuditLog<TData = Awaited<ReturnType<typeof listAdminAuditLog>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminAuditLog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminAuditLogQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

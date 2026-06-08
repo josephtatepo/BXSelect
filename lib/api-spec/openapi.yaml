@@ -1189,6 +1189,33 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /admin/users/audit:
+    get:
+      operationId: listAdminAuditLog
+      tags: [admin]
+      summary: List the admin grant/revoke audit history (super admin only)
+      responses:
+        "200":
+          description: Audit log entries, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminAuditLogEntry"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /admin/users/{id}:
     patch:
       operationId: updateAdminUser
@@ -1453,6 +1480,26 @@ components:
       properties:
         role:
           $ref: "#/components/schemas/MemberRole"
+
+    AdminAuditLogEntry:
+      type: object
+      required: [id, actorEmail, targetEmail, action, createdAt]
+      properties:
+        id:
+          type: integer
+        actorUserId:
+          type: ["integer", "null"]
+        actorEmail:
+          type: string
+        targetUserId:
+          type: ["integer", "null"]
+        targetEmail:
+          type: string
+        action:
+          type: string
+          enum: [grant_admin, revoke_admin]
+        createdAt:
+          type: string
 
     PlayerSummary:
       type: object
