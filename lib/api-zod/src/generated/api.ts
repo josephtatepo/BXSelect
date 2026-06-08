@@ -182,6 +182,7 @@ export const CreatePlayerBody = zod.object({
   "wingspanCm": zod.number(),
   "verticalLeapCm": zod.number(),
   "graduationYear": zod.number(),
+  "birthday": zod.coerce.date().nullish().describe('Player date of birth (YYYY-MM-DD). Required before a player can be invited.'),
   "bio": zod.string(),
   "location": zod.string().optional(),
   "avatarUrl": zod.string().optional(),
@@ -214,6 +215,7 @@ export const ListMyPlayersResponseItem = zod.object({
   "bio": zod.string(),
   "status": zod.string().describe('active | pending | inactive'),
   "location": zod.string().nullable(),
+  "birthday": zod.coerce.date().nullish().describe('Player date of birth (PII; admin\/owner\/editor only, never exposed publicly)'),
   "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
   "createdAt": zod.coerce.date()
 })
@@ -266,6 +268,7 @@ export const UpdatePlayerBody = zod.object({
   "wingspanCm": zod.number().optional(),
   "verticalLeapCm": zod.number().optional(),
   "graduationYear": zod.number().optional(),
+  "birthday": zod.coerce.date().nullish(),
   "bio": zod.string().optional(),
   "location": zod.string().nullish(),
   "avatarUrl": zod.string().nullish()
@@ -286,6 +289,7 @@ export const UpdatePlayerResponse = zod.object({
   "bio": zod.string(),
   "status": zod.string().describe('active | pending | inactive'),
   "location": zod.string().nullable(),
+  "birthday": zod.coerce.date().nullish().describe('Player date of birth (PII; admin\/owner\/editor only, never exposed publicly)'),
   "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
   "createdAt": zod.coerce.date()
 })
@@ -296,6 +300,29 @@ export const UpdatePlayerResponse = zod.object({
  */
 export const DeletePlayerParams = zod.object({
   "id": zod.coerce.number()
+})
+
+
+/**
+ * Admins or the profile creator can invite a player by email. The player must have a birthday on file and be at least 12 years old. The invitee is granted shared edit access (everything except the 8 admin-only skills) and is emailed a magic-link / 6-digit code to sign in.
+
+ * @summary Invite a player (12+) by email to manage their own profile
+ */
+export const InvitePlayerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const invitePlayerBodyEmailMin = 3;
+
+
+
+export const InvitePlayerBody = zod.object({
+  "email": zod.string().email().min(invitePlayerBodyEmailMin).describe('Email address of the player to invite')
+})
+
+export const InvitePlayerResponse = zod.object({
+  "email": zod.string(),
+  "message": zod.string()
 })
 
 
@@ -724,6 +751,7 @@ export const ListAdminPlayersResponseItem = zod.object({
   "bio": zod.string(),
   "status": zod.string().describe('active | pending | inactive'),
   "location": zod.string().nullable(),
+  "birthday": zod.coerce.date().nullish().describe('Player date of birth (PII; admin\/owner\/editor only, never exposed publicly)'),
   "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
   "createdAt": zod.coerce.date()
 })
@@ -756,6 +784,7 @@ export const UpdatePlayerStatusResponse = zod.object({
   "bio": zod.string(),
   "status": zod.string().describe('active | pending | inactive'),
   "location": zod.string().nullable(),
+  "birthday": zod.coerce.date().nullish().describe('Player date of birth (PII; admin\/owner\/editor only, never exposed publicly)'),
   "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
   "createdAt": zod.coerce.date()
 })

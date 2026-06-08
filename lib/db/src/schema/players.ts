@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
@@ -13,6 +13,7 @@ export const playersTable = pgTable("players", {
   wingspanCm: integer("wingspan_cm").notNull(),
   verticalLeapCm: integer("vertical_leap_cm").notNull(),
   graduationYear: integer("graduation_year").notNull(),
+  birthday: date("birthday"),
   overallRating: integer("overall_rating").notNull().default(0),
   avatarUrl: text("avatar_url"),
   bio: text("bio").notNull(),

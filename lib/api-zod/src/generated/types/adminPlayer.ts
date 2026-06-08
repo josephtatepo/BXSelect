@@ -25,6 +25,11 @@ export interface AdminPlayer {
   /** @nullable */
   location: string | null;
   /**
+     * Player date of birth (PII; admin/owner/editor only, never exposed publicly)
+     * @nullable
+     */
+  birthday?: Date | null;
+  /**
      * User id of the creator (parent/player) or null for seeded
      * @nullable
      */

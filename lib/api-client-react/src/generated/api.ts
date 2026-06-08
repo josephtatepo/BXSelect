@@ -32,8 +32,10 @@ import type {
   CoachInvitationInput,
   ErrorResponse,
   HealthStatus,
+  InvitePlayerInput,
   MessageResponse,
   PlayerInput,
+  PlayerInviteResult,
   PlayerMedia,
   PlayerMediaInput,
   PlayerMetricsInput,
@@ -1184,6 +1186,80 @@ export const useDeletePlayer = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getDeletePlayerMutationOptions(options));
+    }
+
+export const getInvitePlayerUrl = (id: number,) => {
+
+
+
+
+  return `/api/players/${id}/invite`
+}
+
+/**
+ * Admins or the profile creator can invite a player by email. The player must have a birthday on file and be at least 12 years old. The invitee is granted shared edit access (everything except the 8 admin-only skills) and is emailed a magic-link / 6-digit code to sign in.
+
+ * @summary Invite a player (12+) by email to manage their own profile
+ */
+export const invitePlayer = async (id: number,
+    invitePlayerInput: InvitePlayerInput, options?: RequestInit): Promise<PlayerInviteResult> => {
+
+  return customFetch<PlayerInviteResult>(getInvitePlayerUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      invitePlayerInput,)
+  }
+);}
+
+
+
+
+export const getInvitePlayerMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitePlayer>>, TError,{id: number;data: BodyType<InvitePlayerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof invitePlayer>>, TError,{id: number;data: BodyType<InvitePlayerInput>}, TContext> => {
+
+const mutationKey = ['invitePlayer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof invitePlayer>>, {id: number;data: BodyType<InvitePlayerInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  invitePlayer(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InvitePlayerMutationResult = NonNullable<Awaited<ReturnType<typeof invitePlayer>>>
+    export type InvitePlayerMutationBody = BodyType<InvitePlayerInput>
+    export type InvitePlayerMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Invite a player (12+) by email to manage their own profile
+ */
+export const useInvitePlayer = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invitePlayer>>, TError,{id: number;data: BodyType<InvitePlayerInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof invitePlayer>>,
+        TError,
+        {id: number;data: BodyType<InvitePlayerInput>},
+        TContext
+      > => {
+      return useMutation(getInvitePlayerMutationOptions(options));
     }
 
 export const getGetPlayerMetricsUrl = (id: number,) => {

@@ -22,6 +22,11 @@ export interface PlayerInput {
   wingspanCm: number;
   verticalLeapCm: number;
   graduationYear: number;
+  /**
+     * Player date of birth (YYYY-MM-DD). Required before a player can be invited.
+     * @nullable
+     */
+  birthday?: Date | null;
   bio: string;
   location?: string;
   avatarUrl?: string;

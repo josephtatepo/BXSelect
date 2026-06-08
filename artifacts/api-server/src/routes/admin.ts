@@ -47,6 +47,7 @@ function toAdminPlayer(p: typeof playersTable.$inferSelect) {
     overallRating: p.overallRating,
     avatarUrl: p.avatarUrl,
     bio: p.bio,
+    birthday: p.birthday,
     status: p.status,
     location: p.location,
     createdBy: p.createdBy,

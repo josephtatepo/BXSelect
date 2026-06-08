@@ -1,6 +1,7 @@
 export * from "./users";
 export * from "./login_tokens";
 export * from "./players";
+export * from "./player_editors";
 export * from "./athletic_metrics";
 export * from "./player_media";
 export * from "./coaches";

@@ -163,6 +163,11 @@ export interface AdminPlayer {
   /** @nullable */
   location: string | null;
   /**
+     * Player date of birth (PII; admin/owner/editor only, never exposed publicly)
+     * @nullable
+     */
+  birthday?: string | null;
+  /**
      * User id of the creator (parent/player) or null for seeded
      * @nullable
      */
@@ -197,6 +202,11 @@ export interface PlayerInput {
   wingspanCm: number;
   verticalLeapCm: number;
   graduationYear: number;
+  /**
+     * Player date of birth (YYYY-MM-DD). Required before a player can be invited.
+     * @nullable
+     */
+  birthday?: string | null;
   bio: string;
   location?: string;
   avatarUrl?: string;
@@ -216,11 +226,26 @@ export interface PlayerUpdate {
   wingspanCm?: number;
   verticalLeapCm?: number;
   graduationYear?: number;
+  /** @nullable */
+  birthday?: string | null;
   bio?: string;
   /** @nullable */
   location?: string | null;
   /** @nullable */
   avatarUrl?: string | null;
+}
+
+export interface InvitePlayerInput {
+  /**
+     * Email address of the player to invite
+     * @minLength 3
+     */
+  email: string;
+}
+
+export interface PlayerInviteResult {
+  email: string;
+  message: string;
 }
 
 export interface PlayerMetricsInput {

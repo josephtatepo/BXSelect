@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from "express";
-import { randomBytes, createHash, randomInt, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { db, usersTable, loginTokensTable } from "@workspace/db";
 import { eq, and, isNull, gt, lt, desc, sql } from "drizzle-orm";
@@ -10,10 +10,9 @@ import {
 } from "@workspace/api-zod";
 import { sendMagicLink } from "../lib/mailer";
 import { deriveRoles } from "../lib/auth";
+import { hashToken, issueLoginToken } from "../lib/auth-tokens";
 
 const router = Router();
-
-const TOKEN_TTL_MS = 15 * 60 * 1000;
 
 // Cap how many wrong guesses a single emailed code tolerates before it is burned.
 // Combined with the short TTL and per-email rate limit, this makes brute-forcing
@@ -78,18 +77,6 @@ const verifyEmailRateLimiter = rateLimit({
   handler: tooManyHandler,
 });
 
-function hashToken(raw: string): string {
-  return createHash("sha256").update(raw).digest("hex");
-}
-
-function publicOrigin(): string {
-  const domains = process.env.REPLIT_DOMAINS?.split(",")
-    .map((d) => d.trim())
-    .filter(Boolean);
-  const domain = domains?.[0] ?? process.env.REPLIT_DEV_DOMAIN;
-  return domain ? `https://${domain}` : "http://localhost:5000";
-}
-
 const NEUTRAL_MESSAGE =
   "If that email is valid, a login link is on its way. Check your inbox.";
 
@@ -112,17 +99,7 @@ router.post("/auth/request-link", ipRateLimiter, emailRateLimiter, async (req, r
       [user] = await db.insert(usersTable).values({ email }).returning();
     }
 
-    const rawToken = randomBytes(32).toString("hex");
-    const tokenHash = hashToken(rawToken);
-    const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
-    const codeHash = hashToken(code);
-    const expiresAt = new Date(Date.now() + TOKEN_TTL_MS);
-
-    await db
-      .insert(loginTokensTable)
-      .values({ userId: user.id, tokenHash, codeHash, expiresAt });
-
-    const url = `${publicOrigin()}/api/auth/callback?token=${rawToken}`;
+    const { url, code } = await issueLoginToken(user.id);
     await sendMagicLink(email, url, code);
   } catch (err) {
     req.log.error({ err }, "Failed to process login link request");

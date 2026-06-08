@@ -438,6 +438,60 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /players/{id}/invite:
+    post:
+      operationId: invitePlayer
+      tags: [players]
+      summary: Invite a player (12+) by email to manage their own profile
+      description: >
+        Admins or the profile creator can invite a player by email. The player
+        must have a birthday on file and be at least 12 years old. The invitee is
+        granted shared edit access (everything except the 8 admin-only skills) and
+        is emailed a magic-link / 6-digit code to sign in.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitePlayerInput"
+      responses:
+        "200":
+          description: Invitation sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerInviteResult"
+        "400":
+          description: Invalid input or player not eligible (missing birthday / under 12)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /players/{id}/metrics:
     get:
       operationId: getPlayerMetrics
@@ -1492,6 +1546,10 @@ components:
           description: "active | pending | inactive"
         location:
           type: ["string", "null"]
+        birthday:
+          type: ["string", "null"]
+          format: date
+          description: Player date of birth (PII; admin/owner/editor only, never exposed publicly)
         createdBy:
           type: ["integer", "null"]
           description: User id of the creator (parent/player) or null for seeded
@@ -1523,6 +1581,10 @@ components:
           type: integer
         graduationYear:
           type: integer
+        birthday:
+          type: ["string", "null"]
+          format: date
+          description: Player date of birth (YYYY-MM-DD). Required before a player can be invited.
         bio:
           type: string
         location:
@@ -1557,12 +1619,34 @@ components:
           type: integer
         graduationYear:
           type: integer
+        birthday:
+          type: ["string", "null"]
+          format: date
         bio:
           type: string
         location:
           type: ["string", "null"]
         avatarUrl:
           type: ["string", "null"]
+
+    InvitePlayerInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 3
+          description: Email address of the player to invite
+
+    PlayerInviteResult:
+      type: object
+      required: [email, message]
+      properties:
+        email:
+          type: string
+        message:
+          type: string
 
     PlayerMetricsInput:
       type: object

@@ -1,6 +1,13 @@
 import { Router } from "express";
-import { db, playersTable, athleticMetricsTable, playerMediaTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import {
+  db,
+  playersTable,
+  athleticMetricsTable,
+  playerMediaTable,
+  playerEditorsTable,
+  usersTable,
+} from "@workspace/db";
+import { eq, and, or, inArray } from "drizzle-orm";
 import {
   GetPlayerParams,
   GetPlayerMetricsParams,
@@ -9,8 +16,11 @@ import {
   UpdatePlayerBody,
   SetPlayerMetricsBody,
   AddPlayerMediaBody,
+  InvitePlayerBody,
 } from "@workspace/api-zod";
 import { requireAuth, attachUser, deriveRoles } from "../lib/auth";
+import { issueLoginToken } from "../lib/auth-tokens";
+import { sendPlayerInvite } from "../lib/mailer";
 
 const router = Router();
 
@@ -44,11 +54,50 @@ function toAdminPlayer(p: typeof playersTable.$inferSelect) {
     overallRating: p.overallRating,
     avatarUrl: p.avatarUrl,
     bio: p.bio,
+    birthday: p.birthday,
     status: p.status,
     location: p.location,
     createdBy: p.createdBy,
     createdAt: p.createdAt.toISOString(),
   };
+}
+
+/** Whether a user has been granted shared edit access to a player profile. */
+async function isPlayerEditor(playerId: number, userId: number): Promise<boolean> {
+  const [row] = await db
+    .select({ id: playerEditorsTable.id })
+    .from(playerEditorsTable)
+    .where(
+      and(
+        eq(playerEditorsTable.playerId, playerId),
+        eq(playerEditorsTable.userId, userId),
+      ),
+    )
+    .limit(1);
+  return !!row;
+}
+
+/**
+ * Normalizes a parsed birthday (zod coerces it to a Date) into the `YYYY-MM-DD`
+ * string the Postgres `date` column stores. Date-only inputs parse to UTC
+ * midnight, so slicing the ISO date keeps the calendar day intact.
+ */
+function toDateOnly(value: Date): string {
+  return value.toISOString().slice(0, 10);
+}
+
+/** Player age in whole years from a stored `YYYY-MM-DD` birthday, or null. */
+function ageFromBirthday(birthday: string | null): number | null {
+  if (!birthday) return null;
+  const dob = new Date(`${birthday}T00:00:00Z`);
+  if (Number.isNaN(dob.getTime())) return null;
+  const now = new Date();
+  let age = now.getUTCFullYear() - dob.getUTCFullYear();
+  const monthDelta = now.getUTCMonth() - dob.getUTCMonth();
+  if (monthDelta < 0 || (monthDelta === 0 && now.getUTCDate() < dob.getUTCDate())) {
+    age--;
+  }
+  return age;
 }
 
 /**
@@ -73,7 +122,10 @@ async function loadOwnedPlayer(
 
   const isAdmin = req.currentUser ? deriveRoles(req.currentUser).isAdmin : false;
   const isOwner = player.createdBy != null && player.createdBy === req.currentUser?.id;
-  if (!isAdmin && !isOwner) {
+  const isEditor = req.currentUser
+    ? await isPlayerEditor(player.id, req.currentUser.id)
+    : false;
+  if (!isAdmin && !isOwner && !isEditor) {
     res.status(403).json({ error: "Not authorized to modify this player" });
     return null;
   }
@@ -83,33 +135,36 @@ async function loadOwnedPlayer(
 
 /**
  * Whether the requester may see a non-active player's full details.
- * Owners and admins may; the public may only see active players.
+ * Owners, invited editors, and admins may; the public may only see active players.
  */
-function canViewNonActive(
+async function canViewNonActive(
   req: Parameters<typeof requireAuth>[0],
   player: typeof playersTable.$inferSelect,
-): boolean {
+): Promise<boolean> {
   const user = req.currentUser;
   if (!user) return false;
   if (deriveRoles(user).isAdmin) return true;
-  return player.createdBy != null && player.createdBy === user.id;
+  if (player.createdBy != null && player.createdBy === user.id) return true;
+  return isPlayerEditor(player.id, user.id);
 }
 
 /**
  * Whether the requester may see a player's deep scouting intel (skill matrix +
  * film room). The anonymized roster summary stays public, but the valuable
  * scouting data is reserved for verified scouts (coach/trainer/agent), admins,
- * and a player's own owner (a parent viewing their own athlete).
+ * a player's own owner (a parent viewing their own athlete), and invited
+ * editors (the player themselves).
  */
-function canViewScoutingIntel(
+async function canViewScoutingIntel(
   req: Parameters<typeof requireAuth>[0],
   player: typeof playersTable.$inferSelect,
-): boolean {
+): Promise<boolean> {
   const user = req.currentUser;
   if (!user) return false;
   const derived = deriveRoles(user);
   if (derived.isScout) return true;
-  return player.createdBy != null && player.createdBy === user.id;
+  if (player.createdBy != null && player.createdBy === user.id) return true;
+  return isPlayerEditor(player.id, user.id);
 }
 
 router.get("/players", async (_req, res) => {
@@ -138,12 +193,13 @@ router.post("/players", requireAuth, async (req, res) => {
     return res.status(400).json({ error: "Invalid player input" });
   }
 
-  const { media, ...core } = parsed.data;
+  const { media, birthday, ...core } = parsed.data;
 
   const [created] = await db
     .insert(playersTable)
     .values({
       ...core,
+      birthday: birthday ? toDateOnly(birthday) : null,
       location: core.location ?? null,
       avatarUrl: core.avatarUrl ?? null,
       status: "pending",
@@ -170,10 +226,25 @@ router.post("/players", requireAuth, async (req, res) => {
 });
 
 router.get("/players/mine", requireAuth, async (req, res) => {
+  const uid = req.currentUser!.id;
+
+  // "My Prospects" spans profiles the caller created AND profiles they've been
+  // invited to edit (shared multi-editor model: both parent and player see it).
+  const editorRows = await db
+    .select({ playerId: playerEditorsTable.playerId })
+    .from(playerEditorsTable)
+    .where(eq(playerEditorsTable.userId, uid));
+  const editorIds = editorRows.map((r) => r.playerId);
+
+  const where =
+    editorIds.length > 0
+      ? or(eq(playersTable.createdBy, uid), inArray(playersTable.id, editorIds))
+      : eq(playersTable.createdBy, uid);
+
   const players = await db
     .select()
     .from(playersTable)
-    .where(eq(playersTable.createdBy, req.currentUser!.id))
+    .where(where)
     .orderBy(playersTable.createdAt);
 
   return res.json(players.map(toAdminPlayer));
@@ -195,12 +266,16 @@ router.get("/players/:id", attachUser, async (req, res) => {
     return res.status(404).json({ error: "Player not found" });
   }
 
-  // Non-active profiles are visible only to their owner or an admin.
-  if (player.status !== "active" && !canViewNonActive(req, player)) {
+  // Non-active profiles are visible only to their owner, an invited editor, or an admin.
+  if (player.status !== "active" && !(await canViewNonActive(req, player))) {
     return res.status(404).json({ error: "Player not found" });
   }
 
-  return res.json(player);
+  // Birthday is PII — never expose it on the public profile read. It is only
+  // returned to owners/editors/admins via /players/mine and the admin reads.
+  const publicPlayer: Record<string, unknown> = { ...player };
+  delete publicPlayer["birthday"];
+  return res.json(publicPlayer);
 });
 
 router.patch("/players/:id", requireAuth, async (req, res) => {
@@ -217,9 +292,17 @@ router.patch("/players/:id", requireAuth, async (req, res) => {
   const player = await loadOwnedPlayer(req, res, id);
   if (!player) return;
 
+  // birthday is omitted when absent (no change) and stored as a date-only
+  // string; an explicit null clears it.
+  const { birthday, ...rest } = parsed.data;
   const [updated] = await db
     .update(playersTable)
-    .set(parsed.data)
+    .set({
+      ...rest,
+      ...(birthday !== undefined
+        ? { birthday: birthday === null ? null : toDateOnly(birthday) }
+        : {}),
+    })
     .where(eq(playersTable.id, id))
     .returning();
 
@@ -239,6 +322,79 @@ router.delete("/players/:id", requireAuth, async (req, res) => {
   return res.status(204).end();
 });
 
+router.post("/players/:id/invite", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "Invalid player id" });
+  }
+
+  const parsed = InvitePlayerBody.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "A valid email is required" });
+  }
+
+  const [player] = await db
+    .select()
+    .from(playersTable)
+    .where(eq(playersTable.id, id))
+    .limit(1);
+  if (!player) {
+    return res.status(404).json({ error: "Player not found" });
+  }
+
+  // Only an admin or the profile's creator may invite. Invited editors cannot
+  // re-invite further people.
+  const isAdmin = req.currentUser ? deriveRoles(req.currentUser).isAdmin : false;
+  const isOwner =
+    player.createdBy != null && player.createdBy === req.currentUser?.id;
+  if (!isAdmin && !isOwner) {
+    return res
+      .status(403)
+      .json({ error: "Not authorized to invite for this player" });
+  }
+
+  // Players may only be invited once they are old enough to manage their own
+  // profile. Age is derived from the birthday on file.
+  const age = ageFromBirthday(player.birthday);
+  if (age == null) {
+    return res
+      .status(400)
+      .json({ error: "Add the player's birthday before sending an invite." });
+  }
+  if (age < 12) {
+    return res
+      .status(400)
+      .json({ error: "Players must be at least 12 years old to be invited." });
+  }
+
+  const email = parsed.data.email.trim().toLowerCase();
+
+  try {
+    let [user] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.email, email))
+      .limit(1);
+    if (!user) {
+      [user] = await db.insert(usersTable).values({ email }).returning();
+    }
+
+    // Grant shared edit access (idempotent — re-inviting the same email is a no-op).
+    await db
+      .insert(playerEditorsTable)
+      .values({ playerId: id, userId: user.id })
+      .onConflictDoNothing();
+
+    const { url, code } = await issueLoginToken(user.id);
+    await sendPlayerInvite(email, url, code, player.alias);
+  } catch (err) {
+    req.log.error({ err }, "Failed to send player invite");
+    return res.status(500).json({ error: "Failed to send invitation" });
+  }
+
+  return res.json({ email, message: "Invitation sent." });
+});
+
 router.get("/players/:id/metrics", attachUser, async (req, res) => {
   const parsed = GetPlayerMetricsParams.safeParse({ id: Number(req.params.id) });
   if (!parsed.success) {
@@ -253,10 +409,10 @@ router.get("/players/:id/metrics", attachUser, async (req, res) => {
   if (!player) {
     return res.status(404).json({ error: "Player not found" });
   }
-  if (player.status !== "active" && !canViewNonActive(req, player)) {
+  if (player.status !== "active" && !(await canViewNonActive(req, player))) {
     return res.status(404).json({ error: "Player not found" });
   }
-  if (!canViewScoutingIntel(req, player)) {
+  if (!(await canViewScoutingIntel(req, player))) {
     return res
       .status(403)
       .json({ error: "Scout, trainer, or agent access required" });
@@ -368,10 +524,10 @@ router.get("/players/:id/media", attachUser, async (req, res) => {
   if (!playerCheck) {
     return res.status(404).json({ error: "Player not found" });
   }
-  if (playerCheck.status !== "active" && !canViewNonActive(req, playerCheck)) {
+  if (playerCheck.status !== "active" && !(await canViewNonActive(req, playerCheck))) {
     return res.status(404).json({ error: "Player not found" });
   }
-  if (!canViewScoutingIntel(req, playerCheck)) {
+  if (!(await canViewScoutingIntel(req, playerCheck))) {
     return res
       .status(403)
       .json({ error: "Scout, trainer, or agent access required" });

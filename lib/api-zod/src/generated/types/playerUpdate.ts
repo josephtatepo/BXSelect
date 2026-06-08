@@ -18,6 +18,8 @@ export interface PlayerUpdate {
   wingspanCm?: number;
   verticalLeapCm?: number;
   graduationYear?: number;
+  /** @nullable */
+  birthday?: Date | null;
   bio?: string;
   /** @nullable */
   location?: string | null;
