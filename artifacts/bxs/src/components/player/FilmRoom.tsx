@@ -1,10 +1,25 @@
 import { useState } from "react";
-import { useGetPlayerMedia, getGetPlayerMediaQueryKey, PlayerMedia } from "@workspace/api-client-react";
+import {
+  useGetPlayerMedia,
+  getGetPlayerMediaQueryKey,
+  useGetMediaComments,
+  getGetMediaCommentsQueryKey,
+  useAddMediaComment,
+  useDeleteMediaComment,
+  useGetCurrentUser,
+  getGetCurrentUserQueryKey,
+  PlayerMedia,
+  MediaComment,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Play, Clock, CalendarDays, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Play, Clock, CalendarDays, Lock, MessageSquare, Trash2, Send } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 function getYouTubeId(url: string): string | null {
   const patterns = [
@@ -40,9 +55,164 @@ function resolveThumbnail(item: PlayerMedia): string | null {
   return null;
 }
 
+function formatRelativeTime(dateStr: string): string {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(dateStr).toLocaleDateString();
+}
+
+function CommentThread({
+  playerId,
+  mediaId,
+  currentUserId,
+  isAdmin,
+}: {
+  playerId: number;
+  mediaId: number;
+  currentUserId: number | null;
+  isAdmin: boolean;
+}) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [draft, setDraft] = useState("");
+
+  const queryKey = getGetMediaCommentsQueryKey(playerId, mediaId);
+  const { data: comments, isLoading } = useGetMediaComments(playerId, mediaId, {
+    query: { queryKey, retry: false },
+  });
+  const addComment = useAddMediaComment();
+  const deleteComment = useDeleteMediaComment();
+
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const body = draft.trim();
+    if (!body) return;
+    addComment.mutate(
+      { id: playerId, mediaId, data: { body } },
+      {
+        onSuccess: () => {
+          setDraft("");
+          refresh();
+        },
+        onError: () =>
+          toast({ title: "Failed to post comment", variant: "destructive" }),
+      },
+    );
+  };
+
+  const handleDelete = (commentId: number) => {
+    deleteComment.mutate(
+      { id: playerId, mediaId, commentId },
+      {
+        onSuccess: refresh,
+        onError: () =>
+          toast({ title: "Failed to delete comment", variant: "destructive" }),
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-4 pt-4 border-t border-border">
+      <div className="flex items-center gap-2">
+        <MessageSquare className="h-4 w-4 text-primary" />
+        <h4 className="text-xs font-display font-bold uppercase tracking-widest text-muted-foreground">
+          Coach Feedback
+        </h4>
+        {comments && comments.length > 0 && (
+          <span className="text-[10px] font-mono text-muted-foreground/60">
+            ({comments.length})
+          </span>
+        )}
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-2">
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-4/5" />
+        </div>
+      ) : !comments || comments.length === 0 ? (
+        <p className="text-sm text-muted-foreground/60 italic py-1">
+          No feedback yet.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {comments.map((c: MediaComment) => (
+            <div
+              key={c.id}
+              className="group relative flex gap-3 rounded-lg bg-background/40 border border-border/50 p-3"
+            >
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
+                  <span className="text-[11px] font-bold text-primary truncate max-w-[160px]">
+                    {c.authorEmail}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground/50 font-mono shrink-0">
+                    {formatRelativeTime(c.createdAt)}
+                  </span>
+                </div>
+                <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap break-words">
+                  {c.body}
+                </p>
+              </div>
+              {(isAdmin || (currentUserId != null && c.userId === currentUserId)) && (
+                <button
+                  onClick={() => handleDelete(c.id)}
+                  disabled={deleteComment.isPending}
+                  className="opacity-0 group-hover:opacity-100 shrink-0 text-muted-foreground/40 hover:text-destructive transition-all self-start mt-0.5"
+                  aria-label="Delete comment"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {currentUserId != null && (
+        <form onSubmit={handleSubmit} className="flex gap-2 items-end">
+          <Textarea
+            value={draft}
+            onChange={e => setDraft(e.target.value)}
+            placeholder="Leave feedback on this clip..."
+            rows={2}
+            className="bg-background resize-none text-sm flex-1"
+            onKeyDown={e => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                handleSubmit(e as unknown as React.FormEvent);
+              }
+            }}
+          />
+          <Button
+            type="submit"
+            size="icon"
+            disabled={!draft.trim() || addComment.isPending}
+            className="shrink-0 h-9 w-9"
+          >
+            <Send className="h-4 w-4" />
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+}
+
 export default function FilmRoom({ playerId }: { playerId: number }) {
   const { data: mediaItems, isLoading, error } = useGetPlayerMedia(playerId, {
     query: { enabled: !!playerId, queryKey: getGetPlayerMediaQueryKey(playerId), retry: false },
+  });
+  const { data: user } = useGetCurrentUser({
+    query: { retry: false, queryKey: getGetCurrentUserQueryKey() },
   });
   const [activeVideo, setActiveVideo] = useState<PlayerMedia | null>(null);
 
@@ -139,6 +309,9 @@ export default function FilmRoom({ playerId }: { playerId: number }) {
     );
   };
 
+  const currentUserId = user?.id ?? null;
+  const isAdmin = !!user?.isAdmin;
+
   return (
     <div className="flex flex-col h-full space-y-6">
       <div className="flex items-center justify-between border-b border-border pb-4">
@@ -172,14 +345,22 @@ export default function FilmRoom({ playerId }: { playerId: number }) {
         )}
       </div>
 
-      <div className="mt-4 mb-6">
+      <div className="mt-4">
         <h3 className="font-display text-xl font-bold text-foreground">{currentVideo.title}</h3>
         <p className="text-sm text-muted-foreground font-mono mt-1">
           {currentVideo.durationSeconds > 0 && `${formatDuration(currentVideo.durationSeconds)} • `}Recorded {new Date(currentVideo.recordedAt).toLocaleDateString()}
         </p>
       </div>
 
-      {/* Tabs */}
+      {/* Coach Feedback / Comments */}
+      <CommentThread
+        playerId={playerId}
+        mediaId={currentVideo.id}
+        currentUserId={currentUserId}
+        isAdmin={isAdmin}
+      />
+
+      {/* Playlist Tabs */}
       <Tabs defaultValue="highlights" className="w-full">
         <TabsList className="w-full bg-muted/50 p-1 rounded-lg grid grid-cols-3 mb-4">
           <TabsTrigger value="highlights" className="font-display uppercase tracking-wider text-xs rounded-md data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Highlights</TabsTrigger>

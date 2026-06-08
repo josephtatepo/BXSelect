@@ -21,6 +21,8 @@ export * from './coachInvitationInput';
 export * from './errorResponse';
 export * from './healthStatus';
 export * from './invitePlayerInput';
+export * from './mediaComment';
+export * from './mediaCommentInput';
 export * from './memberRole';
 export * from './messageResponse';
 export * from './playerInput';

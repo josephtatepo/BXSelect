@@ -34,6 +34,8 @@ import type {
   ErrorResponse,
   HealthStatus,
   InvitePlayerInput,
+  MediaComment,
+  MediaCommentInput,
   MessageResponse,
   PlayerInput,
   PlayerInviteResult,
@@ -1637,6 +1639,240 @@ export const useDeletePlayerMedia = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getDeletePlayerMediaMutationOptions(options));
+    }
+
+export const getGetMediaCommentsUrl = (id: number,
+    mediaId: number,) => {
+
+
+
+
+  return `/api/players/${id}/media/${mediaId}/comments`
+}
+
+/**
+ * Visible to the same audience as the film room: verified scouts (coach/trainer/agent), admins, and the player's owner/editor.
+
+ * @summary Get comments on a specific film room video
+ */
+export const getMediaComments = async (id: number,
+    mediaId: number, options?: RequestInit): Promise<MediaComment[]> => {
+
+  return customFetch<MediaComment[]>(getGetMediaCommentsUrl(id,mediaId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMediaCommentsQueryKey = (id: number,
+    mediaId: number,) => {
+    return [
+    `/api/players/${id}/media/${mediaId}/comments`
+    ] as const;
+    }
+
+
+export const getGetMediaCommentsQueryOptions = <TData = Awaited<ReturnType<typeof getMediaComments>>, TError = ErrorType<ErrorResponse>>(id: number,
+    mediaId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMediaComments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMediaCommentsQueryKey(id,mediaId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMediaComments>>> = ({ signal }) => getMediaComments(id,mediaId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id && mediaId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMediaComments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMediaCommentsQueryResult = NonNullable<Awaited<ReturnType<typeof getMediaComments>>>
+export type GetMediaCommentsQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get comments on a specific film room video
+ */
+
+export function useGetMediaComments<TData = Awaited<ReturnType<typeof getMediaComments>>, TError = ErrorType<ErrorResponse>>(
+ id: number,
+    mediaId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMediaComments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMediaCommentsQueryOptions(id,mediaId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAddMediaCommentUrl = (id: number,
+    mediaId: number,) => {
+
+
+
+
+  return `/api/players/${id}/media/${mediaId}/comments`
+}
+
+/**
+ * Available to verified scouts (coach/trainer/agent), admins, and the player's owner/editor.
+
+ * @summary Add a comment to a film room video
+ */
+export const addMediaComment = async (id: number,
+    mediaId: number,
+    mediaCommentInput: MediaCommentInput, options?: RequestInit): Promise<MediaComment> => {
+
+  return customFetch<MediaComment>(getAddMediaCommentUrl(id,mediaId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      mediaCommentInput,)
+  }
+);}
+
+
+
+
+export const getAddMediaCommentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addMediaComment>>, TError,{id: number;mediaId: number;data: BodyType<MediaCommentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addMediaComment>>, TError,{id: number;mediaId: number;data: BodyType<MediaCommentInput>}, TContext> => {
+
+const mutationKey = ['addMediaComment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addMediaComment>>, {id: number;mediaId: number;data: BodyType<MediaCommentInput>}> = (props) => {
+          const {id,mediaId,data} = props ?? {};
+
+          return  addMediaComment(id,mediaId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddMediaCommentMutationResult = NonNullable<Awaited<ReturnType<typeof addMediaComment>>>
+    export type AddMediaCommentMutationBody = BodyType<MediaCommentInput>
+    export type AddMediaCommentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Add a comment to a film room video
+ */
+export const useAddMediaComment = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addMediaComment>>, TError,{id: number;mediaId: number;data: BodyType<MediaCommentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addMediaComment>>,
+        TError,
+        {id: number;mediaId: number;data: BodyType<MediaCommentInput>},
+        TContext
+      > => {
+      return useMutation(getAddMediaCommentMutationOptions(options));
+    }
+
+export const getDeleteMediaCommentUrl = (id: number,
+    mediaId: number,
+    commentId: number,) => {
+
+
+
+
+  return `/api/players/${id}/media/${mediaId}/comments/${commentId}`
+}
+
+/**
+ * @summary Delete a film room comment (author or admin)
+ */
+export const deleteMediaComment = async (id: number,
+    mediaId: number,
+    commentId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteMediaCommentUrl(id,mediaId,commentId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteMediaCommentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMediaComment>>, TError,{id: number;mediaId: number;commentId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMediaComment>>, TError,{id: number;mediaId: number;commentId: number}, TContext> => {
+
+const mutationKey = ['deleteMediaComment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMediaComment>>, {id: number;mediaId: number;commentId: number}> = (props) => {
+          const {id,mediaId,commentId} = props ?? {};
+
+          return  deleteMediaComment(id,mediaId,commentId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMediaCommentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMediaComment>>>
+
+    export type DeleteMediaCommentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a film room comment (author or admin)
+ */
+export const useDeleteMediaComment = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMediaComment>>, TError,{id: number;mediaId: number;commentId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMediaComment>>,
+        TError,
+        {id: number;mediaId: number;commentId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteMediaCommentMutationOptions(options));
     }
 
 export const getListCoachesUrl = () => {

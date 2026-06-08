@@ -462,6 +462,56 @@ export const DeletePlayerMediaParams = zod.object({
 
 
 /**
+ * Visible to the same audience as the film room: verified scouts (coach/trainer/agent), admins, and the player's owner/editor.
+
+ * @summary Get comments on a specific film room video
+ */
+export const GetMediaCommentsParams = zod.object({
+  "id": zod.coerce.number(),
+  "mediaId": zod.coerce.number()
+})
+
+export const GetMediaCommentsResponseItem = zod.object({
+  "id": zod.number(),
+  "mediaId": zod.number(),
+  "authorEmail": zod.string(),
+  "userId": zod.number().nullish(),
+  "body": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const GetMediaCommentsResponse = zod.array(GetMediaCommentsResponseItem)
+
+
+/**
+ * Available to verified scouts (coach/trainer/agent), admins, and the player's owner/editor.
+
+ * @summary Add a comment to a film room video
+ */
+export const AddMediaCommentParams = zod.object({
+  "id": zod.coerce.number(),
+  "mediaId": zod.coerce.number()
+})
+
+export const addMediaCommentBodyBodyMax = 2000;
+
+
+
+export const AddMediaCommentBody = zod.object({
+  "body": zod.string().min(1).max(addMediaCommentBodyBodyMax)
+})
+
+
+/**
+ * @summary Delete a film room comment (author or admin)
+ */
+export const DeleteMediaCommentParams = zod.object({
+  "id": zod.coerce.number(),
+  "mediaId": zod.coerce.number(),
+  "commentId": zod.coerce.number()
+})
+
+
+/**
  * @summary List all coach profiles
  */
 export const ListCoachesResponseItem = zod.object({

@@ -268,6 +268,24 @@ export interface PlayerInviteResult {
   message: string;
 }
 
+export interface MediaComment {
+  id: number;
+  mediaId: number;
+  authorEmail: string;
+  /** @nullable */
+  userId?: number | null;
+  body: string;
+  createdAt: string;
+}
+
+export interface MediaCommentInput {
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  body: string;
+}
+
 export interface PlayerMetricsInput {
   /**
      * @minimum 0

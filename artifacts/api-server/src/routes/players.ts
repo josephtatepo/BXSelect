@@ -4,6 +4,7 @@ import {
   playersTable,
   athleticMetricsTable,
   playerMediaTable,
+  playerMediaCommentsTable,
   playerEditorsTable,
   usersTable,
 } from "@workspace/db";
@@ -12,6 +13,10 @@ import {
   GetPlayerParams,
   GetPlayerMetricsParams,
   GetPlayerMediaParams,
+  GetMediaCommentsParams,
+  AddMediaCommentParams,
+  AddMediaCommentBody,
+  DeleteMediaCommentParams,
   CreatePlayerBody,
   UpdatePlayerBody,
   SetPlayerMetricsBody,
@@ -615,5 +620,156 @@ router.delete("/players/:id/media/:mediaId", requireAuth, async (req, res) => {
     .where(and(eq(playerMediaTable.id, mediaId), eq(playerMediaTable.playerId, id)));
   return res.status(204).end();
 });
+
+// ─── Film Room Comments ──────────────────────────────────────────────────────
+
+/**
+ * Loads a player + its media item, verifies the caller may view scouting intel,
+ * and returns both. Sends the appropriate error response and returns null on
+ * any failure.
+ */
+async function loadMediaForComments(
+  req: Parameters<typeof requireAuth>[0],
+  res: Parameters<typeof requireAuth>[1],
+  playerId: number,
+  mediaId: number,
+) {
+  const [player] = await db
+    .select()
+    .from(playersTable)
+    .where(eq(playersTable.id, playerId))
+    .limit(1);
+  if (!player) {
+    res.status(404).json({ error: "Player not found" });
+    return null;
+  }
+
+  const canSee = await canViewScoutingIntel(req, player);
+  if (!canSee) {
+    res.status(403).json({ error: "Insufficient role to view film room" });
+    return null;
+  }
+
+  const [media] = await db
+    .select()
+    .from(playerMediaTable)
+    .where(and(eq(playerMediaTable.id, mediaId), eq(playerMediaTable.playerId, playerId)))
+    .limit(1);
+  if (!media) {
+    res.status(404).json({ error: "Media not found" });
+    return null;
+  }
+
+  return { player, media };
+}
+
+router.get(
+  "/players/:id/media/:mediaId/comments",
+  requireAuth,
+  async (req, res) => {
+    const parsed = GetMediaCommentsParams.safeParse({
+      id: Number(req.params.id),
+      mediaId: Number(req.params.mediaId),
+    });
+    if (!parsed.success) return res.status(400).json({ error: "Invalid id" });
+    const { id, mediaId } = parsed.data;
+
+    const ctx = await loadMediaForComments(req, res, id, mediaId);
+    if (!ctx) return;
+
+    const comments = await db
+      .select({
+        id: playerMediaCommentsTable.id,
+        mediaId: playerMediaCommentsTable.mediaId,
+        userId: playerMediaCommentsTable.userId,
+        authorEmail: playerMediaCommentsTable.authorEmail,
+        body: playerMediaCommentsTable.body,
+        createdAt: playerMediaCommentsTable.createdAt,
+      })
+      .from(playerMediaCommentsTable)
+      .where(eq(playerMediaCommentsTable.mediaId, mediaId))
+      .orderBy(playerMediaCommentsTable.createdAt);
+
+    return res.json(comments);
+  },
+);
+
+router.post(
+  "/players/:id/media/:mediaId/comments",
+  requireAuth,
+  async (req, res) => {
+    const paramsParsed = AddMediaCommentParams.safeParse({
+      id: Number(req.params.id),
+      mediaId: Number(req.params.mediaId),
+    });
+    if (!paramsParsed.success) return res.status(400).json({ error: "Invalid id" });
+    const { id, mediaId } = paramsParsed.data;
+
+    const bodyParsed = AddMediaCommentBody.safeParse(req.body);
+    if (!bodyParsed.success) return res.status(400).json({ error: "Invalid comment body" });
+
+    const ctx = await loadMediaForComments(req, res, id, mediaId);
+    if (!ctx) return;
+
+    const [created] = await db
+      .insert(playerMediaCommentsTable)
+      .values({
+        mediaId,
+        playerId: id,
+        userId: req.currentUser!.id,
+        authorEmail: req.currentUser!.email,
+        body: bodyParsed.data.body.trim(),
+      })
+      .returning();
+
+    return res.status(201).json({
+      id: created.id,
+      mediaId: created.mediaId,
+      userId: created.userId,
+      authorEmail: created.authorEmail,
+      body: created.body,
+      createdAt: created.createdAt,
+    });
+  },
+);
+
+router.delete(
+  "/players/:id/media/:mediaId/comments/:commentId",
+  requireAuth,
+  async (req, res) => {
+    const parsed = DeleteMediaCommentParams.safeParse({
+      id: Number(req.params.id),
+      mediaId: Number(req.params.mediaId),
+      commentId: Number(req.params.commentId),
+    });
+    if (!parsed.success) return res.status(400).json({ error: "Invalid id" });
+    const { id, mediaId, commentId } = parsed.data;
+
+    const [comment] = await db
+      .select()
+      .from(playerMediaCommentsTable)
+      .where(
+        and(
+          eq(playerMediaCommentsTable.id, commentId),
+          eq(playerMediaCommentsTable.mediaId, mediaId),
+          eq(playerMediaCommentsTable.playerId, id),
+        ),
+      )
+      .limit(1);
+    if (!comment) return res.status(404).json({ error: "Comment not found" });
+
+    const isAdmin = deriveRoles(req.currentUser!).isAdmin;
+    const isAuthor = comment.userId === req.currentUser!.id;
+    if (!isAdmin && !isAuthor) {
+      return res.status(403).json({ error: "Not authorized to delete this comment" });
+    }
+
+    await db
+      .delete(playerMediaCommentsTable)
+      .where(eq(playerMediaCommentsTable.id, commentId));
+
+    return res.status(204).end();
+  },
+);
 
 export default router;

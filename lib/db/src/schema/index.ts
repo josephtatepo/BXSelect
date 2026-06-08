@@ -5,6 +5,7 @@ export * from "./players";
 export * from "./player_editors";
 export * from "./athletic_metrics";
 export * from "./player_media";
+export * from "./player_media_comments";
 export * from "./coaches";
 export * from "./coach_invitations";
 export * from "./tournaments";
