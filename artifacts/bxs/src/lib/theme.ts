@@ -13,8 +13,10 @@ function applyTheme(theme: Theme) {
   const root = document.documentElement;
   if (theme === "light") {
     root.classList.add("light");
+    root.classList.remove("dark");
   } else {
     root.classList.remove("light");
+    root.classList.add("dark");
   }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {

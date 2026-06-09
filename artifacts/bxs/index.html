@@ -35,8 +35,12 @@
             document.documentElement.classList.add("light");
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute("content", "#ffffff");
+          } else {
+            document.documentElement.classList.add("dark");
           }
-        } catch (e) {}
+        } catch (e) {
+          document.documentElement.classList.add("dark");
+        }
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
