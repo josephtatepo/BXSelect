@@ -49,9 +49,9 @@ export function Navbar() {
   };
 
   const linkClass =
-    "text-sm font-medium text-muted-foreground transition-colors hover:text-foreground flex items-center gap-2";
+    "text-sm font-medium text-white/60 transition-colors hover:text-white flex items-center gap-2";
   const mobileLinkClass =
-    "text-base font-medium text-foreground/90 transition-colors hover:text-primary flex items-center gap-3 py-3 border-b border-border/40";
+    "text-base font-medium text-white/80 transition-colors hover:text-primary flex items-center gap-3 py-3 border-b border-white/10";
 
   const AdminLink = ({ mobile = false }: { mobile?: boolean }) => (
     <Link href="/admin" className={mobile ? mobileLinkClass : linkClass}>
@@ -107,7 +107,7 @@ export function Navbar() {
   );
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <nav className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#0a0a0b]/95 backdrop-blur supports-[backdrop-filter]:bg-[#0a0a0b]/90">
       <div className="container flex h-16 items-center">
         <Link href="/" className="flex items-center transition-opacity hover:opacity-80" aria-label="BXSelect home">
           <img src={logoUrl} alt="BXSelect" className="h-9 w-auto" />
@@ -117,22 +117,22 @@ export function Navbar() {
         <div className="ml-auto hidden items-center space-x-6 md:flex">
           {links}
           <InstallPWA />
-          <ThemeToggle />
+          <ThemeToggle className="flex h-9 w-9 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white" />
         </div>
 
         {/* Mobile nav */}
         <div className="ml-auto flex items-center gap-1 md:hidden">
-          <ThemeToggle />
+          <ThemeToggle className="flex h-9 w-9 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white" />
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger
-              className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="flex h-11 w-11 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white"
               aria-label="Open menu"
             >
               <Menu className="h-6 w-6" />
             </SheetTrigger>
-            <SheetContent side="right" className="w-[80vw] max-w-xs bg-background">
+            <SheetContent side="right" className="w-[80vw] max-w-xs bg-[#0a0a0b] border-white/10">
               <SheetHeader>
-                <SheetTitle className="font-display uppercase tracking-tight text-xl text-left">
+                <SheetTitle className="font-display uppercase tracking-tight text-xl text-left text-white">
                   Menu
                 </SheetTitle>
               </SheetHeader>
