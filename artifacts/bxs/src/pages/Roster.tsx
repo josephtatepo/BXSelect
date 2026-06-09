@@ -151,9 +151,11 @@ export default function Roster() {
               <Link
                 key={player.id}
                 href={`/players/${player.id}`}
-                className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
+                className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-t-none rounded-b-xl"
               >
-                <Card className="h-full bg-card/60 border border-primary transition-all duration-300 hover:border-primary/70 hover:shadow-[0_0_20px_-5px_hsl(var(--primary)_/_0.3)]">
+                {/* Gradient border: invisible at top → full orange at bottom */}
+                <div className="h-full p-px bg-gradient-to-b from-transparent to-primary rounded-t-none rounded-b-xl transition-all duration-300 hover:shadow-[0_0_20px_-5px_hsl(var(--primary)_/_0.4)]">
+                <Card className="h-full bg-card/60 overflow-hidden rounded-t-none rounded-b-xl border-0">
                   <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                     <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent z-10" />
                     <img
@@ -202,6 +204,7 @@ export default function Roster() {
                     </div>
                   </CardContent>
                 </Card>
+                </div>
               </Link>
             ))}
           </div>
