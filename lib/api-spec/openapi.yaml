@@ -842,6 +842,306 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /players/{id}/seasons:
+    get:
+      operationId: listPlayerSeasons
+      tags: [players]
+      summary: List all seasons (with tournaments) for a player
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Seasons list newest-first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlayerSeasonWithTournaments"
+        "404":
+          description: Player not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createPlayerSeason
+      tags: [players]
+      summary: Add a season (owner / editor / admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerSeasonInput"
+      responses:
+        "201":
+          description: Created season
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerSeasonWithTournaments"
+        "400":
+          description: Validation error or duplicate year
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /players/{id}/seasons/{seasonId}:
+    patch:
+      operationId: updatePlayerSeason
+      tags: [players]
+      summary: Update matchesPlayed for a season
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerSeasonUpdate"
+      responses:
+        "200":
+          description: Updated season
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerSeasonWithTournaments"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deletePlayerSeason
+      tags: [players]
+      summary: Delete a season and all its tournaments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /players/{id}/seasons/{seasonId}/tournaments:
+    post:
+      operationId: addPlayerTournament
+      tags: [players]
+      summary: Add a tournament entry to a season
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerTournamentInput"
+      responses:
+        "201":
+          description: Created tournament entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerTournament"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Season not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /players/{id}/seasons/{seasonId}/tournaments/{entryId}:
+    patch:
+      operationId: updatePlayerTournament
+      tags: [players]
+      summary: Update a tournament entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerTournamentUpdate"
+      responses:
+        "200":
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerTournament"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deletePlayerTournament
+      tags: [players]
+      summary: Delete a tournament entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: seasonId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /coaches:
     get:
       operationId: listCoaches
@@ -2185,6 +2485,86 @@ components:
         status:
           type: string
           description: "invited | confirmed | declined"
+
+    PlayerTournament:
+      type: object
+      required: [id, seasonId, name, createdAt]
+      properties:
+        id:
+          type: integer
+        seasonId:
+          type: integer
+        name:
+          type: string
+        location:
+          type: ["string", "null"]
+        result:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    PlayerSeasonWithTournaments:
+      type: object
+      required: [id, playerId, year, createdAt, tournaments]
+      properties:
+        id:
+          type: integer
+        playerId:
+          type: integer
+        year:
+          type: integer
+        matchesPlayed:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        tournaments:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlayerTournament"
+
+    PlayerSeasonInput:
+      type: object
+      required: [year]
+      properties:
+        year:
+          type: integer
+          minimum: 2000
+          maximum: 2100
+        matchesPlayed:
+          type: integer
+          minimum: 0
+
+    PlayerSeasonUpdate:
+      type: object
+      properties:
+        matchesPlayed:
+          type: ["integer", "null"]
+          minimum: 0
+
+    PlayerTournamentInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        location:
+          type: string
+        result:
+          type: string
+
+    PlayerTournamentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        location:
+          type: ["string", "null"]
+        result:
+          type: ["string", "null"]
 
     AdminSummary:
       type: object

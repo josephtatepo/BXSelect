@@ -516,6 +516,149 @@ export const DeleteMediaCommentParams = zod.object({
 
 
 /**
+ * @summary List all seasons (with tournaments) for a player
+ */
+export const ListPlayerSeasonsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListPlayerSeasonsResponseItem = zod.object({
+  "id": zod.number(),
+  "playerId": zod.number(),
+  "year": zod.number(),
+  "matchesPlayed": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "tournaments": zod.array(zod.object({
+  "id": zod.number(),
+  "seasonId": zod.number(),
+  "name": zod.string(),
+  "location": zod.string().nullish(),
+  "result": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}))
+})
+export const ListPlayerSeasonsResponse = zod.array(ListPlayerSeasonsResponseItem)
+
+
+/**
+ * @summary Add a season (owner / editor / admin)
+ */
+export const CreatePlayerSeasonParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const createPlayerSeasonBodyYearMin = 2000;
+export const createPlayerSeasonBodyYearMax = 2100;
+
+export const createPlayerSeasonBodyMatchesPlayedMin = 0;
+
+
+
+export const CreatePlayerSeasonBody = zod.object({
+  "year": zod.number().min(createPlayerSeasonBodyYearMin).max(createPlayerSeasonBodyYearMax),
+  "matchesPlayed": zod.number().min(createPlayerSeasonBodyMatchesPlayedMin).optional()
+})
+
+
+/**
+ * @summary Update matchesPlayed for a season
+ */
+export const UpdatePlayerSeasonParams = zod.object({
+  "id": zod.coerce.number(),
+  "seasonId": zod.coerce.number()
+})
+
+export const updatePlayerSeasonBodyMatchesPlayedMin = 0;
+
+
+
+export const UpdatePlayerSeasonBody = zod.object({
+  "matchesPlayed": zod.number().min(updatePlayerSeasonBodyMatchesPlayedMin).nullish()
+})
+
+export const UpdatePlayerSeasonResponse = zod.object({
+  "id": zod.number(),
+  "playerId": zod.number(),
+  "year": zod.number(),
+  "matchesPlayed": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "tournaments": zod.array(zod.object({
+  "id": zod.number(),
+  "seasonId": zod.number(),
+  "name": zod.string(),
+  "location": zod.string().nullish(),
+  "result": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Delete a season and all its tournaments
+ */
+export const DeletePlayerSeasonParams = zod.object({
+  "id": zod.coerce.number(),
+  "seasonId": zod.coerce.number()
+})
+
+
+/**
+ * @summary Add a tournament entry to a season
+ */
+export const AddPlayerTournamentParams = zod.object({
+  "id": zod.coerce.number(),
+  "seasonId": zod.coerce.number()
+})
+
+
+
+
+export const AddPlayerTournamentBody = zod.object({
+  "name": zod.string().min(1),
+  "location": zod.string().optional(),
+  "result": zod.string().optional()
+})
+
+
+/**
+ * @summary Update a tournament entry
+ */
+export const UpdatePlayerTournamentParams = zod.object({
+  "id": zod.coerce.number(),
+  "seasonId": zod.coerce.number(),
+  "entryId": zod.coerce.number()
+})
+
+
+
+
+export const UpdatePlayerTournamentBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "location": zod.string().nullish(),
+  "result": zod.string().nullish()
+})
+
+export const UpdatePlayerTournamentResponse = zod.object({
+  "id": zod.number(),
+  "seasonId": zod.number(),
+  "name": zod.string(),
+  "location": zod.string().nullish(),
+  "result": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a tournament entry
+ */
+export const DeletePlayerTournamentParams = zod.object({
+  "id": zod.coerce.number(),
+  "seasonId": zod.coerce.number(),
+  "entryId": zod.coerce.number()
+})
+
+
+/**
  * @summary List all coach profiles
  */
 export const ListCoachesResponseItem = zod.object({

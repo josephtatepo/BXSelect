@@ -43,7 +43,13 @@ import type {
   PlayerMediaInput,
   PlayerMetricsInput,
   PlayerProfile,
+  PlayerSeasonInput,
+  PlayerSeasonUpdate,
+  PlayerSeasonWithTournaments,
   PlayerSummary,
+  PlayerTournament,
+  PlayerTournamentInput,
+  PlayerTournamentUpdate,
   PlayerUpdate,
   RequestLinkInput,
   RosterEntry,
@@ -1873,6 +1879,525 @@ export const useDeleteMediaComment = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getDeleteMediaCommentMutationOptions(options));
+    }
+
+export const getListPlayerSeasonsUrl = (id: number,) => {
+
+
+
+
+  return `/api/players/${id}/seasons`
+}
+
+/**
+ * @summary List all seasons (with tournaments) for a player
+ */
+export const listPlayerSeasons = async (id: number, options?: RequestInit): Promise<PlayerSeasonWithTournaments[]> => {
+
+  return customFetch<PlayerSeasonWithTournaments[]>(getListPlayerSeasonsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPlayerSeasonsQueryKey = (id: number,) => {
+    return [
+    `/api/players/${id}/seasons`
+    ] as const;
+    }
+
+
+export const getListPlayerSeasonsQueryOptions = <TData = Awaited<ReturnType<typeof listPlayerSeasons>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPlayerSeasons>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPlayerSeasonsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPlayerSeasons>>> = ({ signal }) => listPlayerSeasons(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPlayerSeasons>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPlayerSeasonsQueryResult = NonNullable<Awaited<ReturnType<typeof listPlayerSeasons>>>
+export type ListPlayerSeasonsQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List all seasons (with tournaments) for a player
+ */
+
+export function useListPlayerSeasons<TData = Awaited<ReturnType<typeof listPlayerSeasons>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPlayerSeasons>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPlayerSeasonsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreatePlayerSeasonUrl = (id: number,) => {
+
+
+
+
+  return `/api/players/${id}/seasons`
+}
+
+/**
+ * @summary Add a season (owner / editor / admin)
+ */
+export const createPlayerSeason = async (id: number,
+    playerSeasonInput: PlayerSeasonInput, options?: RequestInit): Promise<PlayerSeasonWithTournaments> => {
+
+  return customFetch<PlayerSeasonWithTournaments>(getCreatePlayerSeasonUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      playerSeasonInput,)
+  }
+);}
+
+
+
+
+export const getCreatePlayerSeasonMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlayerSeason>>, TError,{id: number;data: BodyType<PlayerSeasonInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPlayerSeason>>, TError,{id: number;data: BodyType<PlayerSeasonInput>}, TContext> => {
+
+const mutationKey = ['createPlayerSeason'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPlayerSeason>>, {id: number;data: BodyType<PlayerSeasonInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createPlayerSeason(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePlayerSeasonMutationResult = NonNullable<Awaited<ReturnType<typeof createPlayerSeason>>>
+    export type CreatePlayerSeasonMutationBody = BodyType<PlayerSeasonInput>
+    export type CreatePlayerSeasonMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Add a season (owner / editor / admin)
+ */
+export const useCreatePlayerSeason = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlayerSeason>>, TError,{id: number;data: BodyType<PlayerSeasonInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPlayerSeason>>,
+        TError,
+        {id: number;data: BodyType<PlayerSeasonInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePlayerSeasonMutationOptions(options));
+    }
+
+export const getUpdatePlayerSeasonUrl = (id: number,
+    seasonId: number,) => {
+
+
+
+
+  return `/api/players/${id}/seasons/${seasonId}`
+}
+
+/**
+ * @summary Update matchesPlayed for a season
+ */
+export const updatePlayerSeason = async (id: number,
+    seasonId: number,
+    playerSeasonUpdate: PlayerSeasonUpdate, options?: RequestInit): Promise<PlayerSeasonWithTournaments> => {
+
+  return customFetch<PlayerSeasonWithTournaments>(getUpdatePlayerSeasonUrl(id,seasonId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      playerSeasonUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdatePlayerSeasonMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayerSeason>>, TError,{id: number;seasonId: number;data: BodyType<PlayerSeasonUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePlayerSeason>>, TError,{id: number;seasonId: number;data: BodyType<PlayerSeasonUpdate>}, TContext> => {
+
+const mutationKey = ['updatePlayerSeason'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlayerSeason>>, {id: number;seasonId: number;data: BodyType<PlayerSeasonUpdate>}> = (props) => {
+          const {id,seasonId,data} = props ?? {};
+
+          return  updatePlayerSeason(id,seasonId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePlayerSeasonMutationResult = NonNullable<Awaited<ReturnType<typeof updatePlayerSeason>>>
+    export type UpdatePlayerSeasonMutationBody = BodyType<PlayerSeasonUpdate>
+    export type UpdatePlayerSeasonMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update matchesPlayed for a season
+ */
+export const useUpdatePlayerSeason = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayerSeason>>, TError,{id: number;seasonId: number;data: BodyType<PlayerSeasonUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePlayerSeason>>,
+        TError,
+        {id: number;seasonId: number;data: BodyType<PlayerSeasonUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdatePlayerSeasonMutationOptions(options));
+    }
+
+export const getDeletePlayerSeasonUrl = (id: number,
+    seasonId: number,) => {
+
+
+
+
+  return `/api/players/${id}/seasons/${seasonId}`
+}
+
+/**
+ * @summary Delete a season and all its tournaments
+ */
+export const deletePlayerSeason = async (id: number,
+    seasonId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePlayerSeasonUrl(id,seasonId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeletePlayerSeasonMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlayerSeason>>, TError,{id: number;seasonId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePlayerSeason>>, TError,{id: number;seasonId: number}, TContext> => {
+
+const mutationKey = ['deletePlayerSeason'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePlayerSeason>>, {id: number;seasonId: number}> = (props) => {
+          const {id,seasonId} = props ?? {};
+
+          return  deletePlayerSeason(id,seasonId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePlayerSeasonMutationResult = NonNullable<Awaited<ReturnType<typeof deletePlayerSeason>>>
+
+    export type DeletePlayerSeasonMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a season and all its tournaments
+ */
+export const useDeletePlayerSeason = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlayerSeason>>, TError,{id: number;seasonId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePlayerSeason>>,
+        TError,
+        {id: number;seasonId: number},
+        TContext
+      > => {
+      return useMutation(getDeletePlayerSeasonMutationOptions(options));
+    }
+
+export const getAddPlayerTournamentUrl = (id: number,
+    seasonId: number,) => {
+
+
+
+
+  return `/api/players/${id}/seasons/${seasonId}/tournaments`
+}
+
+/**
+ * @summary Add a tournament entry to a season
+ */
+export const addPlayerTournament = async (id: number,
+    seasonId: number,
+    playerTournamentInput: PlayerTournamentInput, options?: RequestInit): Promise<PlayerTournament> => {
+
+  return customFetch<PlayerTournament>(getAddPlayerTournamentUrl(id,seasonId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      playerTournamentInput,)
+  }
+);}
+
+
+
+
+export const getAddPlayerTournamentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addPlayerTournament>>, TError,{id: number;seasonId: number;data: BodyType<PlayerTournamentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addPlayerTournament>>, TError,{id: number;seasonId: number;data: BodyType<PlayerTournamentInput>}, TContext> => {
+
+const mutationKey = ['addPlayerTournament'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addPlayerTournament>>, {id: number;seasonId: number;data: BodyType<PlayerTournamentInput>}> = (props) => {
+          const {id,seasonId,data} = props ?? {};
+
+          return  addPlayerTournament(id,seasonId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddPlayerTournamentMutationResult = NonNullable<Awaited<ReturnType<typeof addPlayerTournament>>>
+    export type AddPlayerTournamentMutationBody = BodyType<PlayerTournamentInput>
+    export type AddPlayerTournamentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Add a tournament entry to a season
+ */
+export const useAddPlayerTournament = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addPlayerTournament>>, TError,{id: number;seasonId: number;data: BodyType<PlayerTournamentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addPlayerTournament>>,
+        TError,
+        {id: number;seasonId: number;data: BodyType<PlayerTournamentInput>},
+        TContext
+      > => {
+      return useMutation(getAddPlayerTournamentMutationOptions(options));
+    }
+
+export const getUpdatePlayerTournamentUrl = (id: number,
+    seasonId: number,
+    entryId: number,) => {
+
+
+
+
+  return `/api/players/${id}/seasons/${seasonId}/tournaments/${entryId}`
+}
+
+/**
+ * @summary Update a tournament entry
+ */
+export const updatePlayerTournament = async (id: number,
+    seasonId: number,
+    entryId: number,
+    playerTournamentUpdate: PlayerTournamentUpdate, options?: RequestInit): Promise<PlayerTournament> => {
+
+  return customFetch<PlayerTournament>(getUpdatePlayerTournamentUrl(id,seasonId,entryId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      playerTournamentUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdatePlayerTournamentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayerTournament>>, TError,{id: number;seasonId: number;entryId: number;data: BodyType<PlayerTournamentUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePlayerTournament>>, TError,{id: number;seasonId: number;entryId: number;data: BodyType<PlayerTournamentUpdate>}, TContext> => {
+
+const mutationKey = ['updatePlayerTournament'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePlayerTournament>>, {id: number;seasonId: number;entryId: number;data: BodyType<PlayerTournamentUpdate>}> = (props) => {
+          const {id,seasonId,entryId,data} = props ?? {};
+
+          return  updatePlayerTournament(id,seasonId,entryId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePlayerTournamentMutationResult = NonNullable<Awaited<ReturnType<typeof updatePlayerTournament>>>
+    export type UpdatePlayerTournamentMutationBody = BodyType<PlayerTournamentUpdate>
+    export type UpdatePlayerTournamentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update a tournament entry
+ */
+export const useUpdatePlayerTournament = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePlayerTournament>>, TError,{id: number;seasonId: number;entryId: number;data: BodyType<PlayerTournamentUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePlayerTournament>>,
+        TError,
+        {id: number;seasonId: number;entryId: number;data: BodyType<PlayerTournamentUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdatePlayerTournamentMutationOptions(options));
+    }
+
+export const getDeletePlayerTournamentUrl = (id: number,
+    seasonId: number,
+    entryId: number,) => {
+
+
+
+
+  return `/api/players/${id}/seasons/${seasonId}/tournaments/${entryId}`
+}
+
+/**
+ * @summary Delete a tournament entry
+ */
+export const deletePlayerTournament = async (id: number,
+    seasonId: number,
+    entryId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePlayerTournamentUrl(id,seasonId,entryId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeletePlayerTournamentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlayerTournament>>, TError,{id: number;seasonId: number;entryId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePlayerTournament>>, TError,{id: number;seasonId: number;entryId: number}, TContext> => {
+
+const mutationKey = ['deletePlayerTournament'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePlayerTournament>>, {id: number;seasonId: number;entryId: number}> = (props) => {
+          const {id,seasonId,entryId} = props ?? {};
+
+          return  deletePlayerTournament(id,seasonId,entryId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePlayerTournamentMutationResult = NonNullable<Awaited<ReturnType<typeof deletePlayerTournament>>>
+
+    export type DeletePlayerTournamentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a tournament entry
+ */
+export const useDeletePlayerTournament = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlayerTournament>>, TError,{id: number;seasonId: number;entryId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePlayerTournament>>,
+        TError,
+        {id: number;seasonId: number;entryId: number},
+        TContext
+      > => {
+      return useMutation(getDeletePlayerTournamentMutationOptions(options));
     }
 
 export const getListCoachesUrl = () => {

@@ -499,6 +499,61 @@ export interface RosterEntryInput {
   status?: string;
 }
 
+export interface PlayerTournament {
+  id: number;
+  seasonId: number;
+  name: string;
+  /** @nullable */
+  location?: string | null;
+  /** @nullable */
+  result?: string | null;
+  createdAt: string;
+}
+
+export interface PlayerSeasonWithTournaments {
+  id: number;
+  playerId: number;
+  year: number;
+  /** @nullable */
+  matchesPlayed?: number | null;
+  createdAt: string;
+  tournaments: PlayerTournament[];
+}
+
+export interface PlayerSeasonInput {
+  /**
+     * @minimum 2000
+     * @maximum 2100
+     */
+  year: number;
+  /** @minimum 0 */
+  matchesPlayed?: number;
+}
+
+export interface PlayerSeasonUpdate {
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  matchesPlayed?: number | null;
+}
+
+export interface PlayerTournamentInput {
+  /** @minLength 1 */
+  name: string;
+  location?: string;
+  result?: string;
+}
+
+export interface PlayerTournamentUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @nullable */
+  location?: string | null;
+  /** @nullable */
+  result?: string | null;
+}
+
 export interface AdminSummary {
   coachCount: number;
   tournamentCount: number;

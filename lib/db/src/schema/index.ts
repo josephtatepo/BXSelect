@@ -10,3 +10,5 @@ export * from "./coaches";
 export * from "./coach_invitations";
 export * from "./tournaments";
 export * from "./tournament_roster_entries";
+export * from "./player_seasons";
+export * from "./player_tournaments";
