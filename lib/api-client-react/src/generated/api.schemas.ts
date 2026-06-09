@@ -554,6 +554,52 @@ export interface PlayerTournamentUpdate {
   result?: string | null;
 }
 
+export interface ScoutAccessRequestInput {
+  /** coach | trainer | agent */
+  role: string;
+  /** @maxLength 500 */
+  message?: string;
+}
+
+export interface ScoutAccessRequest {
+  id: number;
+  playerId: number;
+  requesterId: number;
+  role: string;
+  /** @nullable */
+  message?: string | null;
+  /** pending | approved | denied */
+  status: string;
+  /** @nullable */
+  reviewedBy?: number | null;
+  /** @nullable */
+  reviewedAt?: string | null;
+  createdAt: string;
+}
+
+export interface ScoutAccessRequestDetail {
+  id: number;
+  playerId: number;
+  playerAlias: string;
+  requesterId: number;
+  requesterEmail: string;
+  role: string;
+  /** @nullable */
+  message?: string | null;
+  /** pending | approved | denied */
+  status: string;
+  /** @nullable */
+  reviewedBy?: number | null;
+  /** @nullable */
+  reviewedAt?: string | null;
+  createdAt: string;
+}
+
+export interface ScoutAccessRequestReview {
+  /** approved | denied */
+  status: string;
+}
+
 export interface AdminSummary {
   coachCount: number;
   tournamentCount: number;
@@ -562,5 +608,14 @@ export interface AdminSummary {
   pendingPlayerCount: number;
   pendingInvitationCount: number;
   rosterEntryCount: number;
+  /** Number of pending scout access requests */
+  pendingAccessRequestCount: number;
 }
+
+export type ListAccessRequestsParams = {
+/**
+ * pending | approved | denied
+ */
+status?: string;
+};
 

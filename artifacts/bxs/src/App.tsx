@@ -14,6 +14,7 @@ import AdminPlayers from "@/pages/AdminPlayers";
 import AdminTournaments from "@/pages/AdminTournaments";
 import AdminTournamentDetail from "@/pages/AdminTournamentDetail";
 import AdminUsers from "@/pages/AdminUsers";
+import AdminAccessRequests from "@/pages/AdminAccessRequests";
 import CoachInviteAccept from "@/pages/CoachInviteAccept";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
@@ -42,6 +43,9 @@ function Router() {
         </Route>
         <Route path="/admin/coaches">
           <RequireAdmin><AdminCoaches /></RequireAdmin>
+        </Route>
+        <Route path="/admin/access-requests">
+          <RequireAdmin><AdminAccessRequests /></RequireAdmin>
         </Route>
         <Route path="/admin/tournaments">
           <RequireAdmin><AdminTournaments /></RequireAdmin>

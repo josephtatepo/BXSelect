@@ -153,7 +153,7 @@ export default function PlayerProfile() {
               <TrendingUp className="h-5 w-5 mr-2 text-primary" />
               Skill Matrix
             </h2>
-            <SkillMatrix playerId={id} />
+            <SkillMatrix playerId={id} playerAlias={player?.alias} />
           </div>
         </div>
 
@@ -190,7 +190,7 @@ export default function PlayerProfile() {
 
             <div className="flex-1 min-h-0">
               {rightTab === "film" ? (
-                <FilmRoom playerId={id} />
+                <FilmRoom playerId={id} playerAlias={player?.alias} />
               ) : (
                 <SeasonHistory playerId={id} />
               )}

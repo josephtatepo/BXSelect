@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useGetPlayerMetrics, getGetPlayerMetricsQueryKey } from "@workspace/api-client-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "wouter";
 import { ShieldCheck } from "lucide-react";
+import { RequestAccessDialog } from "./RequestAccessDialog";
 
 type Lang = "en" | "fr";
 
@@ -71,8 +71,6 @@ const COPY = {
   fr: "Ces huit paramètres composent la Matrice des Compétences BXSelect — les vecteurs techniques et tactiques utilisés par les coachs certifiés pour évaluer le jeu complet d'un joueur, au-delà des simples statistiques.",
 };
 
-// Fixed teaser data — represents a believable but non-specific radar shape.
-// Numbers are intentionally non-uniform so the shape looks real, not all-50.
 const TEASER_VALUES: Record<MetricKey, number> = {
   weakHandFinishing: 72,
   ballHandlingPressure: 65,
@@ -84,7 +82,9 @@ const TEASER_VALUES: Record<MetricKey, number> = {
   structuralGrit: 77,
 };
 
-function SkillMatrixTeaser() {
+function SkillMatrixTeaser({ playerId, playerAlias }: { playerId: number; playerAlias?: string }) {
+  const [dialogOpen, setDialogOpen] = useState(false);
+
   const teaserData = SKILLS.map((s) => ({
     subject: s.short.en,
     A: TEASER_VALUES[s.key],
@@ -129,18 +129,26 @@ function SkillMatrixTeaser() {
             Full skill matrix is reserved for verified coaches, trainers, and agents.
           </p>
         </div>
-        <Link
-          href="/dashboard"
+        <button
+          type="button"
+          onClick={() => setDialogOpen(true)}
           className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-primary-foreground transition-opacity hover:opacity-90"
         >
-          Unlock Scout View
-        </Link>
+          Request Scout Access
+        </button>
       </div>
+
+      <RequestAccessDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        playerId={playerId}
+        playerAlias={playerAlias ?? "this player"}
+      />
     </div>
   );
 }
 
-export default function SkillMatrix({ playerId }: { playerId: number }) {
+export default function SkillMatrix({ playerId, playerAlias }: { playerId: number; playerAlias?: string }) {
   const [lang, setLang] = useState<Lang>("en");
   const { data: metrics, isLoading, error } = useGetPlayerMetrics(playerId, {
     query: { enabled: !!playerId, queryKey: getGetPlayerMetricsQueryKey(playerId), retry: false },
@@ -151,7 +159,7 @@ export default function SkillMatrix({ playerId }: { playerId: number }) {
   }
 
   if (error?.status === 403) {
-    return <SkillMatrixTeaser />;
+    return <SkillMatrixTeaser playerId={playerId} playerAlias={playerAlias} />;
   }
 
   if (!metrics) {

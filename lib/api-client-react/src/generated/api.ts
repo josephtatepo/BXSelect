@@ -34,6 +34,7 @@ import type {
   ErrorResponse,
   HealthStatus,
   InvitePlayerInput,
+  ListAccessRequestsParams,
   MediaComment,
   MediaCommentInput,
   MessageResponse,
@@ -54,6 +55,10 @@ import type {
   RequestLinkInput,
   RosterEntry,
   RosterEntryInput,
+  ScoutAccessRequest,
+  ScoutAccessRequestDetail,
+  ScoutAccessRequestInput,
+  ScoutAccessRequestReview,
   Tournament,
   TournamentInput,
   UpdateAdminInput,
@@ -2400,6 +2405,78 @@ export const useDeletePlayerTournament = <TError = ErrorType<ErrorResponse>,
       return useMutation(getDeletePlayerTournamentMutationOptions(options));
     }
 
+export const getSubmitAccessRequestUrl = (id: number,) => {
+
+
+
+
+  return `/api/players/${id}/access-requests`
+}
+
+/**
+ * @summary Request scout access to a player's full profile
+ */
+export const submitAccessRequest = async (id: number,
+    scoutAccessRequestInput: ScoutAccessRequestInput, options?: RequestInit): Promise<ScoutAccessRequest> => {
+
+  return customFetch<ScoutAccessRequest>(getSubmitAccessRequestUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      scoutAccessRequestInput,)
+  }
+);}
+
+
+
+
+export const getSubmitAccessRequestMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitAccessRequest>>, TError,{id: number;data: BodyType<ScoutAccessRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitAccessRequest>>, TError,{id: number;data: BodyType<ScoutAccessRequestInput>}, TContext> => {
+
+const mutationKey = ['submitAccessRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitAccessRequest>>, {id: number;data: BodyType<ScoutAccessRequestInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  submitAccessRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitAccessRequestMutationResult = NonNullable<Awaited<ReturnType<typeof submitAccessRequest>>>
+    export type SubmitAccessRequestMutationBody = BodyType<ScoutAccessRequestInput>
+    export type SubmitAccessRequestMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Request scout access to a player's full profile
+ */
+export const useSubmitAccessRequest = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitAccessRequest>>, TError,{id: number;data: BodyType<ScoutAccessRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitAccessRequest>>,
+        TError,
+        {id: number;data: BodyType<ScoutAccessRequestInput>},
+        TContext
+      > => {
+      return useMutation(getSubmitAccessRequestMutationOptions(options));
+    }
+
 export const getListCoachesUrl = () => {
 
 
@@ -3818,5 +3895,161 @@ export const useUpdatePlayerStatus = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getUpdatePlayerStatusMutationOptions(options));
+    }
+
+export const getListAccessRequestsUrl = (params?: ListAccessRequestsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/access-requests?${stringifiedParams}` : `/api/admin/access-requests`
+}
+
+/**
+ * @summary List all scout access requests (admin only)
+ */
+export const listAccessRequests = async (params?: ListAccessRequestsParams, options?: RequestInit): Promise<ScoutAccessRequestDetail[]> => {
+
+  return customFetch<ScoutAccessRequestDetail[]>(getListAccessRequestsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAccessRequestsQueryKey = (params?: ListAccessRequestsParams,) => {
+    return [
+    `/api/admin/access-requests`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAccessRequestsQueryOptions = <TData = Awaited<ReturnType<typeof listAccessRequests>>, TError = ErrorType<ErrorResponse>>(params?: ListAccessRequestsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAccessRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAccessRequestsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAccessRequests>>> = ({ signal }) => listAccessRequests(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAccessRequests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAccessRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof listAccessRequests>>>
+export type ListAccessRequestsQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List all scout access requests (admin only)
+ */
+
+export function useListAccessRequests<TData = Awaited<ReturnType<typeof listAccessRequests>>, TError = ErrorType<ErrorResponse>>(
+ params?: ListAccessRequestsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAccessRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAccessRequestsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getReviewAccessRequestUrl = (requestId: number,) => {
+
+
+
+
+  return `/api/admin/access-requests/${requestId}`
+}
+
+/**
+ * @summary Approve or deny a scout access request (admin only)
+ */
+export const reviewAccessRequest = async (requestId: number,
+    scoutAccessRequestReview: ScoutAccessRequestReview, options?: RequestInit): Promise<ScoutAccessRequestDetail> => {
+
+  return customFetch<ScoutAccessRequestDetail>(getReviewAccessRequestUrl(requestId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      scoutAccessRequestReview,)
+  }
+);}
+
+
+
+
+export const getReviewAccessRequestMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAccessRequest>>, TError,{requestId: number;data: BodyType<ScoutAccessRequestReview>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewAccessRequest>>, TError,{requestId: number;data: BodyType<ScoutAccessRequestReview>}, TContext> => {
+
+const mutationKey = ['reviewAccessRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewAccessRequest>>, {requestId: number;data: BodyType<ScoutAccessRequestReview>}> = (props) => {
+          const {requestId,data} = props ?? {};
+
+          return  reviewAccessRequest(requestId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewAccessRequestMutationResult = NonNullable<Awaited<ReturnType<typeof reviewAccessRequest>>>
+    export type ReviewAccessRequestMutationBody = BodyType<ScoutAccessRequestReview>
+    export type ReviewAccessRequestMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Approve or deny a scout access request (admin only)
+ */
+export const useReviewAccessRequest = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAccessRequest>>, TError,{requestId: number;data: BodyType<ScoutAccessRequestReview>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewAccessRequest>>,
+        TError,
+        {requestId: number;data: BodyType<ScoutAccessRequestReview>},
+        TContext
+      > => {
+      return useMutation(getReviewAccessRequestMutationOptions(options));
     }
 

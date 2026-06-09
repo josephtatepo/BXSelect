@@ -9,6 +9,7 @@ import {
   usersTable,
   playerSeasonsTable,
   playerTournamentsTable,
+  scoutAccessRequestsTable,
 } from "@workspace/db";
 import { eq, and, or, inArray, desc } from "drizzle-orm";
 import {
@@ -34,10 +35,11 @@ import {
   UpdatePlayerTournamentParams,
   UpdatePlayerTournamentBody,
   DeletePlayerTournamentParams,
+  SubmitAccessRequestBody,
 } from "@workspace/api-zod";
-import { requireAuth, attachUser, deriveRoles } from "../lib/auth";
+import { requireAuth, attachUser, deriveRoles, SUPER_ADMIN_EMAIL } from "../lib/auth";
 import { issueLoginToken } from "../lib/auth-tokens";
-import { sendPlayerInvite } from "../lib/mailer";
+import { sendPlayerInvite, sendScoutAccessRequestNotification } from "../lib/mailer";
 
 const router = Router();
 
@@ -1017,6 +1019,86 @@ router.delete("/players/:id/seasons/:seasonId/tournaments/:entryId", requireAuth
 
   if (!deleted) return res.status(404).json({ error: "Tournament entry not found" });
   return res.status(204).end();
+});
+
+const VALID_SCOUT_ROLES = ["coach", "trainer", "agent"] as const;
+
+router.post("/players/:id/access-requests", requireAuth, async (req, res) => {
+  const playerId = Number(req.params.id);
+  if (!Number.isInteger(playerId) || playerId <= 0) return res.status(400).json({ error: "Invalid player id" });
+
+  const parsed = SubmitAccessRequestBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid request" });
+
+  const { role, message } = parsed.data;
+  if (!VALID_SCOUT_ROLES.includes(role as (typeof VALID_SCOUT_ROLES)[number])) {
+    return res.status(400).json({ error: "Role must be coach, trainer, or agent" });
+  }
+
+  const currentUser = req.currentUser!;
+  if (deriveRoles(currentUser).isScout) {
+    return res.status(400).json({ error: "You already have scout access" });
+  }
+
+  const [player] = await db
+    .select()
+    .from(playersTable)
+    .where(and(eq(playersTable.id, playerId), eq(playersTable.status, "active")))
+    .limit(1);
+
+  if (!player) return res.status(404).json({ error: "Player not found" });
+
+  const [existing] = await db
+    .select({ id: scoutAccessRequestsTable.id })
+    .from(scoutAccessRequestsTable)
+    .where(
+      and(
+        eq(scoutAccessRequestsTable.playerId, playerId),
+        eq(scoutAccessRequestsTable.requesterId, currentUser.id),
+        eq(scoutAccessRequestsTable.status, "pending"),
+      ),
+    )
+    .limit(1);
+
+  if (existing) {
+    return res.status(400).json({ error: "You already have a pending access request for this player" });
+  }
+
+  const [inserted] = await db
+    .insert(scoutAccessRequestsTable)
+    .values({ playerId, requesterId: currentUser.id, role, message: message ?? null })
+    .returning();
+
+  let ownerEmail: string | undefined;
+  if (player.createdBy) {
+    const [owner] = await db
+      .select({ email: usersTable.email })
+      .from(usersTable)
+      .where(eq(usersTable.id, player.createdBy))
+      .limit(1);
+    ownerEmail = owner?.email;
+  }
+
+  sendScoutAccessRequestNotification({
+    adminEmail: SUPER_ADMIN_EMAIL,
+    ownerEmail,
+    playerAlias: player.alias,
+    requesterEmail: currentUser.email,
+    role,
+    message: message ?? null,
+  }).catch((err) => req.log.error({ err }, "Failed to send scout access request notification"));
+
+  return res.status(201).json({
+    id: inserted.id,
+    playerId: inserted.playerId,
+    requesterId: inserted.requesterId,
+    role: inserted.role,
+    message: inserted.message,
+    status: inserted.status,
+    reviewedBy: inserted.reviewedBy,
+    reviewedAt: inserted.reviewedAt ? inserted.reviewedAt.toISOString() : null,
+    createdAt: inserted.createdAt.toISOString(),
+  });
 });
 
 export default router;

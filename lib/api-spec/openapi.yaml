@@ -1142,6 +1142,49 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /players/{id}/access-requests:
+    post:
+      operationId: submitAccessRequest
+      tags: [players]
+      summary: Request scout access to a player's full profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScoutAccessRequestInput"
+      responses:
+        "201":
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoutAccessRequest"
+        "400":
+          description: Validation error or duplicate pending request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Player not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /coaches:
     get:
       operationId: listCoaches
@@ -1763,6 +1806,89 @@ paths:
                 $ref: "#/components/schemas/AdminPlayer"
         "400":
           description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/access-requests:
+    get:
+      operationId: listAccessRequests
+      tags: [admin]
+      summary: List all scout access requests (admin only)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            description: "pending | approved | denied"
+      responses:
+        "200":
+          description: List of requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScoutAccessRequestDetail"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not authorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/access-requests/{requestId}:
+    patch:
+      operationId: reviewAccessRequest
+      tags: [admin]
+      summary: Approve or deny a scout access request (admin only)
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScoutAccessRequestReview"
+      responses:
+        "200":
+          description: Updated request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoutAccessRequestDetail"
+        "400":
+          description: Invalid input or already reviewed
           content:
             application/json:
               schema:
@@ -2566,9 +2692,84 @@ components:
         result:
           type: ["string", "null"]
 
+    ScoutAccessRequestInput:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          description: "coach | trainer | agent"
+        message:
+          type: string
+          maxLength: 500
+
+    ScoutAccessRequest:
+      type: object
+      required: [id, playerId, requesterId, role, status, createdAt]
+      properties:
+        id:
+          type: integer
+        playerId:
+          type: integer
+        requesterId:
+          type: integer
+        role:
+          type: string
+        message:
+          type: ["string", "null"]
+        status:
+          type: string
+          description: "pending | approved | denied"
+        reviewedBy:
+          type: ["integer", "null"]
+        reviewedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    ScoutAccessRequestDetail:
+      type: object
+      required: [id, playerId, playerAlias, requesterId, requesterEmail, role, status, createdAt]
+      properties:
+        id:
+          type: integer
+        playerId:
+          type: integer
+        playerAlias:
+          type: string
+        requesterId:
+          type: integer
+        requesterEmail:
+          type: string
+        role:
+          type: string
+        message:
+          type: ["string", "null"]
+        status:
+          type: string
+          description: "pending | approved | denied"
+        reviewedBy:
+          type: ["integer", "null"]
+        reviewedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    ScoutAccessRequestReview:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          description: "approved | denied"
+
     AdminSummary:
       type: object
-      required: [coachCount, tournamentCount, playerCount, pendingPlayerCount, pendingInvitationCount, rosterEntryCount]
+      required: [coachCount, tournamentCount, playerCount, pendingPlayerCount, pendingInvitationCount, rosterEntryCount, pendingAccessRequestCount]
       properties:
         coachCount:
           type: integer
@@ -2583,3 +2784,6 @@ components:
           type: integer
         rosterEntryCount:
           type: integer
+        pendingAccessRequestCount:
+          type: integer
+          description: Number of pending scout access requests

@@ -14,4 +14,6 @@ export interface AdminSummary {
   pendingPlayerCount: number;
   pendingInvitationCount: number;
   rosterEntryCount: number;
+  /** Number of pending scout access requests */
+  pendingAccessRequestCount: number;
 }

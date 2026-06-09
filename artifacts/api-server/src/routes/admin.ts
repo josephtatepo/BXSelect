@@ -8,11 +8,13 @@ import {
   tournamentRosterEntriesTable,
   playersTable,
   adminAuditLogTable,
+  scoutAccessRequestsTable,
   type User,
   type AdminAuditLogEntry,
 } from "@workspace/db";
-import { count, eq, asc, desc } from "drizzle-orm";
-import { UpdateAdminUserBody, UpdatePlayerStatusBody } from "@workspace/api-zod";
+import { count, eq, asc, desc, and } from "drizzle-orm";
+import { UpdateAdminUserBody, UpdatePlayerStatusBody, ReviewAccessRequestBody } from "@workspace/api-zod";
+import { sendScoutAccessDecision } from "../lib/mailer";
 import {
   requireAdmin,
   requireSuperAdmin,
@@ -71,7 +73,7 @@ function toAdminPlayer(p: typeof playersTable.$inferSelect) {
 }
 
 router.get("/admin/summary", requireAdmin, async (_req, res) => {
-  const [[coaches], [tournaments], [players], [pendingPlayers], [pendingInvitations], [rosterEntries]] =
+  const [[coaches], [tournaments], [players], [pendingPlayers], [pendingInvitations], [rosterEntries], [pendingAccessRequests]] =
     await Promise.all([
       db.select({ value: count() }).from(coachesTable),
       db.select({ value: count() }).from(tournamentsTable),
@@ -82,6 +84,7 @@ router.get("/admin/summary", requireAdmin, async (_req, res) => {
         .from(coachInvitationsTable)
         .where(eq(coachInvitationsTable.status, "pending")),
       db.select({ value: count() }).from(tournamentRosterEntriesTable),
+      db.select({ value: count() }).from(scoutAccessRequestsTable).where(eq(scoutAccessRequestsTable.status, "pending")),
     ]);
 
   return res.json({
@@ -91,6 +94,7 @@ router.get("/admin/summary", requireAdmin, async (_req, res) => {
     pendingPlayerCount: pendingPlayers.value,
     pendingInvitationCount: pendingInvitations.value,
     rosterEntryCount: rosterEntries.value,
+    pendingAccessRequestCount: pendingAccessRequests.value,
   });
 });
 
@@ -209,6 +213,116 @@ router.patch("/admin/players/:id/status", requireAdmin, async (req, res) => {
     .returning();
 
   return res.json(toAdminPlayer(updated));
+});
+
+router.get("/admin/access-requests", requireAdmin, async (req, res) => {
+  const status = typeof req.query["status"] === "string" ? req.query["status"] : undefined;
+
+  const baseQuery = db
+    .select({
+      id: scoutAccessRequestsTable.id,
+      playerId: scoutAccessRequestsTable.playerId,
+      playerAlias: playersTable.alias,
+      requesterId: scoutAccessRequestsTable.requesterId,
+      requesterEmail: usersTable.email,
+      role: scoutAccessRequestsTable.role,
+      message: scoutAccessRequestsTable.message,
+      status: scoutAccessRequestsTable.status,
+      reviewedBy: scoutAccessRequestsTable.reviewedBy,
+      reviewedAt: scoutAccessRequestsTable.reviewedAt,
+      createdAt: scoutAccessRequestsTable.createdAt,
+    })
+    .from(scoutAccessRequestsTable)
+    .leftJoin(playersTable, eq(scoutAccessRequestsTable.playerId, playersTable.id))
+    .leftJoin(usersTable, eq(scoutAccessRequestsTable.requesterId, usersTable.id));
+
+  const rows = await (status
+    ? baseQuery.where(eq(scoutAccessRequestsTable.status, status))
+    : baseQuery
+  ).orderBy(desc(scoutAccessRequestsTable.createdAt));
+
+  return res.json(
+    rows.map((r) => ({
+      id: r.id,
+      playerId: r.playerId,
+      playerAlias: r.playerAlias ?? "",
+      requesterId: r.requesterId,
+      requesterEmail: r.requesterEmail ?? "",
+      role: r.role,
+      message: r.message,
+      status: r.status,
+      reviewedBy: r.reviewedBy,
+      reviewedAt: r.reviewedAt ? r.reviewedAt.toISOString() : null,
+      createdAt: r.createdAt.toISOString(),
+    })),
+  );
+});
+
+router.patch("/admin/access-requests/:requestId", requireAdmin, async (req, res) => {
+  const requestId = Number(req.params.requestId);
+  if (!Number.isInteger(requestId) || requestId <= 0) return res.status(400).json({ error: "Invalid request id" });
+
+  const parsed = ReviewAccessRequestBody.safeParse(req.body);
+  if (!parsed.success || !["approved", "denied"].includes(parsed.data.status)) {
+    return res.status(400).json({ error: "Status must be approved or denied" });
+  }
+
+  const { status } = parsed.data;
+  const reviewer = req.currentUser!;
+  const now = new Date();
+
+  const [row] = await db
+    .select({
+      id: scoutAccessRequestsTable.id,
+      playerId: scoutAccessRequestsTable.playerId,
+      playerAlias: playersTable.alias,
+      requesterId: scoutAccessRequestsTable.requesterId,
+      requesterEmail: usersTable.email,
+      role: scoutAccessRequestsTable.role,
+      message: scoutAccessRequestsTable.message,
+      status: scoutAccessRequestsTable.status,
+    })
+    .from(scoutAccessRequestsTable)
+    .leftJoin(playersTable, eq(scoutAccessRequestsTable.playerId, playersTable.id))
+    .leftJoin(usersTable, eq(scoutAccessRequestsTable.requesterId, usersTable.id))
+    .where(eq(scoutAccessRequestsTable.id, requestId))
+    .limit(1);
+
+  if (!row) return res.status(404).json({ error: "Request not found" });
+  if (row.status !== "pending") return res.status(400).json({ error: "Request has already been reviewed" });
+
+  if (status === "approved" && row.requesterId) {
+    await db
+      .update(usersTable)
+      .set({ role: row.role })
+      .where(eq(usersTable.id, row.requesterId));
+  }
+
+  const [updated] = await db
+    .update(scoutAccessRequestsTable)
+    .set({ status, reviewedBy: reviewer.id, reviewedAt: now })
+    .where(eq(scoutAccessRequestsTable.id, requestId))
+    .returning();
+
+  if (row.requesterEmail) {
+    sendScoutAccessDecision(row.requesterEmail, row.playerAlias ?? "your prospect", status === "approved").catch(
+      (err) => req.log.error({ err }, "Failed to send scout access decision email"),
+    );
+  }
+
+  return res.json({
+    id: updated.id,
+    playerId: updated.playerId,
+    playerAlias: row.playerAlias ?? "",
+    requesterId: updated.requesterId,
+    requesterEmail: row.requesterEmail ?? "",
+    role: updated.role,
+    message: updated.message,
+    status: updated.status,
+    reviewedBy: updated.reviewedBy,
+    reviewedAt: updated.reviewedAt ? updated.reviewedAt.toISOString() : null,
+    createdAt: updated.createdAt.toISOString(),
+  });
 });
 
 export default router;

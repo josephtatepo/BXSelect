@@ -5,7 +5,7 @@ import {
 } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "wouter";
-import { Users, Trophy, Mail, UserCheck, ShieldCheck, ArrowRight, ShieldPlus } from "lucide-react";
+import { Users, Trophy, Mail, UserCheck, ShieldCheck, ArrowRight, ShieldPlus, KeyRound } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminDashboard() {
@@ -48,12 +48,13 @@ export default function AdminDashboard() {
         <p className="text-muted-foreground text-sm font-medium uppercase tracking-wider">Ecosystem Overview & Management</p>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
         <StatCard title="Total Players" value={summary.playerCount} icon={Users} />
         <StatCard title="Total Coaches" value={summary.coachCount} icon={UserCheck} />
         <StatCard title="Tournaments" value={summary.tournamentCount} icon={Trophy} />
         <StatCard title="Roster Entries" value={summary.rosterEntryCount} icon={Users} />
         <StatCard title="Pending Invites" value={summary.pendingInvitationCount} icon={Mail} />
+        <StatCard title="Scout Requests" value={summary.pendingAccessRequestCount} icon={KeyRound} />
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -103,6 +104,23 @@ export default function AdminDashboard() {
               <p className="text-muted-foreground mb-6">Create events, manage team sheets, track RSVPs, and coordinate roster gear sizes.</p>
               <div className="flex items-center text-sm font-bold text-primary uppercase tracking-wider">
                 Manage Tournaments <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
+
+        <Link href="/admin/access-requests" className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl">
+          <Card className="h-full bg-card border-card-border transition-all duration-300 hover:border-primary/50 hover:shadow-[0_0_20px_-5px_hsl(var(--primary)_/_0.3)]">
+            <CardHeader>
+              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                <KeyRound className="h-6 w-6 text-primary" />
+              </div>
+              <CardTitle className="font-display uppercase tracking-tight text-2xl group-hover:text-primary transition-colors">Scout Access</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground mb-6">Review scout access requests from coaches, trainers, and agents. Approve to grant verified access to player skill data and film.</p>
+              <div className="flex items-center text-sm font-bold text-primary uppercase tracking-wider">
+                Manage Requests <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
               </div>
             </CardContent>
           </Card>

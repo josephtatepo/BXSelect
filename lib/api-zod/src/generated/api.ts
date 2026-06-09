@@ -659,6 +659,23 @@ export const DeletePlayerTournamentParams = zod.object({
 
 
 /**
+ * @summary Request scout access to a player's full profile
+ */
+export const SubmitAccessRequestParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const submitAccessRequestBodyMessageMax = 500;
+
+
+
+export const SubmitAccessRequestBody = zod.object({
+  "role": zod.string().describe('coach | trainer | agent'),
+  "message": zod.string().max(submitAccessRequestBodyMessageMax).optional()
+})
+
+
+/**
  * @summary List all coach profiles
  */
 export const ListCoachesResponseItem = zod.object({
@@ -889,7 +906,8 @@ export const GetAdminSummaryResponse = zod.object({
   "playerCount": zod.number(),
   "pendingPlayerCount": zod.number().describe('Number of player profiles awaiting admin approval'),
   "pendingInvitationCount": zod.number(),
-  "rosterEntryCount": zod.number()
+  "rosterEntryCount": zod.number(),
+  "pendingAccessRequestCount": zod.number().describe('Number of pending scout access requests')
 })
 
 
@@ -1001,6 +1019,55 @@ export const UpdatePlayerStatusResponse = zod.object({
   "birthday": zod.coerce.date().nullish().describe('Player date of birth (PII; admin\/owner\/editor only, never exposed publicly)'),
   "isPublic": zod.boolean().describe('Whether the owner has opted into public discovery roster visibility'),
   "createdBy": zod.number().nullable().describe('User id of the creator (parent\/player) or null for seeded'),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List all scout access requests (admin only)
+ */
+export const ListAccessRequestsQueryParams = zod.object({
+  "status": zod.coerce.string().optional()
+})
+
+export const ListAccessRequestsResponseItem = zod.object({
+  "id": zod.number(),
+  "playerId": zod.number(),
+  "playerAlias": zod.string(),
+  "requesterId": zod.number(),
+  "requesterEmail": zod.string(),
+  "role": zod.string(),
+  "message": zod.string().nullish(),
+  "status": zod.string().describe('pending | approved | denied'),
+  "reviewedBy": zod.number().nullish(),
+  "reviewedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date()
+})
+export const ListAccessRequestsResponse = zod.array(ListAccessRequestsResponseItem)
+
+
+/**
+ * @summary Approve or deny a scout access request (admin only)
+ */
+export const ReviewAccessRequestParams = zod.object({
+  "requestId": zod.coerce.number()
+})
+
+export const ReviewAccessRequestBody = zod.object({
+  "status": zod.string().describe('approved | denied')
+})
+
+export const ReviewAccessRequestResponse = zod.object({
+  "id": zod.number(),
+  "playerId": zod.number(),
+  "playerAlias": zod.string(),
+  "requesterId": zod.number(),
+  "requesterEmail": zod.string(),
+  "role": zod.string(),
+  "message": zod.string().nullish(),
+  "status": zod.string().describe('pending | approved | denied'),
+  "reviewedBy": zod.number().nullish(),
+  "reviewedAt": zod.coerce.date().nullish(),
   "createdAt": zod.coerce.date()
 })
 
