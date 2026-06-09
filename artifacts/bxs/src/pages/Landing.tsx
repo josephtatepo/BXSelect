@@ -12,7 +12,7 @@ import {
   useGetCurrentUser,
   getGetCurrentUserQueryKey,
 } from "@workspace/api-client-react";
-import heroVideo from "@assets/VID-20260608-WA0118_1781033457390.mp4";
+import heroVideo from "@assets/VID-20260602-WA0163_1781037128915.mp4";
 
 export default function Landing() {
   const { data: user } = useGetCurrentUser({
@@ -52,7 +52,7 @@ export default function Landing() {
           style={reduceMotion ? undefined : { y: videoY }}
         >
           <video
-            className="absolute -inset-[14%] h-[128%] w-[128%] object-cover motion-reduce:hidden"
+            className="absolute -inset-[14%] h-[128%] w-[128%] object-cover object-center motion-reduce:hidden"
             src={heroVideo}
             autoPlay
             loop
