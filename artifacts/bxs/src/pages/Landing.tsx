@@ -64,8 +64,8 @@ export default function Landing() {
         </motion.div>
         {/* Readability overlays: kept static so text legibility never breaks */}
         <div className="absolute inset-0 z-0 pointer-events-none">
-          <div className="absolute inset-0 bg-background/45"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-background/60"></div>
+          <div className="absolute inset-0 bg-background/30"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/15 to-transparent"></div>
           <div className="absolute inset-0 opacity-25 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent"></div>
         </div>
         <motion.div
