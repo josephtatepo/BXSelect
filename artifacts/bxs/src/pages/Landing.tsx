@@ -52,7 +52,7 @@ export default function Landing() {
           style={reduceMotion ? undefined : { y: videoY }}
         >
           <video
-            className="absolute -inset-[14%] h-[128%] w-[128%] object-cover object-center motion-reduce:hidden"
+            className="absolute left-0 right-0 w-full -top-[14%] -bottom-[14%] h-[128%] object-cover object-center motion-reduce:hidden"
             src={heroVideo}
             autoPlay
             loop
