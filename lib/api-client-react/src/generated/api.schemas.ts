@@ -359,6 +359,9 @@ export interface AthleticMetrics {
   /** Score 0-100 */
   structuralGrit: number;
   updatedAt: string;
+  /** When true, the eight scores are a coarse, quantized teaser for non-scout viewers (exact values are withheld) and should be rendered blurred behind an upgrade CTA. Absent/false for authorized viewers.
+   */
+  preview?: boolean;
 }
 
 export interface PlayerMedia {
@@ -371,6 +374,15 @@ export interface PlayerMedia {
   thumbnailUrl: string;
   durationSeconds: number;
   recordedAt: string;
+}
+
+export interface PlayerMediaLibrary {
+  /** When true, the film room is locked for this viewer: `items` is empty and only `total` is exposed as a teaser. False for authorized viewers, who receive the full clip list in `items`.
+   */
+  preview: boolean;
+  /** Total number of film clips on file (shown even in preview mode). */
+  total: number;
+  items: PlayerMedia[];
 }
 
 export interface Coach {

@@ -59,6 +59,32 @@ function computeOverallRating(skills: Record<(typeof SKILL_KEYS)[number], number
   return Math.round(sum / SKILL_KEYS.length);
 }
 
+/**
+ * Builds a coarse, blurred-shape teaser of a player's skill matrix for viewers
+ * who lack full scouting access. Each score is quantized to the nearest 20 so
+ * the radar keeps a representative silhouette while the exact values never leave
+ * the server. The client renders this blurred behind an upgrade CTA.
+ */
+function toMetricsPreview(metrics: {
+  playerId: number;
+  updatedAt: Date;
+} & Record<(typeof SKILL_KEYS)[number], number>) {
+  const coarse = (v: number) => Math.round(v / 20) * 20;
+  return {
+    playerId: metrics.playerId,
+    weakHandFinishing: coarse(metrics.weakHandFinishing),
+    ballHandlingPressure: coarse(metrics.ballHandlingPressure),
+    assistToTurnoverRatio: coarse(metrics.assistToTurnoverRatio),
+    catchAndShootEfficiency: coarse(metrics.catchAndShootEfficiency),
+    helpSideRotation: coarse(metrics.helpSideRotation),
+    offBallSpacing: coarse(metrics.offBallSpacing),
+    basketballIQ: coarse(metrics.basketballIQ),
+    structuralGrit: coarse(metrics.structuralGrit),
+    updatedAt: metrics.updatedAt,
+    preview: true as const,
+  };
+}
+
 function toAdminPlayer(p: typeof playersTable.$inferSelect) {
   return {
     id: p.id,
@@ -433,11 +459,6 @@ router.get("/players/:id/metrics", attachUser, async (req, res) => {
   if (player.status !== "active" && !(await canViewNonActive(req, player))) {
     return res.status(404).json({ error: "Player not found" });
   }
-  if (!(await canViewScoutingIntel(req, player))) {
-    return res
-      .status(403)
-      .json({ error: "Scout, trainer, or agent access required" });
-  }
 
   const [metrics] = await db
     .select({
@@ -458,6 +479,12 @@ router.get("/players/:id/metrics", attachUser, async (req, res) => {
 
   if (!metrics) {
     return res.status(404).json({ error: "Metrics not found for player" });
+  }
+
+  // Verified scouts/owners/admins get the real breakdown; everyone else gets a
+  // coarse, blurred teaser so the panel converts instead of hard-locking.
+  if (!(await canViewScoutingIntel(req, player))) {
+    return res.json(toMetricsPreview(metrics));
   }
 
   return res.json(metrics);
@@ -548,11 +575,6 @@ router.get("/players/:id/media", attachUser, async (req, res) => {
   if (playerCheck.status !== "active" && !(await canViewNonActive(req, playerCheck))) {
     return res.status(404).json({ error: "Player not found" });
   }
-  if (!(await canViewScoutingIntel(req, playerCheck))) {
-    return res
-      .status(403)
-      .json({ error: "Scout, trainer, or agent access required" });
-  }
 
   const media = await db
     .select({
@@ -569,7 +591,13 @@ router.get("/players/:id/media", attachUser, async (req, res) => {
     .where(eq(playerMediaTable.playerId, parsed.data.id))
     .orderBy(playerMediaTable.recordedAt);
 
-  return res.json(media);
+  // Non-scout viewers get a locked teaser: the clip count is exposed to entice,
+  // but the actual film (URLs, thumbnails) is withheld until they upgrade.
+  if (!(await canViewScoutingIntel(req, playerCheck))) {
+    return res.json({ preview: true, total: media.length, items: [] });
+  }
+
+  return res.json({ preview: false, total: media.length, items: media });
 });
 
 router.post("/players/:id/media", requireAuth, async (req, res) => {

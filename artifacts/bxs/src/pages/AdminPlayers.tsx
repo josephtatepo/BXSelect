@@ -271,9 +271,10 @@ function MediaDialog({ player }: { player: AdminPlayer }) {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { data: media, isLoading } = useGetPlayerMedia(player.id, {
+  const { data: library, isLoading } = useGetPlayerMedia(player.id, {
     query: { enabled: open, queryKey: getGetPlayerMediaQueryKey(player.id) },
   });
+  const media = library?.items;
   const addMedia = useAddPlayerMedia();
   const deleteMedia = useDeletePlayerMedia();
   const [form, setForm] = useState<PlayerMediaInput>({ category: "highlights", title: "", url: "" });

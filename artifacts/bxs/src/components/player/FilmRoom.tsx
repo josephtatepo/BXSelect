@@ -16,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Play, Clock, CalendarDays, Lock, MessageSquare, Trash2, Send, ShieldCheck } from "lucide-react";
+import { Play, Clock, CalendarDays, Lock, MessageSquare, Trash2, Send } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { RequestAccessDialog } from "./RequestAccessDialog";
 import { useToast } from "@/hooks/use-toast";
@@ -209,7 +209,7 @@ function CommentThread({
 
 export default function FilmRoom({ playerId, playerAlias }: { playerId: number; playerAlias?: string }) {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const { data: mediaItems, isLoading, error } = useGetPlayerMedia(playerId, {
+  const { data: library, isLoading, error } = useGetPlayerMedia(playerId, {
     query: { enabled: !!playerId, queryKey: getGetPlayerMediaQueryKey(playerId), retry: false },
   });
   const { data: user } = useGetCurrentUser({
@@ -226,49 +226,48 @@ export default function FilmRoom({ playerId, playerAlias }: { playerId: number; 
     );
   }
 
-  if (error?.status === 403) {
+  if (error || !library) {
     return (
-      <>
-        <div className="relative overflow-hidden rounded-xl">
-          {/* Blurred mock film-room behind the overlay */}
-          <div className="blur-[8px] opacity-30 pointer-events-none select-none" aria-hidden>
-            <div className="aspect-video w-full bg-black rounded-xl flex items-center justify-center">
-              <div className="w-20 h-20 rounded-full border-4 border-white/30 flex items-center justify-center">
-                <Play className="h-10 w-10 text-white/50" fill="currentColor" />
-              </div>
-            </div>
-            <div className="mt-3 space-y-2 px-1">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="flex gap-3 p-2 rounded-lg bg-muted/40">
-                  <div className="w-20 aspect-video rounded bg-muted shrink-0" />
-                  <div className="flex-1 space-y-1.5 py-1">
-                    <div className="h-3 bg-muted rounded w-3/4" />
-                    <div className="h-2.5 bg-muted/60 rounded w-1/2" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+      <div className="h-full flex items-center justify-center flex-col text-muted-foreground py-20">
+        <Play className="h-12 w-12 opacity-20 mb-4" />
+        <p className="font-display uppercase tracking-wider text-sm">No film available</p>
+      </div>
+    );
+  }
 
-          {/* Overlay CTA */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-4 px-6">
-            <div className="flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 border border-primary/20">
-              <ShieldCheck className="h-7 w-7 text-primary" />
+  // Locked teaser for non-scout viewers: reveal that film exists (and how much)
+  // behind a blurred film strip + upgrade CTA, without exposing the clips.
+  if (library.preview) {
+    return (
+      <div className="flex flex-col h-full space-y-6">
+        <div className="flex items-center justify-between border-b border-border pb-4">
+          <h2 className="font-display text-lg font-bold uppercase tracking-wider text-foreground flex items-center">
+            <Play className="h-5 w-5 mr-2 text-primary" fill="currentColor" />
+            Film Room
+          </h2>
+        </div>
+        <div className="relative rounded-xl overflow-hidden bg-black aspect-video border border-border shadow-2xl shadow-primary/5">
+          <div className="absolute inset-0 blur-[8px] opacity-50 bg-[radial-gradient(circle_at_30%_30%,hsl(var(--primary)/0.4),transparent_60%),radial-gradient(circle_at_70%_70%,hsl(var(--primary)/0.25),transparent_55%)]" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-center px-6">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-primary/30 bg-background/80 backdrop-blur-sm">
+              <Lock className="h-6 w-6 text-primary" />
             </div>
-            <div className="space-y-1.5">
-              <p className="font-display text-base font-bold uppercase tracking-widest text-foreground">
-                Film Room — Scout Access
-              </p>
-              <p className="text-sm text-muted-foreground max-w-xs">
-                Full game tape, highlights, and drills are reserved for verified coaches, trainers, and agents.
-              </p>
-            </div>
+            <p className="font-display uppercase tracking-wider text-sm text-foreground">
+              {library.total > 0
+                ? `${library.total} ${library.total === 1 ? "clip" : "clips"} in the film room`
+                : "Film room locked"}
+            </p>
+            <p className="text-sm max-w-sm text-muted-foreground">
+              {library.total > 0
+                ? "Highlights, full game tape, and drills are reserved for verified coaches, trainers, and agents."
+                : "Game tape and highlights unlock for verified coaches, trainers, and agents."}
+            </p>
             <button
               type="button"
               onClick={() => setDialogOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-[11px] font-bold uppercase tracking-widest text-primary-foreground transition-opacity hover:opacity-90"
+              className="inline-flex items-center rounded-full bg-primary px-5 py-2 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:opacity-90 transition-opacity"
             >
-              Request Scout Access
+              Request scout access
             </button>
           </div>
         </div>
@@ -278,11 +277,13 @@ export default function FilmRoom({ playerId, playerAlias }: { playerId: number; 
           playerId={playerId}
           playerAlias={playerAlias ?? "this player"}
         />
-      </>
+      </div>
     );
   }
 
-  if (!mediaItems || mediaItems.length === 0) {
+  const mediaItems = library.items;
+
+  if (mediaItems.length === 0) {
     return (
       <div className="h-full flex items-center justify-center flex-col text-muted-foreground py-20">
         <Play className="h-12 w-12 opacity-20 mb-4" />

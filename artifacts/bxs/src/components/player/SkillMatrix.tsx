@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useGetPlayerMetrics, getGetPlayerMetricsQueryKey } from "@workspace/api-client-react";
-import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from "recharts";
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer, Tooltip } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldCheck } from "lucide-react";
+import { Lock } from "lucide-react";
 import { RequestAccessDialog } from "./RequestAccessDialog";
 
 type Lang = "en" | "fr";
@@ -71,85 +71,9 @@ const COPY = {
   fr: "Ces huit paramètres composent la Matrice des Compétences BXSelect — les vecteurs techniques et tactiques utilisés par les coachs certifiés pour évaluer le jeu complet d'un joueur, au-delà des simples statistiques.",
 };
 
-const TEASER_VALUES: Record<MetricKey, number> = {
-  weakHandFinishing: 72,
-  ballHandlingPressure: 65,
-  assistToTurnoverRatio: 81,
-  catchAndShootEfficiency: 58,
-  helpSideRotation: 74,
-  offBallSpacing: 69,
-  basketballIQ: 88,
-  structuralGrit: 77,
-};
-
-function SkillMatrixTeaser({ playerId, playerAlias }: { playerId: number; playerAlias?: string }) {
-  const [dialogOpen, setDialogOpen] = useState(false);
-
-  const teaserData = SKILLS.map((s) => ({
-    subject: s.short.en,
-    A: TEASER_VALUES[s.key],
-    fullMark: 100,
-  }));
-
-  return (
-    <div className="relative">
-      {/* Blurred radar underneath */}
-      <div className="blur-[6px] opacity-40 pointer-events-none select-none" aria-hidden>
-        <div className="w-full aspect-square">
-          <ResponsiveContainer width="100%" height="100%">
-            <RadarChart cx="50%" cy="50%" outerRadius="70%" data={teaserData}>
-              <PolarGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
-              <PolarAngleAxis
-                dataKey="subject"
-                tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
-              />
-              <Radar
-                name="Preview"
-                dataKey="A"
-                stroke="hsl(var(--primary))"
-                strokeWidth={2}
-                fill="hsl(var(--primary))"
-                fillOpacity={0.35}
-              />
-            </RadarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* Overlay CTA */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-4 px-4">
-        <div className="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 border border-primary/20">
-          <ShieldCheck className="h-6 w-6 text-primary" />
-        </div>
-        <div className="space-y-1">
-          <p className="font-display text-sm font-bold uppercase tracking-widest text-foreground">
-            Scout Access Required
-          </p>
-          <p className="text-xs text-muted-foreground max-w-[15rem]">
-            Full skill matrix is reserved for verified coaches, trainers, and agents.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setDialogOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          Request Scout Access
-        </button>
-      </div>
-
-      <RequestAccessDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        playerId={playerId}
-        playerAlias={playerAlias ?? "this player"}
-      />
-    </div>
-  );
-}
-
 export default function SkillMatrix({ playerId, playerAlias }: { playerId: number; playerAlias?: string }) {
   const [lang, setLang] = useState<Lang>("en");
+  const [dialogOpen, setDialogOpen] = useState(false);
   const { data: metrics, isLoading, error } = useGetPlayerMetrics(playerId, {
     query: { enabled: !!playerId, queryKey: getGetPlayerMetricsQueryKey(playerId), retry: false },
   });
@@ -158,13 +82,11 @@ export default function SkillMatrix({ playerId, playerAlias }: { playerId: numbe
     return <Skeleton className="w-full aspect-square rounded-full opacity-20" />;
   }
 
-  if (error?.status === 403) {
-    return <SkillMatrixTeaser playerId={playerId} playerAlias={playerAlias} />;
-  }
-
-  if (!metrics) {
+  if (error || !metrics) {
     return <div className="text-muted-foreground text-sm text-center py-10">No metrics available</div>;
   }
+
+  const isPreview = metrics.preview === true;
 
   const data = SKILLS.map((s) => ({
     subject: s.short[lang],
@@ -198,24 +120,52 @@ export default function SkillMatrix({ playerId, playerAlias }: { playerId: numbe
         </div>
       </div>
 
-      <div className="w-full aspect-square">
-        <ResponsiveContainer width="100%" height="100%">
-          <RadarChart cx="50%" cy="50%" outerRadius="70%" data={data}>
-            <PolarGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
-            <PolarAngleAxis
-              dataKey="subject"
-              tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10, fontFamily: 'var(--font-display)', fontWeight: 600 }}
-            />
-            <Radar
-              name="Scout Eval"
-              dataKey="A"
-              stroke="hsl(var(--primary))"
-              strokeWidth={2}
-              fill="hsl(var(--primary))"
-              fillOpacity={0.3}
-            />
-          </RadarChart>
-        </ResponsiveContainer>
+      <div className="relative w-full aspect-square">
+        <div className={isPreview ? "w-full h-full blur-[6px] opacity-60 select-none pointer-events-none" : "w-full h-full"}>
+          <ResponsiveContainer width="100%" height="100%">
+            <RadarChart cx="50%" cy="50%" outerRadius="70%" data={data}>
+              <PolarGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
+              <PolarAngleAxis
+                dataKey="subject"
+                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10, fontFamily: 'var(--font-display)', fontWeight: 600 }}
+              />
+              <Radar
+                name="Scout Eval"
+                dataKey="A"
+                stroke="hsl(var(--primary))"
+                strokeWidth={2}
+                fill="hsl(var(--primary))"
+                fillOpacity={0.3}
+              />
+              {!isPreview && (
+                <Tooltip
+                  contentStyle={{ backgroundColor: 'hsl(var(--popover))', borderColor: 'hsl(var(--border))', borderRadius: '8px' }}
+                  itemStyle={{ color: 'hsl(var(--primary))', fontWeight: 'bold' }}
+                />
+              )}
+            </RadarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {isPreview && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-primary/30 bg-background/80 backdrop-blur-sm">
+              <Lock className="h-5 w-5 text-primary" />
+            </div>
+            <p className="text-sm font-medium text-foreground max-w-[15rem]">
+              {lang === "en"
+                ? "You're seeing the silhouette. Verified scouts unlock the exact scores."
+                : "Vous voyez la silhouette. Les scouts vérifiés débloquent les scores exacts."}
+            </p>
+            <button
+              type="button"
+              onClick={() => setDialogOpen(true)}
+              className="inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:opacity-90 transition-opacity"
+            >
+              {lang === "en" ? "Unlock full matrix" : "Débloquer la matrice"}
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="mt-6 border-t border-border pt-5">
@@ -237,6 +187,13 @@ export default function SkillMatrix({ playerId, playerAlias }: { playerId: numbe
         </ol>
         <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{COPY[lang]}</p>
       </div>
+
+      <RequestAccessDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        playerId={playerId}
+        playerAlias={playerAlias ?? "this player"}
+      />
     </div>
   );
 }

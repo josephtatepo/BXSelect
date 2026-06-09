@@ -331,7 +331,7 @@ export const InvitePlayerResponse = zod.object({
 
 
 /**
- * Scouting intel reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive 403.
+ * Full scouting intel is reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive a coarse, blurred preview (`preview: true`) with the eight values quantized so exact scores are withheld — a teaser, not the real breakdown.
 
  * @summary Get athletic metrics / skill matrix for a player
  */
@@ -349,7 +349,8 @@ export const GetPlayerMetricsResponse = zod.object({
   "offBallSpacing": zod.number().describe('Score 0-100'),
   "basketballIQ": zod.number().describe('Score 0-100'),
   "structuralGrit": zod.number().describe('Score 0-100'),
-  "updatedAt": zod.coerce.date()
+  "updatedAt": zod.coerce.date(),
+  "preview": zod.boolean().optional().describe('When true, the eight scores are a coarse, quantized teaser for non-scout viewers (exact values are withheld) and should be rendered blurred behind an upgrade CTA. Absent\/false for authorized viewers.\n')
 })
 
 
@@ -409,12 +410,13 @@ export const SetPlayerMetricsResponse = zod.object({
   "offBallSpacing": zod.number().describe('Score 0-100'),
   "basketballIQ": zod.number().describe('Score 0-100'),
   "structuralGrit": zod.number().describe('Score 0-100'),
-  "updatedAt": zod.coerce.date()
+  "updatedAt": zod.coerce.date(),
+  "preview": zod.boolean().optional().describe('When true, the eight scores are a coarse, quantized teaser for non-scout viewers (exact values are withheld) and should be rendered blurred behind an upgrade CTA. Absent\/false for authorized viewers.\n')
 })
 
 
 /**
- * Film room reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive 403.
+ * Full film room is reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive a locked preview (`preview: true`) that exposes only the clip count (`total`) as a teaser — the clips themselves are withheld.
 
  * @summary Get media library for a player (film room)
  */
@@ -422,7 +424,10 @@ export const GetPlayerMediaParams = zod.object({
   "id": zod.coerce.number()
 })
 
-export const GetPlayerMediaResponseItem = zod.object({
+export const GetPlayerMediaResponse = zod.object({
+  "preview": zod.boolean().describe('When true, the film room is locked for this viewer: `items` is empty and only `total` is exposed as a teaser. False for authorized viewers, who receive the full clip list in `items`.\n'),
+  "total": zod.number().describe('Total number of film clips on file (shown even in preview mode).'),
+  "items": zod.array(zod.object({
   "id": zod.number(),
   "playerId": zod.number(),
   "category": zod.string().describe('highlights | full_game | drills'),
@@ -431,8 +436,8 @@ export const GetPlayerMediaResponseItem = zod.object({
   "thumbnailUrl": zod.string(),
   "durationSeconds": zod.number(),
   "recordedAt": zod.coerce.date()
+}))
 })
-export const GetPlayerMediaResponse = zod.array(GetPlayerMediaResponseItem)
 
 
 /**

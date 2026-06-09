@@ -1,17 +1,20 @@
 /**
  * Role-based access control tests for scouting intel endpoints.
  *
- * Matrix verified here:
- *   ┌──────────────┬─────────────────────┬────────────────────┐
- *   │ Caller       │ GET …/metrics       │ GET …/media        │
- *   ├──────────────┼─────────────────────┼────────────────────┤
- *   │ anonymous    │ 403                 │ 403                │
- *   │ parent       │ 403                 │ 403                │
- *   │ coach        │ 200                 │ 200                │
- *   │ trainer      │ 200                 │ 200                │
- *   │ agent        │ 200                 │ 200                │
- *   │ admin        │ 200                 │ 200                │
- *   └──────────────┴─────────────────────┴────────────────────┘
+ * Non-scouts are no longer hard-gated with a 403 — they receive a server-side
+ * teaser preview instead (coarse, quantized metrics with `preview:true`; a media
+ * count with empty `items`). Verified scouts / owners / admins get the full,
+ * exact payload. The matrix verified here:
+ *   ┌──────────────┬──────────────────────────┬──────────────────────────────┐
+ *   │ Caller       │ GET …/metrics            │ GET …/media                  │
+ *   ├──────────────┼──────────────────────────┼──────────────────────────────┤
+ *   │ anonymous    │ 200 preview (quantized)  │ 200 preview {total, items:[]}│
+ *   │ parent       │ 200 preview (quantized)  │ 200 preview {total, items:[]}│
+ *   │ coach        │ 200 full                 │ 200 full {preview:false,…}   │
+ *   │ trainer      │ 200 full                 │ 200 full {preview:false,…}   │
+ *   │ agent        │ 200 full                 │ 200 full {preview:false,…}   │
+ *   │ admin        │ 200 full                 │ 200 full {preview:false,…}   │
+ *   └──────────────┴──────────────────────────┴──────────────────────────────┘
  *
  * All tests share a single active+public player with metrics + one media item
  * created in beforeAll and deleted in afterAll.
@@ -133,14 +136,17 @@ function getAs(path: string, user?: User) {
 // ── GET /api/players/:id/metrics ─────────────────────────────────────────────
 
 describe("GET /api/players/:id/metrics — scouting gate", () => {
-  it("anonymous → 403", async () => {
+  it("anonymous → 200 quantized preview", async () => {
     const res = await getAs(`/api/players/${testPlayer.id}/metrics`);
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(200);
+    expect(res.body.preview).toBe(true);
+    expect(res.body.basketballIQ % 20).toBe(0);
   });
 
-  it("parent role (non-owner) → 403", async () => {
+  it("parent role (non-owner) → 200 quantized preview", async () => {
     const res = await getAs(`/api/players/${testPlayer.id}/metrics`, otherParentUser);
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(200);
+    expect(res.body.preview).toBe(true);
   });
 
   it("coach role → 200", async () => {
@@ -171,39 +177,48 @@ describe("GET /api/players/:id/metrics — scouting gate", () => {
 // ── GET /api/players/:id/media ───────────────────────────────────────────────
 
 describe("GET /api/players/:id/media — scouting gate", () => {
-  it("anonymous → 403", async () => {
+  it("anonymous → 200 locked teaser (count only, no items)", async () => {
     const res = await getAs(`/api/players/${testPlayer.id}/media`);
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(200);
+    expect(res.body.preview).toBe(true);
+    expect(res.body.total).toBeGreaterThan(0);
+    expect(res.body.items).toEqual([]);
   });
 
-  it("parent role (non-owner) → 403", async () => {
+  it("parent role (non-owner) → 200 locked teaser", async () => {
     const res = await getAs(`/api/players/${testPlayer.id}/media`, otherParentUser);
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(200);
+    expect(res.body.preview).toBe(true);
+    expect(res.body.items).toEqual([]);
   });
 
-  it("coach role → 200 with media array", async () => {
+  it("coach role → 200 with full clip list", async () => {
     const res = await getAs(`/api/players/${testPlayer.id}/media`, coachUser);
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
-    expect(res.body.length).toBeGreaterThan(0);
+    expect(res.body.preview).toBe(false);
+    expect(Array.isArray(res.body.items)).toBe(true);
+    expect(res.body.items.length).toBeGreaterThan(0);
   });
 
-  it("trainer role → 200", async () => {
+  it("trainer role → 200 with full clip list", async () => {
     const res = await getAs(`/api/players/${testPlayer.id}/media`, trainerUser);
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.preview).toBe(false);
+    expect(Array.isArray(res.body.items)).toBe(true);
   });
 
-  it("agent role → 200", async () => {
+  it("agent role → 200 with full clip list", async () => {
     const res = await getAs(`/api/players/${testPlayer.id}/media`, agentUser);
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.preview).toBe(false);
+    expect(Array.isArray(res.body.items)).toBe(true);
   });
 
-  it("admin → 200", async () => {
+  it("admin → 200 with full clip list", async () => {
     const res = await getAs(`/api/players/${testPlayer.id}/media`, adminUser);
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.preview).toBe(false);
+    expect(Array.isArray(res.body.items)).toBe(true);
   });
 });
 

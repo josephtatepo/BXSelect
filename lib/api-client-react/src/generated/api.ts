@@ -42,6 +42,7 @@ import type {
   PlayerInviteResult,
   PlayerMedia,
   PlayerMediaInput,
+  PlayerMediaLibrary,
   PlayerMetricsInput,
   PlayerProfile,
   PlayerSeasonInput,
@@ -1285,7 +1286,7 @@ export const getGetPlayerMetricsUrl = (id: number,) => {
 }
 
 /**
- * Scouting intel reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive 403.
+ * Full scouting intel is reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive a coarse, blurred preview (`preview: true`) with the eight values quantized so exact scores are withheld — a teaser, not the real breakdown.
 
  * @summary Get athletic metrics / skill matrix for a player
  */
@@ -1438,13 +1439,13 @@ export const getGetPlayerMediaUrl = (id: number,) => {
 }
 
 /**
- * Film room reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive 403.
+ * Full film room is reserved for verified scouts (coach/trainer/agent), admins, or the player's own owner. Other viewers receive a locked preview (`preview: true`) that exposes only the clip count (`total`) as a teaser — the clips themselves are withheld.
 
  * @summary Get media library for a player (film room)
  */
-export const getPlayerMedia = async (id: number, options?: RequestInit): Promise<PlayerMedia[]> => {
+export const getPlayerMedia = async (id: number, options?: RequestInit): Promise<PlayerMediaLibrary> => {
 
-  return customFetch<PlayerMedia[]>(getGetPlayerMediaUrl(id),
+  return customFetch<PlayerMediaLibrary>(getGetPlayerMediaUrl(id),
   {
     ...options,
     method: 'GET'

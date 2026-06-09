@@ -25,4 +25,7 @@ export interface AthleticMetrics {
   /** Score 0-100 */
   structuralGrit: number;
   updatedAt: Date;
+  /** When true, the eight scores are a coarse, quantized teaser for non-scout viewers (exact values are withheld) and should be rendered blurred behind an upgrade CTA. Absent/false for authorized viewers.
+   */
+  preview?: boolean;
 }

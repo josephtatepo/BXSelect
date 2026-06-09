@@ -30,6 +30,7 @@ export * from './playerInput';
 export * from './playerInviteResult';
 export * from './playerMedia';
 export * from './playerMediaInput';
+export * from './playerMediaLibrary';
 export * from './playerMetricsInput';
 export * from './playerProfile';
 export * from './playerSeasonInput';
