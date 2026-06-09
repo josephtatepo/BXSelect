@@ -12,7 +12,7 @@ import {
   useGetCurrentUser,
   getGetCurrentUserQueryKey,
 } from "@workspace/api-client-react";
-import heroVideo from "@assets/gemini_generated_video_692c0ca3_1780854657537.mp4";
+import heroVideo from "@assets/VID-20260608-WA0118_1781033457390.mp4";
 
 export default function Landing() {
   const { data: user } = useGetCurrentUser({
