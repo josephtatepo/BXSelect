@@ -4,15 +4,19 @@ import { useGetPlayer, getGetPlayerQueryKey } from "@workspace/api-client-react"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Ruler, TrendingUp, Link as LinkIcon, Check } from "lucide-react";
+import { MapPin, Ruler, TrendingUp, Link as LinkIcon, Check, Film, CalendarDays } from "lucide-react";
 import SkillMatrix from "@/components/player/SkillMatrix";
 import FilmRoom from "@/components/player/FilmRoom";
+import SeasonHistory from "@/components/player/SeasonHistory";
 import { resolvePlayerPhoto, initialsAvatar } from "@/lib/photo";
+
+type RightTab = "film" | "history";
 
 export default function PlayerProfile() {
   const params = useParams();
   const id = params.id ? parseInt(params.id, 10) : 0;
   const [copied, setCopied] = useState(false);
+  const [rightTab, setRightTab] = useState<RightTab>("film");
 
   const { data: player, isLoading, error } = useGetPlayer(id, {
     query: { enabled: !!id, queryKey: getGetPlayerQueryKey(id) },
@@ -153,10 +157,44 @@ export default function PlayerProfile() {
           </div>
         </div>
 
-        {/* Right Column: Film Room */}
+        {/* Right Column: Film Room | History tabs */}
         <div className="lg:col-span-8">
-          <div className="bg-card border border-card-border rounded-2xl p-6 h-full">
-            <FilmRoom playerId={id} />
+          <div className="bg-card border border-card-border rounded-2xl p-6 h-full flex flex-col">
+            {/* Tab bar */}
+            <div className="flex gap-1 mb-5 border-b border-border pb-4 shrink-0">
+              <button
+                type="button"
+                onClick={() => setRightTab("film")}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-display uppercase tracking-widest transition-colors ${
+                  rightTab === "film"
+                    ? "bg-primary/10 text-primary border border-primary/30"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Film className="h-3.5 w-3.5" />
+                Film Room
+              </button>
+              <button
+                type="button"
+                onClick={() => setRightTab("history")}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-display uppercase tracking-widest transition-colors ${
+                  rightTab === "history"
+                    ? "bg-primary/10 text-primary border border-primary/30"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <CalendarDays className="h-3.5 w-3.5" />
+                Season History
+              </button>
+            </div>
+
+            <div className="flex-1 min-h-0">
+              {rightTab === "film" ? (
+                <FilmRoom playerId={id} />
+              ) : (
+                <SeasonHistory playerId={id} />
+              )}
+            </div>
           </div>
         </div>
       </div>

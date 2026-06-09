@@ -7,8 +7,10 @@ import {
   playerMediaCommentsTable,
   playerEditorsTable,
   usersTable,
+  playerSeasonsTable,
+  playerTournamentsTable,
 } from "@workspace/db";
-import { eq, and, or, inArray } from "drizzle-orm";
+import { eq, and, or, inArray, desc } from "drizzle-orm";
 import {
   GetPlayerParams,
   GetPlayerMetricsParams,
@@ -22,6 +24,16 @@ import {
   SetPlayerMetricsBody,
   AddPlayerMediaBody,
   InvitePlayerBody,
+  ListPlayerSeasonsParams,
+  CreatePlayerSeasonBody,
+  UpdatePlayerSeasonParams,
+  UpdatePlayerSeasonBody,
+  DeletePlayerSeasonParams,
+  AddPlayerTournamentParams,
+  AddPlayerTournamentBody,
+  UpdatePlayerTournamentParams,
+  UpdatePlayerTournamentBody,
+  DeletePlayerTournamentParams,
 } from "@workspace/api-zod";
 import { requireAuth, attachUser, deriveRoles } from "../lib/auth";
 import { issueLoginToken } from "../lib/auth-tokens";
@@ -773,5 +785,238 @@ router.delete(
     return res.status(204).end();
   },
 );
+
+// ─── Season & Tournament History ─────────────────────────────────────────────
+
+/** Fetch a single season row with its tournaments nested, or null. */
+async function loadSeasonWithTournaments(playerId: number, seasonId: number) {
+  const [season] = await db
+    .select()
+    .from(playerSeasonsTable)
+    .where(and(eq(playerSeasonsTable.id, seasonId), eq(playerSeasonsTable.playerId, playerId)))
+    .limit(1);
+  if (!season) return null;
+  const tournaments = await db
+    .select()
+    .from(playerTournamentsTable)
+    .where(eq(playerTournamentsTable.seasonId, seasonId))
+    .orderBy(playerTournamentsTable.createdAt);
+  return { ...season, tournaments };
+}
+
+/** Build the full seasons list (newest year first) with nested tournaments. */
+async function buildSeasonsPayload(playerId: number) {
+  const seasons = await db
+    .select()
+    .from(playerSeasonsTable)
+    .where(eq(playerSeasonsTable.playerId, playerId))
+    .orderBy(desc(playerSeasonsTable.year));
+
+  if (seasons.length === 0) return [];
+
+  const seasonIds = seasons.map((s) => s.id);
+  const tournaments = await db
+    .select()
+    .from(playerTournamentsTable)
+    .where(inArray(playerTournamentsTable.seasonId, seasonIds))
+    .orderBy(playerTournamentsTable.createdAt);
+
+  const bySeasonId = new Map<number, typeof tournaments>();
+  for (const t of tournaments) {
+    const list = bySeasonId.get(t.seasonId) ?? [];
+    list.push(t);
+    bySeasonId.set(t.seasonId, list);
+  }
+
+  return seasons.map((s) => ({ ...s, tournaments: bySeasonId.get(s.id) ?? [] }));
+}
+
+// GET /players/:id/seasons — public for active players; non-active gated same as media
+router.get("/players/:id/seasons", attachUser, async (req, res) => {
+  const parsed = ListPlayerSeasonsParams.safeParse({ id: Number(req.params.id) });
+  if (!parsed.success) return res.status(400).json({ error: "Invalid id" });
+  const { id } = parsed.data;
+
+  const [player] = await db.select().from(playersTable).where(eq(playersTable.id, id)).limit(1);
+  if (!player) return res.status(404).json({ error: "Player not found" });
+
+  if (player.status !== "active" && !(await canViewNonActive(req, player))) {
+    return res.status(404).json({ error: "Player not found" });
+  }
+
+  return res.json(await buildSeasonsPayload(id));
+});
+
+// POST /players/:id/seasons — owner / editor / admin
+router.post("/players/:id/seasons", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  const player = await loadOwnedPlayer(req, res, id);
+  if (!player) return;
+
+  const parsed = CreatePlayerSeasonBody.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Validation error", details: parsed.error.flatten() });
+
+  try {
+    const [season] = await db
+      .insert(playerSeasonsTable)
+      .values({ playerId: id, year: parsed.data.year, matchesPlayed: parsed.data.matchesPlayed ?? null })
+      .returning();
+    return res.status(201).json({ ...season, tournaments: [] });
+  } catch (err: unknown) {
+    if ((err as { code?: string }).code === "23505") {
+      return res.status(400).json({ error: `A season for ${parsed.data.year} already exists.` });
+    }
+    throw err;
+  }
+});
+
+// PATCH /players/:id/seasons/:seasonId — owner / editor / admin
+router.patch("/players/:id/seasons/:seasonId", requireAuth, async (req, res) => {
+  const parsed = UpdatePlayerSeasonParams.safeParse({
+    id: Number(req.params.id),
+    seasonId: Number(req.params.seasonId),
+  });
+  if (!parsed.success) return res.status(400).json({ error: "Invalid params" });
+  const { id, seasonId } = parsed.data;
+
+  const player = await loadOwnedPlayer(req, res, id);
+  if (!player) return;
+
+  const bodyParsed = UpdatePlayerSeasonBody.safeParse(req.body);
+  if (!bodyParsed.success) return res.status(400).json({ error: "Validation error" });
+
+  const [updated] = await db
+    .update(playerSeasonsTable)
+    .set({ matchesPlayed: bodyParsed.data.matchesPlayed ?? null })
+    .where(and(eq(playerSeasonsTable.id, seasonId), eq(playerSeasonsTable.playerId, id)))
+    .returning();
+
+  if (!updated) return res.status(404).json({ error: "Season not found" });
+
+  const result = await loadSeasonWithTournaments(id, seasonId);
+  return res.json(result);
+});
+
+// DELETE /players/:id/seasons/:seasonId — owner / editor / admin
+router.delete("/players/:id/seasons/:seasonId", requireAuth, async (req, res) => {
+  const parsed = DeletePlayerSeasonParams.safeParse({
+    id: Number(req.params.id),
+    seasonId: Number(req.params.seasonId),
+  });
+  if (!parsed.success) return res.status(400).json({ error: "Invalid params" });
+  const { id, seasonId } = parsed.data;
+
+  const player = await loadOwnedPlayer(req, res, id);
+  if (!player) return;
+
+  const [deleted] = await db
+    .delete(playerSeasonsTable)
+    .where(and(eq(playerSeasonsTable.id, seasonId), eq(playerSeasonsTable.playerId, id)))
+    .returning();
+
+  if (!deleted) return res.status(404).json({ error: "Season not found" });
+  return res.status(204).end();
+});
+
+// POST /players/:id/seasons/:seasonId/tournaments — owner / editor / admin
+router.post("/players/:id/seasons/:seasonId/tournaments", requireAuth, async (req, res) => {
+  const parsed = AddPlayerTournamentParams.safeParse({
+    id: Number(req.params.id),
+    seasonId: Number(req.params.seasonId),
+  });
+  if (!parsed.success) return res.status(400).json({ error: "Invalid params" });
+  const { id, seasonId } = parsed.data;
+
+  const player = await loadOwnedPlayer(req, res, id);
+  if (!player) return;
+
+  const [season] = await db
+    .select()
+    .from(playerSeasonsTable)
+    .where(and(eq(playerSeasonsTable.id, seasonId), eq(playerSeasonsTable.playerId, id)))
+    .limit(1);
+  if (!season) return res.status(404).json({ error: "Season not found" });
+
+  const bodyParsed = AddPlayerTournamentBody.safeParse(req.body);
+  if (!bodyParsed.success) return res.status(400).json({ error: "Validation error", details: bodyParsed.error.flatten() });
+
+  const [entry] = await db
+    .insert(playerTournamentsTable)
+    .values({
+      playerId: id,
+      seasonId,
+      name: bodyParsed.data.name,
+      location: bodyParsed.data.location ?? null,
+      result: bodyParsed.data.result ?? null,
+    })
+    .returning();
+
+  return res.status(201).json(entry);
+});
+
+// PATCH /players/:id/seasons/:seasonId/tournaments/:entryId — owner / editor / admin
+router.patch("/players/:id/seasons/:seasonId/tournaments/:entryId", requireAuth, async (req, res) => {
+  const parsed = UpdatePlayerTournamentParams.safeParse({
+    id: Number(req.params.id),
+    seasonId: Number(req.params.seasonId),
+    entryId: Number(req.params.entryId),
+  });
+  if (!parsed.success) return res.status(400).json({ error: "Invalid params" });
+  const { id, seasonId, entryId } = parsed.data;
+
+  const player = await loadOwnedPlayer(req, res, id);
+  if (!player) return;
+
+  const bodyParsed = UpdatePlayerTournamentBody.safeParse(req.body);
+  if (!bodyParsed.success) return res.status(400).json({ error: "Validation error" });
+
+  const updateData: Partial<{ name: string; location: string | null; result: string | null }> = {};
+  if (bodyParsed.data.name !== undefined) updateData.name = bodyParsed.data.name;
+  if ("location" in bodyParsed.data) updateData.location = bodyParsed.data.location ?? null;
+  if ("result" in bodyParsed.data) updateData.result = bodyParsed.data.result ?? null;
+
+  const [updated] = await db
+    .update(playerTournamentsTable)
+    .set(updateData)
+    .where(
+      and(
+        eq(playerTournamentsTable.id, entryId),
+        eq(playerTournamentsTable.seasonId, seasonId),
+        eq(playerTournamentsTable.playerId, id),
+      ),
+    )
+    .returning();
+
+  if (!updated) return res.status(404).json({ error: "Tournament entry not found" });
+  return res.json(updated);
+});
+
+// DELETE /players/:id/seasons/:seasonId/tournaments/:entryId — owner / editor / admin
+router.delete("/players/:id/seasons/:seasonId/tournaments/:entryId", requireAuth, async (req, res) => {
+  const parsed = DeletePlayerTournamentParams.safeParse({
+    id: Number(req.params.id),
+    seasonId: Number(req.params.seasonId),
+    entryId: Number(req.params.entryId),
+  });
+  if (!parsed.success) return res.status(400).json({ error: "Invalid params" });
+  const { id, seasonId, entryId } = parsed.data;
+
+  const player = await loadOwnedPlayer(req, res, id);
+  if (!player) return;
+
+  const [deleted] = await db
+    .delete(playerTournamentsTable)
+    .where(
+      and(
+        eq(playerTournamentsTable.id, entryId),
+        eq(playerTournamentsTable.seasonId, seasonId),
+        eq(playerTournamentsTable.playerId, id),
+      ),
+    )
+    .returning();
+
+  if (!deleted) return res.status(404).json({ error: "Tournament entry not found" });
+  return res.status(204).end();
+});
 
 export default router;
