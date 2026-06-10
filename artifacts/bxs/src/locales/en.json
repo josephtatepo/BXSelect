@@ -1,0 +1,495 @@
+{
+  "nav": {
+    "home": "Home",
+    "roster": "Roster",
+    "blueprint": "Blueprint",
+    "admin": "Admin",
+    "dashboard": "Dashboard",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "signingOut": "Signing out...",
+    "menu": "Menu",
+    "installApp": "Install App",
+    "language": "Language"
+  },
+  "landing": {
+    "badge": "Youth Basketball Development Platform",
+    "hero": {
+      "title1": "Build Your Game.",
+      "title2": "Get Coached. Compete.",
+      "subtitle": "BXSelect helps young ballers improve through structured drills, coach-led tournaments, and real feedback on their game film — all in one place.",
+      "getStarted": "Get Started Free",
+      "viewProspects": "View Prospects",
+      "submitProfile": "Submit a Profile",
+      "enterAdmin": "Enter Admin Center"
+    },
+    "pillars": {
+      "drill": {
+        "title": "Drill & Training Tracking",
+        "desc": "Log every rep. Coaches assign drills, track completion, and measure progress across the eight skill dimensions that define a complete player."
+      },
+      "tournament": {
+        "title": "Coach-Led Tournaments",
+        "desc": "Join structured, coach-run games and tournaments designed to challenge young athletes in real competitive settings — not just pick-up runs."
+      },
+      "film": {
+        "title": "Film Room + Coach Feedback",
+        "desc": "Upload game and training film. Coaches review your clips and drop timestamped comments — so every session becomes a lesson."
+      }
+    },
+    "howItWorks": {
+      "heading": "How It Works",
+      "sub": "Three steps from raw potential to coach-verified growth.",
+      "step1": {
+        "title": "Create Your Profile",
+        "desc": "Submit your athlete's profile — alias, position, measurables, and highlight film. Your stats stay private until a coach approves the submission."
+      },
+      "step2": {
+        "title": "Train & Compete",
+        "desc": "Get assigned drills, join coach-led training sessions, and compete in structured tournament games tailored to your age group and skill level."
+      },
+      "step3": {
+        "title": "Get Coach Feedback",
+        "desc": "Coaches review your game and training film and leave detailed comments. Watch your skill matrix grow with every evaluated session."
+      }
+    },
+    "roles": {
+      "heading": "One Ecosystem. Four Paths.",
+      "sub": "Every role in the development journey has its own portal.",
+      "player": {
+        "title": "Player & Parent",
+        "desc": "Submit your athlete's profile, track skill growth, review coach feedback, and manage tournament invites — all in one dashboard."
+      },
+      "coach": {
+        "title": "Coach",
+        "desc": "Run drills, assign tournament rosters, and leave timestamped film comments that shape your players' development."
+      },
+      "trainer": {
+        "title": "Trainer",
+        "desc": "Log measurable training progress and refine the eight-dimension skill matrix that reveals a player's true ceiling."
+      },
+      "agent": {
+        "title": "Agent / Scout",
+        "desc": "Access the anonymized discovery roster — skill-rated, film-backed prospects surfaced by coaches who've seen them play."
+      }
+    },
+    "footerCta": {
+      "heading": "Ready to develop your game?",
+      "sub": "Submit a free profile today. Our coaching staff reviews every submission and builds a personalized development path.",
+      "submitProfile": "Submit a Profile",
+      "signIn": "Sign In",
+      "enterAdmin": "Enter Admin Center"
+    }
+  },
+  "roster": {
+    "title": "Discovery Roster",
+    "sub": "Elite Prospects / Combine Verified",
+    "searchPlaceholder": "Search by alias...",
+    "allPositions": "All positions",
+    "allClasses": "All classes",
+    "classPrefix": "Class",
+    "count": "{{count}} of {{total}} prospects",
+    "noMatch": "No prospects match your filters",
+    "clearFilters": "Clear filters",
+    "measurables": "Measurables"
+  },
+  "player": {
+    "notFound": "Profile not found.",
+    "copyLink": "Copy Link",
+    "copied": "Copied!",
+    "unrated": "Unrated",
+    "ovr": "OVR",
+    "anthropometrics": "Anthropometrics",
+    "height": "Height",
+    "weight": "Weight",
+    "wingspan": "Wingspan",
+    "vertical": "Vertical",
+    "class": "Class",
+    "skillMatrix": "Skill Matrix",
+    "filmRoom": "Film Room",
+    "seasonHistory": "Season History"
+  },
+  "submit": {
+    "badge": "New Prospect",
+    "title": "Submit a Profile",
+    "subtitle": "Create a prospect profile for your athlete. Submissions are reviewed by our staff before appearing on the discovery roster.",
+    "skillNote": "Skill ratings (the radar matrix) are evaluated and entered by BXSelect staff after review — you don't need to provide them here.",
+    "identity": {
+      "title": "Identity & Position",
+      "alias": "Alias / Handle *",
+      "aliasPlaceholder": "e.g. Flash (no real names)",
+      "position": "Position *",
+      "selectPosition": "Select position",
+      "ageGroup": "Age Group *",
+      "selectAgeGroup": "Select age group",
+      "gradYear": "Graduation Year *",
+      "location": "Location",
+      "locationPlaceholder": "City, State"
+    },
+    "anthropometrics": {
+      "title": "Anthropometrics",
+      "height": "Height (cm) *",
+      "weight": "Weight (kg) *",
+      "wingspan": "Wingspan (cm) *",
+      "vertical": "Vertical (cm) *"
+    },
+    "scouting": {
+      "title": "Scouting Description",
+      "bio": "Bio *",
+      "bioPlaceholder": "Playing style, strengths, achievements..."
+    },
+    "film": {
+      "title": "Film Links",
+      "addVideo": "Add Video",
+      "empty": "Paste YouTube, Vimeo, or direct MP4 links. Optional, but recommended.",
+      "category": "Category",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Video title",
+      "highlights": "Highlights",
+      "fullGame": "Full Game",
+      "drills": "Drills"
+    },
+    "cancel": "Cancel",
+    "submit": "Submit for Review",
+    "submitting": "Submitting...",
+    "toast": {
+      "success": "Profile submitted",
+      "successDesc": "Your prospect is pending admin approval. You can track it from your dashboard.",
+      "error": "Failed to submit profile",
+      "errorDesc": "Please check the fields and try again."
+    }
+  },
+  "login": {
+    "title": "Sign In",
+    "subtitle": "Passwordless access to the BXSelect ecosystem",
+    "errorBanner": "That login link is invalid, expired, or already used. Request a new one below.",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "Send Login Code",
+    "sending": "Sending Code...",
+    "noPassword": "No passwords. We'll email you a one-time code and a sign-in link.",
+    "code": {
+      "title": "Enter Your Code",
+      "subtitle_pre": "We emailed a 6-digit code to",
+      "subtitle_post": ". Type it below to sign in right here — no need to leave this browser.",
+      "error": "That code is invalid or has expired. Check the email or request a new code.",
+      "label": "6-Digit Code",
+      "verify": "Verify & Sign In",
+      "verifying": "Verifying...",
+      "expiry": "The code expires in 15 minutes. You can also tap the link in the email to sign in on this device.",
+      "resend": "Resend code",
+      "resending": "Resending...",
+      "changeEmail": "Use a different email"
+    }
+  },
+  "dashboard": {
+    "badge": "Dashboard",
+    "title": "Welcome back",
+    "logout": "Log out",
+    "signingOut": "Signing out...",
+    "signedInAs_pre": "You are signed in as",
+    "submitDesc": "Submit a prospect profile for your athlete. Our staff reviews each submission before it appears on the public discovery roster.",
+    "membership": {
+      "title": "Membership Tier",
+      "scoutAccess": "Scout Access",
+      "subtitle": "Choose how you use BXSelect. Coaches, trainers, and agents unlock the full skill matrix and film room for every prospect in the discovery pool.",
+      "roles": {
+        "parent": { "label": "Player / Parent", "blurb": "Submit and manage your own athlete's profile." },
+        "coach": { "label": "Coach", "blurb": "Scout the full prospect pool — skill matrix and film room." },
+        "trainer": { "label": "Trainer", "blurb": "Scout the full prospect pool — skill matrix and film room." },
+        "agent": { "label": "Agent / Scout", "blurb": "Scout the full prospect pool — skill matrix and film room." }
+      },
+      "updated": "Membership tier updated",
+      "failed": "Failed to update membership"
+    },
+    "prospects": {
+      "title": "My Prospects",
+      "newProfile": "New Profile",
+      "empty": "You haven't submitted any prospects yet.",
+      "createFirst": "Create Your First Profile",
+      "view": "View",
+      "photo": "Photo",
+      "changePhoto": "Change Photo — {{alias}}",
+      "saving": "Saving...",
+      "savePhoto": "Save Photo",
+      "photoUpdated": "Photo updated",
+      "photoFailed": "Failed to update photo",
+      "visibilityFailed": "Failed to update visibility",
+      "nowPublic": "Profile is now public — visible on the discovery roster",
+      "nowPrivate": "Profile is now private — hidden from the public roster",
+      "public": "Public",
+      "private": "Private",
+      "visibleOnRoster": "Visible on discovery roster",
+      "hiddenFromRoster": "Hidden from public roster",
+      "makePublic": "Make profile public",
+      "makePrivate": "Make profile private",
+      "lockedPending": "Visibility unlocked after admin approval"
+    }
+  },
+  "filmRoom": {
+    "title": "Film Room",
+    "coachFeedback": "Coach Feedback",
+    "highlights": "Highlights",
+    "fullGame": "Full Game",
+    "drills": "Drills",
+    "noFilm": "No film available",
+    "noFeedback": "No feedback yet.",
+    "noContent": "No content in this category.",
+    "feedbackPlaceholder": "Leave feedback on this clip...",
+    "clips_one": "{{count}} clip in the film room",
+    "clips_other": "{{count}} clips in the film room",
+    "locked": "Film room locked",
+    "reservedForScouts": "Highlights, full game tape, and drills are reserved for verified coaches, trainers, and agents.",
+    "unlockForScouts": "Game tape and highlights unlock for verified coaches, trainers, and agents.",
+    "requestAccess": "Request scout access",
+    "recorded_pre": "Recorded",
+    "videoNotSupported": "Your browser does not support the video tag.",
+    "commentFailed": "Failed to post comment",
+    "deleteFailed": "Failed to delete comment",
+    "justNow": "just now",
+    "minutesAgo": "{{mins}}m ago",
+    "hoursAgo": "{{hours}}h ago",
+    "daysAgo": "{{days}}d ago"
+  },
+  "skillMatrix": {
+    "noMetrics": "No metrics available",
+    "legend": "Legend — The 8 Parameters",
+    "silhouette": "You're seeing the silhouette. Verified scouts unlock the exact scores.",
+    "unlock": "Unlock full matrix",
+    "selectLanguage": "Select language",
+    "copy": "These eight parameters form the BXSelect Skill Matrix — the technical and tactical vectors certified coaches use to evaluate a player's complete game, beyond raw box-score stats."
+  },
+  "seasonHistory": {
+    "empty": "No season history yet",
+    "season": "{{year}} Season",
+    "games": "games",
+    "noTournaments": "No tournament entries for this season."
+  },
+  "coachInvite": {
+    "completeProfile": "Complete Your Profile",
+    "invalidTitle": "Invalid Invitation",
+    "invalidDesc": "This invitation link is invalid, expired, or has already been used. Please contact the administrator for a new link.",
+    "processedTitle": "Invitation Processed",
+    "processedDesc": "This invitation has already been accepted. Your coach profile is active in the BXSelect ecosystem.",
+    "enterDashboard": "Enter Dashboard",
+    "invited_pre": "You've been invited to join the BXSelect coach network using",
+    "fullName": "Full Name *",
+    "certifications": "Certifications (Optional)",
+    "certPlaceholder": "e.g. FIBA Level 1",
+    "organization": "Organization (Optional)",
+    "orgPlaceholder": "e.g. AAU / High School",
+    "bio": "Professional Bio (Optional)",
+    "bioPlaceholder": "Brief overview of your coaching experience and philosophy...",
+    "avatarUrl": "Avatar URL (Optional)",
+    "join": "Join Ecosystem",
+    "finalizing": "Finalizing Profile...",
+    "privacy": "By joining, you agree to our privacy-first scouting guidelines.",
+    "toast": {
+      "success": "Profile completed successfully! Welcome to BXSelect.",
+      "error": "Failed to complete profile"
+    }
+  },
+  "notFound": {
+    "title": "404 Page Not Found",
+    "subtitle": "Did you forget to add the page to the router?"
+  },
+  "admin": {
+    "dashboard": {
+      "title": "Control Center",
+      "sub": "Ecosystem Overview & Management",
+      "stats": {
+        "players": "Total Players",
+        "coaches": "Total Coaches",
+        "tournaments": "Tournaments",
+        "rosterEntries": "Roster Entries",
+        "pendingInvites": "Pending Invites",
+        "scoutRequests": "Scout Requests"
+      },
+      "cards": {
+        "players": {
+          "title": "Player Registry",
+          "desc": "Review pending submissions, enter skill ratings, manage film, and approve prospects onto the discovery roster.",
+          "action": "Manage Players"
+        },
+        "coaches": {
+          "title": "Coach Pipeline",
+          "desc": "Manage coaching staff, track onboarding status, and issue new invitations to the ecosystem.",
+          "action": "Manage Coaches"
+        },
+        "tournaments": {
+          "title": "Tournament Engine",
+          "desc": "Create events, manage team sheets, track RSVPs, and coordinate roster gear sizes.",
+          "action": "Manage Tournaments"
+        },
+        "scout": {
+          "title": "Scout Access",
+          "desc": "Review scout access requests from coaches, trainers, and agents. Approve to grant verified access to player skill data and film.",
+          "action": "Manage Requests"
+        },
+        "admins": {
+          "title": "Admin Access",
+          "desc": "Promote trusted members to admin or revoke access. Super admin only.",
+          "action": "Manage Admins"
+        }
+      },
+      "error": "Failed to load admin summary."
+    },
+    "players": {
+      "title": "Player Registry",
+      "sub": "Review · Rate · Approve Prospects",
+      "tabs": { "pending": "Pending", "active": "Active", "inactive": "Inactive" },
+      "empty": {
+        "pending": "No pending submissions.",
+        "active": "No active players.",
+        "inactive": "No inactive players.",
+        "film": "No film linked yet."
+      },
+      "createPlayer": "Create Player",
+      "approve": "Approve",
+      "deactivate": "Deactivate",
+      "skills": "Skills",
+      "film": "Film",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "saveSkills": "Save Skills",
+      "addVideo": "Add Video",
+      "dialogSkills": "Skill Matrix — {{alias}}",
+      "dialogFilm": "Film — {{alias}}",
+      "dialogCreate": "Create Player",
+      "dialogDelete": "Delete {{alias}}?",
+      "dialogEdit": "Edit {{alias}}",
+      "computedOvr": "Computed OVR",
+      "toast": {
+        "statusUpdated": "Player marked {{status}}",
+        "statusFailed": "Failed to update status",
+        "deleted": "Player deleted",
+        "deleteFailed": "Failed to delete player",
+        "skillsSaved": "Skills saved",
+        "skillsFailed": "Failed to save skills",
+        "videoAdded": "Video added",
+        "videoFailed": "Failed to add video",
+        "videoRemoved": "Video removed",
+        "videoRemoveFailed": "Failed to remove video",
+        "created": "Player created",
+        "approvalNote": "Set skills and approve to publish.",
+        "createFailed": "Failed to create player"
+      }
+    },
+    "coaches": {
+      "title": "Coach Pipeline",
+      "sub": "Manage Coaching Staff & Invitations",
+      "tabs": { "active": "Active Coaches", "invitations": "Invitations" },
+      "empty": { "coaches": "No active coaches found.", "invitations": "No pending invitations." },
+      "sendInvite": "Send Invite",
+      "addDirectly": "Add Directly",
+      "generateLink": "Generate Invite Link",
+      "createProfile": "Create Profile",
+      "copy": "Copy",
+      "dialogInvite": "Invite Coach",
+      "dialogCreate": "Create Coach Profile",
+      "email": "Email Address *",
+      "name": "Name (Optional)",
+      "fullName": "Full Name *",
+      "certification": "Certification",
+      "organization": "Organization",
+      "bio": "Bio",
+      "toast": {
+        "linkCopied": "Link copied to clipboard",
+        "inviteSent": "Invitation sent",
+        "inviteFailed": "Failed to send invitation",
+        "coachCreated": "Coach profile created successfully",
+        "createFailed": "Failed to create profile"
+      }
+    },
+    "tournaments": {
+      "title": "Tournament Engine",
+      "sub": "Manage Events & Team Sheets",
+      "empty": { "title": "No Tournaments Found", "desc": "Create your first tournament to start building rosters." },
+      "classAge": "Class / Age",
+      "status": "Status",
+      "newTournament": "New Tournament",
+      "manageRoster": "Manage Roster",
+      "createTournament": "Create Tournament",
+      "eventName": "Event Name *",
+      "location": "Location",
+      "ageGroup": "Age Group / Class",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "description": "Description",
+      "toast": {
+        "created": "Tournament created successfully",
+        "failed": "Failed to create tournament"
+      }
+    },
+    "tournamentDetail": {
+      "teamSheet": "Team Sheet",
+      "rosterSize": "Roster Size",
+      "backToTournaments": "Back to Tournaments",
+      "headers": { "num": "#", "alias": "Player Alias", "pos": "Pos", "sizes": "Sizes (J/S)", "status": "Status" },
+      "empty": "The roster is empty.",
+      "addPlayer": "Add Player",
+      "remove": "Remove",
+      "changePlayer": "Change Player",
+      "cancel": "Cancel",
+      "addToRoster": "Add to Roster",
+      "dialogTitle": "Add to Roster",
+      "jerseyNumber": "Jersey Number",
+      "initialStatus": "Initial Status",
+      "gearSizing": "Gear Sizing",
+      "jerseySize": "Jersey Size",
+      "shortsSize": "Shorts Size",
+      "removeConfirm": "Are you sure you want to remove this player from the roster?",
+      "toast": {
+        "removed": "Player removed from roster",
+        "removeFailed": "Failed to remove player",
+        "added": "Player added to roster",
+        "addFailed": "Failed to add player"
+      }
+    },
+    "users": {
+      "title": "Manage Admins",
+      "sub": "Promote or revoke admin access",
+      "allUsers": "All Users",
+      "history": "Access History",
+      "historyDesc": "Read-only record of every admin grant and revoke",
+      "headers": { "email": "Email", "access": "Access", "tier": "Member Tier", "action": "Action", "when": "When", "target": "Target", "by": "By" },
+      "roles": { "parent": "Player / Parent", "coach": "Coach", "trainer": "Trainer", "agent": "Agent / Scout" },
+      "access": { "granted": "Granted admin", "revoked": "Revoked admin", "superAdmin": "Super Admin", "admin": "Admin", "member": "Member", "locked": "Locked" },
+      "revoke": "Revoke",
+      "makeAdmin": "Make Admin",
+      "toast": {
+        "granted": "Admin access granted",
+        "revoked": "Admin access revoked",
+        "failed": "Failed to update user",
+        "tierUpdated": "Member tier updated",
+        "tierFailed": "Failed to update tier"
+      }
+    },
+    "accessRequests": {
+      "title": "Scout Access Requests",
+      "sub": "Review and approve or deny scout access requests",
+      "tabs": { "pending": "pending", "approved": "approved", "denied": "denied" },
+      "empty": "No {{tab}} requests",
+      "deny": "Deny",
+      "approve": "Approve"
+    }
+  },
+  "blueprint": {
+    "badge": "The Official Framework",
+    "title": "The BXSelect Blueprint",
+    "intro": "Welcome to the definitive benchmark for youth basketball scouting and development. The BXSelect Progressive Web Application (PWA) is a private, security-first network designed to safely connect rising talent with high-level academy pipelines, using verified evaluation parameters that replace guesswork.",
+    "matrixHeading": "The 8-Domain Skill Matrix",
+    "matrixSub": "This multi-dimensional matrix maps out both the technical (hard) and tactical/physical (soft) vectors used by certified coaches and trainers to track player progression within our ecosystem.",
+    "colDefinition": "Definition",
+    "colImportance": "In-Game Importance",
+    "howHeading": "How the Platform Works",
+    "howSub": "We have engineered an active development loop to seamlessly connect players and clubs while protecting youth data privacy.",
+    "rolesHeading": "Core Ecosystem Benefits by Role",
+    "ctaTitle": "Ready to enter the ecosystem?",
+    "ctaRoster": "View Discovery Roster",
+    "ctaSignIn": "Sign In",
+    "ctaAdmin": "Admin Center",
+    "selectLanguage": "Select language"
+  }
+}
