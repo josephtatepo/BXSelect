@@ -1,13 +1,21 @@
 import { useState } from "react";
 import { useParams } from "wouter";
-import { useGetPlayer, getGetPlayerQueryKey } from "@workspace/api-client-react";
+import {
+  useGetPlayer,
+  getGetPlayerQueryKey,
+  useGetCurrentUser,
+  getGetCurrentUserQueryKey,
+  useListMyPlayers,
+  getListMyPlayersQueryKey,
+} from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Ruler, TrendingUp, Link as LinkIcon, Check, Film, CalendarDays } from "lucide-react";
+import { MapPin, Ruler, TrendingUp, Link as LinkIcon, Check, Film, CalendarDays, Pencil } from "lucide-react";
 import SkillMatrix from "@/components/player/SkillMatrix";
 import FilmRoom from "@/components/player/FilmRoom";
 import SeasonHistory from "@/components/player/SeasonHistory";
+import { PlayerEditDialog } from "@/components/player/PlayerEditDialog";
 import { resolvePlayerPhoto, initialsAvatar } from "@/lib/photo";
 
 type RightTab = "film" | "history";
@@ -17,10 +25,26 @@ export default function PlayerProfile() {
   const id = params.id ? parseInt(params.id, 10) : 0;
   const [copied, setCopied] = useState(false);
   const [rightTab, setRightTab] = useState<RightTab>("film");
+  const [editOpen, setEditOpen] = useState(false);
 
   const { data: player, isLoading, error } = useGetPlayer(id, {
     query: { enabled: !!id, queryKey: getGetPlayerQueryKey(id) },
   });
+
+  const { data: currentUser } = useGetCurrentUser({
+    query: { retry: false, queryKey: getGetCurrentUserQueryKey() },
+  });
+
+  const { data: myPlayers } = useListMyPlayers({
+    query: {
+      enabled: !!currentUser && !currentUser.isAdmin,
+      queryKey: getListMyPlayersQueryKey(),
+    },
+  });
+
+  const isAdmin = currentUser?.isAdmin ?? false;
+  const isOwner = !isAdmin && (myPlayers?.some((p) => p.id === id) ?? false);
+  const canEdit = isAdmin || isOwner;
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href).then(() => {
@@ -95,24 +119,37 @@ export default function PlayerProfile() {
                   {player.location}
                 </div>
               )}
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleCopyLink}
-                className="h-7 px-2.5 gap-1.5 text-[10px] font-display uppercase tracking-widest ml-auto md:ml-0"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3 w-3 text-green-500" />
-                    Copied!
-                  </>
-                ) : (
-                  <>
-                    <LinkIcon className="h-3 w-3" />
-                    Copy Link
-                  </>
+              <div className="flex items-center gap-2 ml-auto md:ml-0">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleCopyLink}
+                  className="h-7 px-2.5 gap-1.5 text-[10px] font-display uppercase tracking-widest"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3 w-3 text-green-500" />
+                      Copied!
+                    </>
+                  ) : (
+                    <>
+                      <LinkIcon className="h-3 w-3" />
+                      Copy Link
+                    </>
+                  )}
+                </Button>
+                {canEdit && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setEditOpen(true)}
+                    className="h-7 px-2.5 gap-1.5 text-[10px] font-display uppercase tracking-widest border-primary/40 text-primary hover:bg-primary/10"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    Edit Profile
+                  </Button>
                 )}
-              </Button>
+              </div>
             </div>
 
             <div>
@@ -198,6 +235,14 @@ export default function PlayerProfile() {
           </div>
         </div>
       </div>
+
+      {canEdit && (
+        <PlayerEditDialog
+          player={player}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+        />
+      )}
     </div>
   );
 }
