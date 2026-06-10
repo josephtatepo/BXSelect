@@ -26,9 +26,17 @@ const t = {
     en: "The BXSelect Blueprint",
     fr: "Le Blueprint BXSelect",
   },
-  intro: {
-    en: "Welcome to the definitive benchmark for youth basketball scouting and development. The BXSelect Progressive Web Application (PWA) is a private, security-first network designed to safely connect rising talent with high-level academy pipelines, using verified evaluation parameters that replace guesswork.",
-    fr: "Bienvenue sur la référence absolue du recrutement et du développement du basketball jeunesse. L'application web progressive (PWA) BXSelect est un réseau privé, axé sur la sécurité, conçu pour connecter en toute sécurité les talents émergents aux filières d'académies de haut niveau, grâce à des paramètres d'évaluation vérifiés qui remplacent les approximations.",
+  intro1: {
+    en: "BXSelect is the elite launchpad for youth basketball scouting and player development. Operating as a private, invitation-only network, the platform provides a dedicated environment to track athletic growth, showcase rising talent, and safely connect players with high-level academy pathways.",
+    fr: "BXSelect est la plateforme d'excellence pour le recrutement et le développement des jeunes joueurs de basketball. Fonctionnant comme un réseau privé sur invitation uniquement, la plateforme offre un environnement dédié au suivi de la progression athlétique, à la mise en valeur des talents émergents et à la connexion sécurisée des joueurs avec des filières d'académies de haut niveau.",
+  },
+  intro2: {
+    en: "By replacing guesswork with verified skill milestones, BXSelect ensures that talent is evaluated accurately by the programs and scouts that matter most.",
+    fr: "En remplaçant les approximations par des jalons de compétences vérifiés, BXSelect garantit que les talents sont évalués avec précision par les programmes et les recruteurs qui comptent vraiment.",
+  },
+  intro3: {
+    en: "At the core of this ecosystem is an uncompromising commitment to player privacy. Every stat, highlight, and evaluation metric is locked down within an ultra-secure environment, protecting athlete data with strict security standards and ensuring profiles are exclusively accessible to verified, trusted partners.",
+    fr: "Au cœur de cet écosystème se trouve un engagement sans compromis envers la vie privée des joueurs. Chaque statistique, highlight et métrique d'évaluation est sécurisé dans un environnement ultra-protégé, préservant les données des athlètes selon des normes de sécurité strictes et garantissant que les profils ne sont accessibles qu'à des partenaires vérifiés et de confiance.",
   },
   matrixHeading: {
     en: "The 8-Domain Skill Matrix",
@@ -338,9 +346,11 @@ export default function Blueprint() {
           <h1 className="font-display text-4xl font-black uppercase leading-[1.05] tracking-tighter text-foreground md:text-6xl">
             {L(t.title)}
           </h1>
-          <p className="mx-auto max-w-2xl text-base font-medium leading-relaxed text-muted-foreground md:text-lg">
-            {L(t.intro)}
-          </p>
+          <div className="mx-auto max-w-2xl space-y-4 text-base font-medium leading-relaxed text-muted-foreground md:text-lg">
+            <p>{L(t.intro1)}</p>
+            <p>{L(t.intro2)}</p>
+            <p>{L(t.intro3)}</p>
+          </div>
         </div>
       </section>
 
