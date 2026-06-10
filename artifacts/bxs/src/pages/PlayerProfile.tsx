@@ -5,13 +5,12 @@ import {
   getGetPlayerQueryKey,
   useGetCurrentUser,
   getGetCurrentUserQueryKey,
-  useListMyPlayers,
-  getListMyPlayersQueryKey,
 } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MapPin, Ruler, TrendingUp, Link as LinkIcon, Check, Film, CalendarDays, Pencil } from "lucide-react";
+
 import SkillMatrix from "@/components/player/SkillMatrix";
 import FilmRoom from "@/components/player/FilmRoom";
 import SeasonHistory from "@/components/player/SeasonHistory";
@@ -35,15 +34,13 @@ export default function PlayerProfile() {
     query: { retry: false, queryKey: getGetCurrentUserQueryKey() },
   });
 
-  const { data: myPlayers } = useListMyPlayers({
-    query: {
-      enabled: !!currentUser && !currentUser.isAdmin,
-      queryKey: getListMyPlayersQueryKey(),
-    },
-  });
-
   const isAdmin = currentUser?.isAdmin ?? false;
-  const isOwner = !isAdmin && (myPlayers?.some((p) => p.id === id) ?? false);
+  const isOwner =
+    !isAdmin &&
+    currentUser != null &&
+    player != null &&
+    player.createdBy != null &&
+    currentUser.id === player.createdBy;
   const canEdit = isAdmin || isOwner;
 
   const handleCopyLink = () => {

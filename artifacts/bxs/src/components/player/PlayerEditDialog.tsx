@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useUpdatePlayer,
@@ -78,6 +78,12 @@ export function PlayerEditDialog({ player, open, onOpenChange }: Props) {
   const updatePlayer = useUpdatePlayer();
 
   const [form, setForm] = useState<FormState>(() => toForm(player));
+
+  // Sync form from the latest player prop whenever the dialog opens so a
+  // second open after a save always shows the freshly-fetched values.
+  useEffect(() => {
+    if (open) setForm(toForm(player));
+  }, [open, player]);
 
   const update = (key: keyof FormState, value: string) =>
     setForm((f) => ({ ...f, [key]: value }));

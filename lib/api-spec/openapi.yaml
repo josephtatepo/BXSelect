@@ -2127,6 +2127,9 @@ components:
         location:
           type: ["string", "null"]
           description: City/State only, no street address
+        createdBy:
+          type: ["integer", "null"]
+          description: User id of the creator (parent/player) or null for seeded profiles
 
     AdminPlayer:
       type: object

@@ -164,6 +164,11 @@ export interface PlayerProfile {
      * @nullable
      */
   location?: string | null;
+  /**
+     * User id of the creator (parent/player) or null for seeded profiles
+     * @nullable
+     */
+  createdBy?: number | null;
 }
 
 export interface AdminPlayer {

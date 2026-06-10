@@ -245,7 +245,8 @@ export const GetPlayerResponse = zod.object({
   "bio": zod.string(),
   "status": zod.string().describe('active | pending | inactive'),
   "isPublic": zod.boolean().describe('Whether the owner has opted into public discovery roster visibility'),
-  "location": zod.string().nullish().describe('City\/State only, no street address')
+  "location": zod.string().nullish().describe('City\/State only, no street address'),
+  "createdBy": zod.number().nullish().describe('User id of the creator (parent\/player) or null for seeded profiles')
 })
 
 
